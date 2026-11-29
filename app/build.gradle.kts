@@ -44,6 +44,10 @@ android {
     }
 
     androidResources {
+        // When adding a locale here, add its app_name twin (LLD Debug) under  
+        // src/debug/res/values-<locale>/strings.xml: a locale-qualified app_name outranks the  
+        // debug overlay's default config in resource matching, and a missing twin shows the  
+        // release name on that device language.
         localeFilters += listOf("zh-rCN", "zh-rTW", "fr-rFR")
         generateLocaleConfig = true
     }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Locale twin of ../values/strings.xml: the localized app_name from base/res outranks  
+         the default-config overlay in resource matching, so without this file the debug build  
+         shows the release name on this device language. Keep in sync with localeFilters. -->
+    <string name="app_name" translatable="false">LLD Debug</string>
+</resources>
