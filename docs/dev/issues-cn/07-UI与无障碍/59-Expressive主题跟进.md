@@ -30,5 +30,12 @@
 `Type.kt` 排版随之重新调制. 动手时 Expressive 重写 `Theme.kt` 会覆盖 #31 注释保留的那四套对比度 scheme (已归档,  
 见 [#31](../archived/06-性能/31-主题死配色.md)), 删除或恢复均以重调后的方案为准, 不受其约束.
 
-**随本条一起调研的未立项想法**: 负责人提过 `ListItem` 的自定义能力有限, Home/Others/Prop 的列表条目以后可能不走 `ListItem`,  
-按自定义方式参考 Material 3 Expressive 风格重做. 想法未细想未调查, 立项与否在 Expressive 重调立项时一起定.
+**随本条一起调研的想法**: 负责人提过 `ListItem` 的自定义能力有限, 想按自定义方式参考 Material 3 Expressive 风格重做列表条目.  
+2026-11-29 调查结论: Home/Others/Prop 的列表条目走的是自写的 `MyModelCard` (`ui/base/list/MyModelCard.kt`,  
+迁移时对应 legacy 的 `MaterialCardView`), 从未走 `ListItem`; `ListItem` 只在 SettingsScreen 有三处  
+(链接条目, 版本条目, 选择行), 开关行是故意手写的 (`SettingsSwitchRow`, 理由写在注释里).  
+material3 1.5.0 已补齐当年缺的定制面: `ListItem` 新增 `onClick` / `selected` / `checked` 三个交互重载,  
+参数面新增 `verticalAlignment` / `shapes` / `colors` / `elevation` / `contentPadding`, 五个重载均无实验注解  
+(2026-11-29 对 sources jar 逐重载核过). 开关行的手写理由里, trailing 槽固定在顶上一条由 `verticalAlignment` 可解,  
+换行的 summary 被当三行没有对应参数. 结论: 并进本条的重调, 不单独立项; 重调时 Home/Others/Prop  
+侧重调 `MyModelCard` 的观感, Settings 侧可借新重载消掉手写行.
