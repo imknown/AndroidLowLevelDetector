@@ -22,7 +22,8 @@ fun <T : Settings.NameValueTable> getSettingsOrThrow(subSettingsKClass: KClass<T
 ```
 
 然后**每个 key 单独查一次值**: 循环在 `PropRepository.getSettings()` (三张表各调一次,  
-由 `PropDetectorCatalog.detect()` 排进列表):
+由 `PropDetectorCatalog.detect()` 排进列表; 下引为简化转述, 现实现是 `keys.map { ... }`,  
+每 key 带 try/catch 降级为 `toDetectFailedMyModel` 失败行, `PropRepository.kt:36-64`):
 
 ```kotlin
 val list = settingsDataSource.getSettingsOrThrow(subSettingsKClass)
@@ -38,7 +39,11 @@ list.forEach {
 ```
 
 而 `getStringOrNullOrThrow` 本身又是一层反射 (`SettingsDataSource.getStringOrNullOrThrow()`):  
-`getDeclaredMethod("getString", ContentResolver::class.java, String::class.java).invoke(null, ...)`.
+`getDeclaredMethod("getString", ContentResolver::class.java, String::class.java).invoke(null, ...)`  
+(`SettingsDataSource.kt:20-26`); 键列表的反射枚举 (`declaredFields` + filter + 排序, `:11-18`)  
+也是每次调用重跑, 键集合编译期恒定 (2026-10-16 分析 PA-97 的另一半并入本条);  
+`getSettingsOrThrow` 的 `filter` 谓词里还写着 `it.isAccessible = true`  
+(带副作用的判断条件, `:13-15`, PA-123 的另一半并入本条).
 
 ## 直接原因
 
@@ -120,5 +125,5 @@ rawDetector(PropEntryId.PROP_SETTINGS_SYSTEM) { propRepository.getSettings(Setti
 真机验证时把两种取法的行集对比一次; 若某张表确实拿不全, 仅对该表保留逐 key 查询 (key 列表仍一次取得),  
 System/Global 照走全表.
 
-反射的逐 key 开销与逐 key 查询是同一循环里的两笔, [#32](32-启动性能杂项.md) 的 "每调用一次 `getDeclaredMethod`"  
-一项在本页被放大成每 key 一次.
+反射的逐 key 开销与逐 key 查询是同一循环里的两笔, 本页上文已把键列表反射与 filter 副作用一并记下;  
+`PropertyDefault` 的每调用反射另见 [#104](104-PropertyDefault反射未缓存.md).

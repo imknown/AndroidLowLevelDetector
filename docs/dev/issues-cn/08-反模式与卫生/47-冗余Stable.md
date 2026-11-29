@@ -23,7 +23,7 @@
 
 **风险提示**: `@Stable` 是 "所有公开属性永不静默变化" 的承诺.  
 目前各 ViewModel 的可变字段都是 `private`  
-(`BaseListViewModel.loadJob`, `HomeViewModel.loadStartGeneration`,  
+(`BaseListViewModel.loadJob`, `HomeViewModel.lastRun` (原 `loadStartGeneration`, 随 2026-11 重构改名),  
 `SettingsViewModel.initBuiltInDataVersionJob` 与  
 `SettingsViewModel.timesLeft`), 承诺成立; 但一旦有人往 ViewModel 上加一个公开 `var`, Compose 会因为 "类型稳定"  
 跳过重组, 产生极难排查的状态不同步.  

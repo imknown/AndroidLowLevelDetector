@@ -10,14 +10,14 @@
 约 12 个 Home 行对参考 json (`lld.json`) 做比对, 其比较判断曾逐行散在各函数体里,  
 各写各的且无测试. 现状: 判断已逐条具名到 `ui/home/repository/LldComparisons.kt`  
 并配特征测试锁定, securityPatch 的月精度错例已修, 条目留下的是注册表入表那一步;  
-残留的比较手法层统一见 [#27](../05-稳定性与错误处理/27-比较解析杂项.md).
+残留的比较手法层统一见 [#27](../05-稳定性与错误处理/27-版本与日期比较手法.md).
 
 三处最明显的 ad hoc 写法, 现位置与状态:
 
 - `isBuildIdDateHigherThanConfig()` (现于 `LldComparisons.kt`, internal 顶层函数, 原 `HomeRepository` 私有方法)  
   拿预览版偏移做魔法算术: `250205 - 250101`, 偏移加到  
   `myBuildIdDateIntOrNull` 上再和 `lldFirstBuildIdDateIntOrNull` 比. 行为未改,  
-  偏移的来历注释已补 (含 [#27](../05-稳定性与错误处理/27-比较解析杂项.md) 的非真实天数警示).
+  偏移的来历注释已补 (含 [#27](../05-稳定性与错误处理/27-版本与日期比较手法.md) 的非真实天数警示).
 - `HomeRepository.detectMainline()` 靠补后缀的字符串比较躲版本号位数问题:  
   `"$versionName-01" >= latestGooglePlaySystemUpdates`.  
   这一处还叠着**量纲错位**: 左边是包的 `versionName` (任意格式), 右边是库里的日期 (`2026-09-01`),  
@@ -52,7 +52,7 @@ Then 设备侧取出的是年份 2026, `"2026"` >= `"2026-09"` 也为假
 And 两次比较都错, 完全同期的设备被判红
 
 测试侧: `app/src/test` 与 `base/src/test` 合计 26 个测试类, 116 个方法;  
-`app/src/test/.../ui/home/repository/` 下有 16 个 `Detect*Test` 直接测 `HomeRepository` 的检测方法,  
+`app/src/test/.../ui/home/repository/` 下有 19 个 `Detect*Test` 直接测 `HomeRepository` 的检测方法,  
 `DateTimeExtTest` 测 `isLldDatetime()` 的格式契约, `MyModelTest` 测 `MyModel` 的 key 映射与默认值.  
 两个模板 `ExampleUnitTest` 已删.
 

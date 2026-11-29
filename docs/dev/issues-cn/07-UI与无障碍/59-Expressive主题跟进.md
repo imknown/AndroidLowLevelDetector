@@ -8,7 +8,9 @@
 
 **结论**: 不是缺陷, 因为 `AppTheme()` 现为标准 M3 (light/dark scheme + Android 12+ 动态取色),  
 是 Compose 迁移决策 8 的有意取舍 (Expressive 主题 API 当时已从 material3 1.4.0 stable 线移除, 仅在 1.5.0-alpha).  
-本条登记一个**跟版本走的主题观感升级候选项**, 在 material3 1.5 时实施.
+本条登记一个**跟版本走的主题观感升级候选项**, 在 material3 1.5 时实施.  
+触发条件已达成: 当前 `compose-bom = "2026.11.01"` 已解析 material3 1.5.0 stable  
+(`gradle/toml/android.toml:22`), 实施窗口已开.
 
 **证据**:
 

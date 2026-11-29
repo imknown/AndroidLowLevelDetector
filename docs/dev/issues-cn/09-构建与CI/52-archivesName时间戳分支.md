@@ -56,4 +56,6 @@ flowchart TD
 
 用分支名拼在线数据 URL 本身是另一件事, 有它自己的取舍, 本条不重开,  
 这里只登记 `archivesName` 这一侧机械产生的后果 (缓存不命中, 取值回落 `unknown` 时 URL 段变 `unknown`,  
-分离 HEAD 时 URL 段变 `HEAD`).
+分离 HEAD 时 URL 段变 `HEAD`). 2026-10-16 分析并入的一句: 当年配套的 "失败静默降级无信号" 半条已修  
+(降级现在带 `LldFailure` 原因并渲染进 lld 来源行, `LldLoader.kt:52-74` 与  
+`HomeModelMapper.kt:164-200`), 剩下的就是本条这两面.

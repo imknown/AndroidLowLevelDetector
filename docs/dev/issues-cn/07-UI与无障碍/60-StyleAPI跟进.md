@@ -9,7 +9,9 @@
 **结论**: 不是缺陷, 因为全仓零 Style API 使用;  
 Compose 迁移决策 7 原计划的 "单文件试水" 从未实施 (stable foundation 1.12.1 反编译实证无文档所示签名,  
 无法编译). 本条登记一个**跟 foundation  
-版本走的样式写法升级候选项**, 在 foundation 1.13 时实施.
+版本走的样式写法升级候选项**, 在 foundation 1.13 时实施.  
+触发条件已达成: 当前 `compose-bom = "2026.11.01"` 已解析 foundation 1.13.0  
+(`gradle/toml/android.toml:22`), 按下面的处理条款该重新调研并从零立项了.
 
 **证据**:
 

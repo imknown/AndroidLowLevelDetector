@@ -92,6 +92,6 @@ app/src/main/java/net/imknown/android/forefrontinfo/
 `ShellLibSu.kt` 出  
 `ui/common`), 全局改 import, 同批改规则文件与架构细则.  
 原先顺手列的 "删除 `ShellDefault`" 不成立:  
-它按 [07-代码规则](../../../agents-cn/07-代码规则.md) 与 [#45 第 6 项](../08-反模式与卫生/45-零散小问题.md)  
+它按 [07-代码规则](../../../agents-cn/07-代码规则.md) 与 [#24](../05-稳定性与错误处理/24-ShellDefault死锁前置.md)  
 作为不依赖 libsu 的原生备选实现保留 (零调用是有意状态),  
 搬移清单里没有它. IDE 的 Refactor → Move 可全自动完成 import 改写.
