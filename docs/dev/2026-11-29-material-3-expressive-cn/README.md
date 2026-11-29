@@ -8,5 +8,6 @@
 | 调查者 | 模型 | effort | 调查日期 | 内容 |
 |---|---|---|---|---|
 | ZCode | GLM-5.3-Flash | max | 2026-11-29 | [实装前提与入口, material3 1.5.0 API 面, 主题层与四屏现状, 待决定项](zcode-glm-5.3-flash-max/README.md) |
+| WorkBuddy | DeepSeek-V4.1-Flash | high | 2026-11-29 | [官方规范基线, 依赖与主题层差距, 四屏逐条对照, 改造清单与七项待决定](workbuddy-deepseek-v4.1-flash-high/README.md) |
 
-effort 档位为 max (沿用同日自适应布局调查的档位, 负责人定).
+effort 档位: ZCode 那次为 max (沿用同日自适应布局调查的档位, 负责人定), WorkBuddy 这次为 high.
