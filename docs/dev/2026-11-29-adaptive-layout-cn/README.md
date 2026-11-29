@@ -8,5 +8,6 @@
 | 调查者 | 模型 | effort | 调查日期 | 内容 |
 |---|---|---|---|---|
 | ZCode | GLM-5.3-Flash | max | 2026-11-29 | [仓库已有记录, 谷歌 Play 分级新政, Tier 3/2/1 逐条对照, 官方文档地图](zcode-glm-5.3-flash-max/README.md) |
+| MiniMax Code | MiniMax-M3.1-Flash | high | 2026-11-29 | [官方分级与期限, 仓库现状, Tier 3/2/1 逐条对照, 其他形态场景, 待办与建议](minimax-code-minimax-m3.1-flash-high/README.md) |
 
 effort 档位为 max (负责人指正).
