@@ -1,7 +1,7 @@
 # 优先修复报告 (2026-10-17)
 
 > **状态**: living (未归档, 可原地修订).  
-> **首要依据**: 四份对当前代码的独立通读: `archived/deepseek-v4.1-flash-high.md` (条目号 `PA-nn`),  
+> **首要依据**: 四份对当前代码的独立通读: `original/deepseek-v4.1-flash-high.md` (条目号 `PA-nn`),  
 > `glm-5.3-flash-high.md` (`SS/AR/UD/DP/MD/SE/CP/AP/TE-nn`),  
 > `mimo-v2.6-flash-high.md` (`SSOT/UDF/ARCH/PATTERN/MOD/SEC/CP/AP/TEST-nn`),  
 > `qwen-3.8-flash-xhigh.md` (`SSOT/UDF/ARC/PAT/MOD/SEC/CP/AP/TST-nn`).  

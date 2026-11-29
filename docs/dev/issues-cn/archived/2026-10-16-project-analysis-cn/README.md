@@ -13,12 +13,12 @@
 
 ## 四份独立通读 (已归档)
 
-四份都在 `archived/` 里, 状态为 **record**.  
+四份都在 `original/` 里, 状态为 **record**.  
 四份的编号前缀有重叠, 引用它们时一律带来源名.
 
 | 调查者 | 模型 | effort | 调查日期 | 内容 |
 |---|---|---|---|---|
-| 未记录 | DeepSeek-V4.1-Flash | high | 2026-10-16 | [项目问题分析 (PA-nn)](archived/deepseek-v4.1-flash-high.md) |
-| OpenCode | GLM-5.3-Flash | high | 2026-10-16 | [项目问题分析报告](archived/glm-5.3-flash-high.md) |
-| 未记录 | MiMo-V2.6-Flash | high | 2026-10-16 | [项目分析报告](archived/mimo-v2.6-flash-high.md) |
-| 未记录 | Qwen-3.8-Flash | xhigh | 2026-10-18 | [项目分析报告](archived/qwen-3.8-flash-xhigh.md) |
+| 未记录 | DeepSeek-V4.1-Flash | high | 2026-10-16 | [项目问题分析 (PA-nn)](original/deepseek-v4.1-flash-high.md) |
+| OpenCode | GLM-5.3-Flash | high | 2026-10-16 | [项目问题分析报告](original/glm-5.3-flash-high.md) |
+| 未记录 | MiMo-V2.6-Flash | high | 2026-10-16 | [项目分析报告](original/mimo-v2.6-flash-high.md) |
+| 未记录 | Qwen-3.8-Flash | xhigh | 2026-10-18 | [项目分析报告](original/qwen-3.8-flash-xhigh.md) |
