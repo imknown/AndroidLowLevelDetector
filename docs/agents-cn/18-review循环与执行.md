@@ -40,7 +40,7 @@
 
 ## 总 review 循环 (全部 task 勾完之后)
 
-- 让一个新上下文的 reviewer review 临时分支上从 spec 起点到 HEAD 的整串检查点提交;  
+- 让一个新上下文的 reviewer review 临时分支上从这一阶段的起点到 HEAD 的整串检查点提交; 阶段起点就是切出这条 `wip` 的那笔提交;  
   照 `3-tasks.md` 逐 task 找到它对应的提交, 逐条核对.
 - 低风险的活, 总 review 也可以由负责人自己做; 高风险与生疏领域照旧委派新上下文的 reviewer.
 - reviewer 先照 `3-tasks.md` 和 `2-design.md` 从代码里枚举应改清单, 再对照提交序列找出该改而没改的地方;  
