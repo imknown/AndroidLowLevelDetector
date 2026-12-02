@@ -1,6 +1,6 @@
 {
   "scheme": 1,
-  "version": "2026-12-01 10:00 +0800",
+  "version": "2026-12-02 09:05 +0800",
   "android": {
     "securityPatchLevel": "2026-11-05",
     "googlePlaySystemUpdates": "2026-11-01",
@@ -19,7 +19,7 @@
       "api": "34", "apiFull": "34", "version": "14, Upside Down Cake", "name": "Upside Down Cake"
     },
     "stablePreview": {
-      "api": "37", "apiFull": "37.2", "version": "17 QPR3 Beta 4, Cinnamon Bun 2", "name": "Cinnamon Bun 2"
+      "api": "37", "apiFull": "37.2", "version": "17 QPR3 Beta 5, Cinnamon Bun 2", "name": "Cinnamon Bun 2"
     },
     "preview": {
       "api": "37", "apiFull": "37.2", "version": "17 Canary 2611, Cinnamon Bun 2", "name": "Cinnamon Bun 2", "phase": ""
@@ -51,7 +51,7 @@
     ]
   },
   "linux": {
-    "google": { "versions": [ "6.18.66", "6.12.120", "6.6.163", "6.1.193", "5.15.226", "5.10.275" ] },
+    "google": { "versions": [ "6.18.66", "6.12.120", "6.6.163", "6.1.193", "5.15.227", "5.10.276" ] },
     "mainline": { "version": "7.4-rc5" }
   },
   "toybox": {
@@ -61,7 +61,7 @@
     "master": { "version": "0.8.15" }
   },
   "webView": {
-    "stable": { "version": "159.0.8154.33" },
+    "stable": { "version": "158.0.8127.107" },
     "beta": { "version": "159.0.8154.33" }
   }
 }
