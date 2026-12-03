@@ -67,6 +67,7 @@ class DetectEncryptionTest {
     }
 
     @Test
+    @Suppress("DEPRECATION") // ACTIVATING is the real transitional status this branch maps to Unknown.
     fun `transitioning status falls into the unknown bucket like the old else branch`() {
         assertEquals(
             DetectResult.Found(EncryptionState(EncryptionState.Status.Unknown)),

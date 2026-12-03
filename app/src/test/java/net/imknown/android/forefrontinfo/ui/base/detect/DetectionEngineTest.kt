@@ -1,6 +1,7 @@
 package net.imknown.android.forefrontinfo.ui.base.detect
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -51,7 +52,9 @@ class DetectionEngineTest {
     fun `cancellation from the chain rethrows`() {
         assertThrows(CancellationException::class.java) {
             runBlocking {
-                listOf(developerOptionsDetector { throw CancellationException("cancelled") }).detectAll()
+                val _ = listOf(
+                    developerOptionsDetector { throw CancellationException("cancelled") }
+                ).detectAll()
             }
         }
     }
@@ -117,7 +120,7 @@ class DetectionEngineTest {
 
         assertThrows(CancellationException::class.java) {
             runBlocking {
-                listOf(
+                val _ = listOf(
                     detector<Boolean>("entry-1", exec = { throw CancellationException("cancelled") }) {
                         error("first entry's translate must not run after cancellation")
                     },
@@ -142,8 +145,8 @@ class DetectionEngineTest {
         val job = Job()
 
         runBlocking {
-            val worker = launch(job) {
-                listOf(
+            val worker = CoroutineScope(job).launch {
+                val _ = listOf(
                     developerOptionsDetector(exec = { job.cancel(); DetectResult.Found(true) }),
                     rawDetector(
                         "entry-2",
@@ -204,7 +207,7 @@ class DetectionEngineTest {
 
         assertThrows(IllegalStateException::class.java) {
             runBlocking {
-                listOf(
+                val _ = listOf(
                     rawDetector("entry-1", run = { throw IllegalStateException("probe") }),
                     rawDetector(
                         "entry-2",
