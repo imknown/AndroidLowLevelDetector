@@ -13,10 +13,11 @@
 // source root just for this check and removed when the check ends, so a normal
 // run leaves nothing behind in the working tree or in the build. A run that is
 // killed outright can leave it behind, and the next run removes that leftover
-// before it starts. It carries one warning-level finding (a non-lowercase
+// before it starts. It carries one inspection finding (a non-lowercase
 // function name) so it never breaks a build that might compile it; that same
-// inspection warning vanishes when the sync fails, which is what makes it a
-// valid probe.
+// inspection finding vanishes when the sync fails, which is what makes it a
+// valid probe. Its severity moved from WARNING to INFORMATION in ILS-271.3588.0,
+// so the check accepts any severity.
 //
 // Like the diagnostics script, it has to stay one level under the repository
 // root: the project root and the source root it writes the sentinel into are
@@ -92,10 +93,11 @@ if (!sourceRoot) {
 const sentinelName = 'ZzKotlinLspSelfCheckSentinel.kt';
 const sentinelPath = path.join(sourceRoot, sentinelName);
 
-// Deliberately triggers a warning an analyzer with a project model reports and
-// one without it does not: FunctionName, a function named in PascalCase
-// rather than lowercase. It is not a compile error, so a build that happens to
-// compile this file is not broken by it.
+// Deliberately triggers an inspection finding an analyzer with a project model
+// reports and one without it does not: FunctionName, a function named in
+// PascalCase rather than lowercase. It is not a compile error, so a build that
+// happens to compile this file is not broken by it. Its severity moved from
+// WARNING to INFORMATION in ILS-271.3588.0.
 const sentinelSource = `fun KotlinLspSelfCheckProbe() {
     val unused = 1
 }
@@ -137,12 +139,17 @@ function main() {
   }
   // Matches the four-severity summary kotlin-lsp-diagnostics.js prints; an
   // UNKNOWN bucket only appears when the server returned an out-of-protocol
-  // severity, so it stays optional here.
+  // severity, so it stays optional here. Any severity counts: the sentinel's
+  // FunctionName finding was WARNING before ILS-271.3588.0 and is INFORMATION
+  // after it, while an empty model reports nothing.
   const warnMatch = /==\s*(\d+)\s*ERROR,\s*(\d+)\s*WARNING,\s*(\d+)\s*INFORMATION,\s*(\d+)\s*HINT(?:,\s*(\d+)\s*UNKNOWN)?\s*==/.exec(out);
-  if (!warnMatch || parseInt(warnMatch[2], 10) < 1) {
-    throw new Error('sentinel did not produce the expected warnings; the analyzer may not be seeing the project model');
+  const totalCount = warnMatch
+    ? [1, 2, 3, 4, 5].reduce((sum, index) => sum + (parseInt(warnMatch[index], 10) || 0), 0)
+    : 0;
+  if (totalCount < 1) {
+    throw new Error('sentinel produced no diagnostics; the analyzer may not be seeing the project model');
   }
-  console.log('== self-check PASSED: analyzer reported the sentinel warnings, so the Gradle sync is live ==');
+  console.log('== self-check PASSED: analyzer reported the sentinel finding, so the Gradle sync is live ==');
 }
 
 try {

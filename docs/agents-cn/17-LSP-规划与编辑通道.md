@@ -105,7 +105,7 @@ node scripts/kotlin-lsp-edit.js organize-imports <file> [--apply]
   (怎么把套用限定在本次改动的文件与区域), 专题定下来之前, 提交时刻的 format 加 organize-imports  
   这条步骤暂停; server 升级后是否重探也归专题定.
 
-## 能力盘点 (2026-11-08 探针)
+## 能力盘点 (2026-11-08 探针, 当时 build v263.7084.0)
 
 负责人给的 Kotlin LSP 能力清单, 对照两条脚本通道逐样探针后的现状. 探针要领: 每个能力发一次真实  
 请求, 只读不落盘; 会话里不要打开 Gradle 模型之外的新文件 (会触发重导入, 把后续动作请求全部  
@@ -128,5 +128,7 @@ node scripts/kotlin-lsp-edit.js organize-imports <file> [--apply]
 源码里各有结构性原因 (type hierarchy 的 prepare 不出结果, rename 的目标提取与字符 diff, quickfix 的  
 诊断时序), 三样都与缓存的冷热无关. 与客户端有关的只有 inlay hints 一项, 客户端按协议应答后即通.  
 quickfix 与 rename 的重探时机: server build 升级时, 或真的撞上需要它们的场景时. 重探都按这里的  
-探针要领来, 结果更新本表. 源码在 https://github.com/Kotlin/kotlin-lsp (最新 release 即本 build  
-v263.7084.0, 没有可升级的修好版).
+探针要领来, 结果更新本表. 源码在 https://github.com/Kotlin/kotlin-lsp. 当前本机跑  
+ILS-271.3588.0, 只复核过哨兵自检与 `diagnostics`: 自检通过, 四个改动文件 `CLEAN`. 上面的能力表  
+仍记着 v263.7084.0 的探针结果, 新 build 还没重探; 表里 `未接` 与 `停用` 的结论暂时按旧 build 读,  
+重探之前不当作新 build 的结论.
