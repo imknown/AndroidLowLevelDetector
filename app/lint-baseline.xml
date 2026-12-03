@@ -67,26 +67,4 @@
             column="1"/>
     </issue>
 
-    <issue
-        id="ComposeModifierMissing"
-        message="This @Composable function emits content but doesn&apos;t have a modifier parameter.&#xA;&#xA;See https://slackhq.github.io/compose-lints/rules/#when-should-i-expose-modifier-parameters for more information."
-        errorLine1="fun AppRoot() {"
-        errorLine2="    ~~~~~~~">
-        <location
-            file="src/main/java/net/imknown/android/forefrontinfo/ui/AppRoot.kt"
-            line="76"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ComposeReadOnlyComposable"
-        message="All composable functions and properties used by this declaration are marked @ReadOnlyComposable, so this declaration can be marked @ReadOnlyComposable too.&#xA;&#xA;See https://slackhq.github.io/compose-lints/rules/#remove-unnecessary-composable-annotations for more information."
-        errorLine1="@Composable"
-        errorLine2="~~~~~~~~~~~">
-        <location
-            file="src/main/java/net/imknown/android/forefrontinfo/ui/base/list/MyModelCard.kt"
-            line="97"
-            column="1"/>
-    </issue>
-
 </issues>

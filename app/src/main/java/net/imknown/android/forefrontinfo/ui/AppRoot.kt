@@ -72,7 +72,7 @@ private val topLevelTabs = persistentListOf(
  * behavior as the legacy Fragment show/hide.
  */
 @Composable
-fun AppRoot() {
+fun AppRoot(modifier: Modifier = Modifier) {
     // Grab the Activity in composition: the onBack lambda is not a composable context and
     // cannot read it inside
     val activity = LocalActivity.current
@@ -117,6 +117,7 @@ fun AppRoot() {
     AppRootShell(
         currentTabIndex = selectedTabIndex, // state down: which tab is selected/rendered
         onTabSelect = { currentTabIndex = it }, // event up: click only changes state, rendering follows
+        modifier = modifier,
     ) { contentModifier -> // the modifier carries the Scaffold insets so content consumes them in one line
         NavDisplay(
             entries = decoratedEntries[selectedTabIndex], // render only the entries of the currently selected tab stack
@@ -142,9 +143,11 @@ fun AppRoot() {
 private fun AppRootShell(
     currentTabIndex: Int,
     onTabSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable (Modifier) -> Unit, // the current page; receives the modifier pre-loaded with innerPadding
 ) {
     Scaffold( // page scaffold: top bar / bottom bar / content three sections
+        modifier = modifier,
         topBar = {
             // the app name, as the legacy default title bar showed it; the debug variant renames the
             // app through its own source set, so no build-variant branching is needed here
