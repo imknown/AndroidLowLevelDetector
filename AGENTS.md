@@ -57,5 +57,10 @@
 | 17 | [17-LSP 规划与编辑通道](docs/agents-cn/17-LSP-规划与编辑通道.md) | `kotlin-lsp-plan.js` 与 `kotlin-lsp-edit.js` 的契约, 改动末尾一发批量查询的临时规则, 能力盘点 | 使用 `kotlin-lsp-plan.js` / `kotlin-lsp-edit.js`, 或者动 LSP 脚本能力之前 |
 | 18 | [18-review循环与执行](docs/agents-cn/18-review循环与执行.md) | 三份产物的文档 review 循环, 逐 task 执行, 总 review 循环, 测试与验收, 重排成最终提交, 负责人放行, 任务结束, 归档 | 三份产物要 review, spec 进入执行期, 以及总 review, 验收, 重排, 归档各阶段之前 |
 | 19 | [19-重写与文件命名](docs/agents-cn/19-重写与文件命名.md) | 重写已有文本的步骤与五项只读对照, 段落长度, 语言与文件命名 | 重写已有文本, 或者动文件名与语言副本之前 |
-| 20 | [20-版本升级工作流](docs/agents-cn/20-版本升级工作流.md) | 升级依赖或语言版本的六阶段流程: 决策, 调查, 方案, 执行, 验收, 收尾; 产物与本仓库硬约束 | 接到升级依赖或语言版本的任务之前 |
+| 20 | [20-版本升级工作流](docs/agents-cn/20-版本升级工作流.md) | 升级入口: 范围, 角色, 六阶段, 决策门, 产物, 硬约束; 调查/报告细则见 21, 评审/交接见 22 | 接到升级依赖或语言版本的任务之前; 先读 20, 再按阶段读 21/22 |
+| 21 | [21-升级调查与报告规范](docs/agents-cn/21-升级调查与报告规范.md) | 升级调查范围, 中立列全, 官方来源, 核实程度, 多 agent 独立调查, 报告目录与模板 | 接到升级任务, 开始调查之前; 写升级调查报告之前 |
+| 22 | [22-升级评审与交接](docs/agents-cn/22-升级评审与交接.md) | 升级评审, reviewer, 发现处理, 停止条件, 验收, 实施交接, 归档 | 升级调查或方案要评审, 验收, 交接, 归档之前 |
+| 无编号 | [docs/survey/README.md](docs/survey/README.md) | 长期调查的总索引与目录结构 | 需要找长期调查, 或者新建调查目录之前 |
+| 无编号 | [docs/dev/README.md](docs/dev/README.md) | 问题库与草稿的入口; 长期调查在 docs/survey | 需要找问题库, 草稿, 或者确认 docs/dev 边界之前 |
+| 无编号 | [docs/spec/README.md](docs/spec/README.md) | spec 任务与归档 spec 的索引; 活动 spec 与调查指针 | 需要找 spec, 或者确认 docs/spec 边界之前 |
 | 无编号 | [docs/requirements-cn/README.md](docs/requirements-cn/README.md) | 应用职责, 目标用户, 发布排期 | 需要知道应用职责, 目标用户, 或者能力的排期位置 |

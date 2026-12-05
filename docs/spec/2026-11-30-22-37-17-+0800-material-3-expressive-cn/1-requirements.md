@@ -1,7 +1,7 @@
 # 需求文档: material-3-expressive
 
 > **状态**: living. 流程见 [13-工作流](../../agents-cn/13-工作流.md).  
-> 参考材料: [Material 3 Expressive 实装调查](2026-11-29-material-3-expressive-cn/README.md) (一次性辅助材料, 三份独立调查).
+> 参考材料: [Material 3 Expressive 实装调查](../../survey/2026-11-29-material-3-expressive-cn/README.md) (放在 docs/survey, 三份独立调查).
 
 ## 原始需求 (负责人预写, 任务结束前不改)
 

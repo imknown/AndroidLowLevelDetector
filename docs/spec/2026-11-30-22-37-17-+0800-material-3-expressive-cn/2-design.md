@@ -25,8 +25,8 @@
 
 ## 3. 设计点与方案取舍
 
-API 事实抄自两份调查 (`2026-11-29-material-3-expressive-cn/zcode-glm-5.3-flash-max/02-material3-1.5.0-API面.md` 与  
-`2026-11-29-material-3-expressive-cn/workbuddy-deepseek-v4.1-flash-high/01-官方规范基线与API面.md`, 都对着 material3 1.5.0 的 sources jar 核过);  
+API 事实抄自两份调查 (`docs/survey/2026-11-29-material-3-expressive-cn/zcode-glm-5.3-flash-max/02-material3-1.5.0-API面.md` 与  
+`docs/survey/2026-11-29-material-3-expressive-cn/workbuddy-deepseek-v4.1-flash-high/01-官方规范基线与API面.md`, 都对着 material3 1.5.0 的 sources jar 核过);  
 核实程度: 不确定. 待学习清单第 1 条先把它们对本机依赖核一遍.
 
 **D1 主题入口**  

@@ -13,8 +13,8 @@
 
 ## 调查输入与核证
 
-证据基础是随本 spec 放置的 Compose 升级调查目录  
-(`2026-11-20-compose-survey-cn/README.md`, 六份独立调查, 调查日期 2026-11-20, 主题为 Compose 2026.11.01 对本仓库的影响),  
+证据基础是已归档到 `docs/survey/archived/` 的 Compose 升级调查目录  
+(`docs/survey/archived/2026-11-20-compose-survey-cn/README.md`, 六份独立调查, 调查日期 2026-11-20, 主题为 Compose 2026.11.01 对本仓库的影响),  
 加上发起本 spec 时的当面核证. 调查目录是一次性材料, 以后调查 Compose 新版本另开新目录或 spec;  
 调查子目录各自声明 frozen, 结论不随代码演进更新, 所以本 spec 一律以当前代码为准;  
 核证与调查的出入逐条列在这里:

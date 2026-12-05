@@ -6,7 +6,7 @@
 
 **严重程度: P2 | 修复难度: 中**  
 **出处**: 2026-10-16 项目分析 PA-30 与 PA-31 的残余面  
-([archived/2026-10-16-project-analysis-cn/problem-inventory.md](../archived/2026-10-16-project-analysis-cn/problem-inventory.md)),  
+([archived/2026-10-16-project-analysis-cn/problem-inventory.md](../../../survey/archived/2026-10-16-project-analysis-cn/problem-inventory.md)),  
 已按当前代码重新核实 (2026-11-29, 逐条已验证).
 
 ## 问题核心代码

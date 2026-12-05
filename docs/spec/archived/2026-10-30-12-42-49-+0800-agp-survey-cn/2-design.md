@@ -20,7 +20,7 @@
 - 预研四轮 (调查者, 模型, effort, 提交, 日期): WorkBuddy CN (DeepSeek-V4.1-Flash, high, `720c9421`,  
   2026-10-30), MiniMax Code (MiniMax-M3.1-Flash, high, `1cfa54b4`, 2026-10-30), TRAE CN (GLM-5.3-Flash,  
   high, `30fd613d`, 2026-11-04), Doubao Work (DeepSeek-V4.1-Flash, high, `9cb08975`, 2026-11-25).  
-  笔记收在本目录的 `2026-10-30-agp-survey-cn/` 下, 各子目录 README 与分篇开头声明 frozen.  
+  笔记收在 `docs/survey/archived/2026-10-30-agp-survey-cn/` 下, 各子目录 README 与分篇开头声明 frozen.  
 - 第 4 轮是负责人补的 (背景由负责人 2026-11-28 补记): 前几轮的提示词重点在 AGP, 对 Gradle 覆盖不足,  
   第 4 轮新增 Gradle 版本线与兼容要求两篇, 外层 README 的标题随之扩到 Gradle (`9cb08975` 提交信息);  
   选 Doubao Work 的另一层原因是它当时在搞活动送大量 Credits, DeepSeek V4.1 Flash 免费,  

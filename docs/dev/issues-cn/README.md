@@ -11,7 +11,7 @@
 > (compose 分支后来被重写, 旧哈希不可达), 别拿它们当现状. 本册的事实陈述按  
 > `b2a40c0f` 与 `4aec8748` (2026-11-29 全册重核) 的当前代码核对,  
 > 与代码不符的陈述已就地改写; 条目状态与归档另行判定.  
-> **整理出处**: 2026-11-29 把 [archived/2026-10-16-project-analysis-cn/](archived/2026-10-16-project-analysis-cn/)  
+> **整理出处**: 2026-11-29 把 [archived/2026-10-16-project-analysis-cn/](../../survey/archived/2026-10-16-project-analysis-cn)  
 > (四份独立通读与两份合并文档, 125 条清单) 整理入册: 其中已被本册收录或已修复的部分见下文  
 > [整理出处](#整理出处) 一节, 未收录且经核仍在的 63 条按性质立为本册新条目 (#73 起), 每条的出处行  
 > 带原 PA 编号并指向该目录.  
@@ -132,9 +132,8 @@
   [#133 Firebase 遥测与 gwpAsanMode](10-安全与信任链/133-Firebase遥测与gwpAsanMode.md) ·  
   [#134 IShell 命令形状](10-安全与信任链/134-IShell命令形状.md) ·  
   [#135 sku 属性未清洗拼进路径](10-安全与信任链/135-sku属性未清洗拼进路径.md)
-- **[archived/](archived/)**: 现行类别目录下已了结条目的原件, 按删除时的原路径原样存档 (record);  
-  另有整体挪入的 2026-10-16 项目分析材料目录  
-  ([2026-10-16-project-analysis-cn/](archived/2026-10-16-project-analysis-cn/), 挪入即 record;  
+- **[archived/](archived/)**: 现行类别目录下已了结条目的原件, 按删除时的原路径原样存档 (record).  
+  2026-10-16 项目分析材料已迁出到 [docs/survey/archived/2026-10-16-project-analysis-cn/](../../survey/archived/2026-10-16-project-analysis-cn) (record;  
   record 保住的是内容, 找路标记 (链接与路径指针) 按规则可就地修):  
   [#05 组合根分散](archived/01-架构与分层/05-组合根分散.md)  
   · [#08 设置 SSOT](archived/02-SSOT-唯一数据来源/08-设置无唯一数据来源.md) ·  
@@ -533,7 +532,7 @@ flowchart TD
 
 ## 整理出处
 
-2026-11-29 把 [archived/2026-10-16-project-analysis-cn/](archived/2026-10-16-project-analysis-cn/)  
+2026-11-29 把 [archived/2026-10-16-project-analysis-cn/](../../survey/archived/2026-10-16-project-analysis-cn)  
 (四份独立通读 deepseek / glm / mimo / qwen, 250 条原始条目; 合并清单 125 条; 优先修复报告) 整理入册:
 
 - **合并完整性**: 出处索引核对过, 250 条原始条目全部映射进 125 条合并条目, 合并无遗漏 (已验证).

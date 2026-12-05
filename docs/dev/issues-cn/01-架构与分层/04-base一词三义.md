@@ -80,7 +80,7 @@ app/src/main/java/net/imknown/android/forefrontinfo/
 - `LldManager` → `LldFileStore` 的中立化已随 `6e4e9ebf` 完成 (`LLD_JSON_NAME` 常量随迁,  
   与 `LldDataSource` 的边已消除); 剩余的  
   `ui.home.model.Lld` import 仍要随搬移中立化 (模型归 [#01] 的目标结构).
-- `ShellLibSu` 的路径被 [docs/agents-cn/05-项目架构.md](../../../../docs/agents-cn/05-项目架构.md) 写死  
+- `ShellLibSu` 的路径被 [docs/agents-cn/05-项目架构.md](../../../agents-cn/05-项目架构.md) 写死  
   (`ui/common/ShellLibSu.kt`), 搬它就得在同一次提交里改这份细则,  
   否则记忆里那条路径立刻失效.
 - `ToastExt` 不在 `ui/common`, 它在 `ui/base/ext/`; 目标结构里 "只留真 UI 工具"  
