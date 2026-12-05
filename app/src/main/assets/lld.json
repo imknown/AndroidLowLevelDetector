@@ -1,15 +1,16 @@
 {
   "scheme": 1,
-  "version": "2026-12-02 09:05 +0800",
+  "version": "2026-12-05 13:20 +0800",
   "android": {
     "securityPatchLevel": "2026-11-05",
     "googlePlaySystemUpdates": "2026-11-01",
     "build": {
       "version": "2026-11-11",
       "details": [
-        { "id": "CP4A.261105.040.B2", "revision": "Canada" },
-        { "id": "CP4A.261105.040.D1", "revision": "Global" },
-        { "id": "CP4A.261105.040.A1", "revision": "Global" }
+        { "id": "CP4A.261205.008.B2", "revision": "Canada" },
+        { "id": "CP4A.261205.008.B3", "revision": "Global" },
+        { "id": "CP4A.261205.008.B4", "revision": "Global" },
+        { "id": "CP4A.261205.008.A2", "revision": "Canada" }
       ]
     },
     "stable": {
@@ -19,13 +20,13 @@
       "api": "34", "apiFull": "34", "version": "14, Upside Down Cake", "name": "Upside Down Cake"
     },
     "stablePreview": {
-      "api": "37", "apiFull": "37.2", "version": "17 QPR3 Beta 5, Cinnamon Bun 2", "name": "Cinnamon Bun 2"
+      "api": "38", "apiFull": "38.0", "version": "18 Beta 1, Daifuku 1", "name": "Daifuku 1"
     },
     "preview": {
       "api": "37", "apiFull": "37.2", "version": "17 Canary 2611, Cinnamon Bun 2", "name": "Cinnamon Bun 2", "phase": ""
     },
     "internal": {
-      "api": "38", "apiFull": "38.0", "version": "18 Internal, D?", "name": "D?"
+      "api": "39", "apiFull": "39.0", "version": "19 Internal, E?", "name": "E?"
     },
     "known": [
       { "api": "21", "apiFull": "21", "version": "5.0", "name": "Lollipop", "codename": "L" },
@@ -61,7 +62,7 @@
     "master": { "version": "0.8.15" }
   },
   "webView": {
-    "stable": { "version": "158.0.8127.107" },
-    "beta": { "version": "159.0.8154.33" }
+    "stable": { "version": "159.0.8154.58" },
+    "beta": { "version": "160.0.8195.6" }
   }
 }
