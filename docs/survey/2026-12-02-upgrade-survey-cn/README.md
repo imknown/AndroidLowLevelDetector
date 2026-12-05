@@ -9,6 +9,8 @@
 |---|---|---|---|---|
 | TraeCode | DeepSeek-V4.1-Flash | high | 2026-12-02 | [版本升级调查清单](traecode-deepseek-v4.1-flash-high/README.md) |
 
+Kotlin 2.5.0 调查已归档到 [docs/survey/archived/2026-12-05-kotlin-2.5.0-upgrade-cn/README.md](../archived/2026-12-05-kotlin-2.5.0-upgrade-cn/README.md).
+
 ## 导入的外部材料
 
 负责人从各家模型的网页版收集的六份升级调查清单放在 [imported-web-checklist/](imported-web-checklist/README.md).  

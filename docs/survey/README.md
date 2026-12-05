@@ -33,6 +33,7 @@
 | [2026-10-16-project-analysis-cn](archived/2026-10-16-project-analysis-cn/README.md) | 项目分析 |
 | [2026-10-30-agp-survey-cn](archived/2026-10-30-agp-survey-cn/README.md) | AGP 调查 |
 | [2026-11-20-compose-survey-cn](archived/2026-11-20-compose-survey-cn/README.md) | Compose 调查 |
+| [2026-12-05-kotlin-2.5.0-upgrade-cn](archived/2026-12-05-kotlin-2.5.0-upgrade-cn/README.md) | Kotlin 2.5.0 升级调查 |
 
 ## 新建调查
 
