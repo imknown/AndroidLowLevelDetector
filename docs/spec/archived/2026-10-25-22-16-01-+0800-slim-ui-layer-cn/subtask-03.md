@@ -4,7 +4,7 @@
 > 2026-11-06 开工前复核: 代码在 `bb839c00`; AGP 已从 RC 线升到稳定版 (`gradle/toml/android.toml` 里那条),  
 > 下文原先写 "RC 线" 的地方已按现状改掉; yaml 行号, `gradle/toml/build.toml` 的 CMake 与 NDK 版本,  
 > `configureFlavors` 调用点, `app/lint-baseline.xml` 复核后不变.  
-> 任务级计划见 [plan.md](plan.md); 流程见 [13-任务工作流](../../agents-cn/13-任务工作流.md).
+> 任务级计划见 [plan.md](plan.md); 流程见 [13-任务工作流](../../../agents-cn/13-工作流.md).
 
 ## 目标
 
@@ -36,7 +36,7 @@
 | CI 步骤 | android-ci.yml 的 `[Gradle]` 区 | 只有 `assembleFossDebug` |
 | CI 的 SDK 与 NDK | android-ci.yml:19-32 | 按 `gradle/toml/build.toml` 的版本装 CMake 与 NDK |
 | lint baseline | app/lint-baseline.xml | 记录着存量发现 |
-| 规则条款 | [09-构建约定](../../agents-cn/09-构建约定.md) 的 CI 一节 | 写着"CI 只构建 `assembleFossDebug`" |
+| 规则条款 | [09-构建约定](../../../agents-cn/09-构建约定.md) 的 CI 一节 | 写着"CI 只构建 `assembleFossDebug`" |
 
 ## 计划改动
 
@@ -65,19 +65,19 @@
    - 清红的边界照旧: 以后真红了, 能当场修的当场修; 修不动的列出来另立条目. 不为让 CI 变绿去缩短  
      检查范围 (例如把 lint 从命令里去掉).
    - CI 上的耗时与本地不同: 那边每次从空缓存开始, 且没有构建缓存目录. 首跑变慢是正常的,  
-     后续要不要加缓存归 [#51](../../dev/issues-cn/09-构建与CI/51-CI缺硬化.md).
+     后续要不要加缓存归 [#51](../../../dev/issues-cn/09-构建与CI/51-CI缺硬化.md).
 
 1. 规则文件.
 
-   - [09-构建约定](../../agents-cn/09-构建约定.md) 的 CI 一节改成新的四步清单, 并写明 base 的单列任务.  
-     同一条在 [#50](../../dev/issues-cn/09-构建与CI/50-CI只编译不测试.md) 的修复方案里已经写过.
-   - [11-构建与验证](../../agents-cn/11-构建与验证.md) 构建命令块开头那句注释要改: 扩跑之后 CI 跑的不止是构建.  
+   - [09-构建约定](../../../agents-cn/09-构建约定.md) 的 CI 一节改成新的四步清单, 并写明 base 的单列任务.  
+     同一条在 [#50](../../../dev/issues-cn/archived/09-构建与CI/50-CI只编译不测试.md) 的修复方案里已经写过.
+   - [11-构建与验证](../../../agents-cn/11-构建与验证.md) 构建命令块开头那句注释要改: 扩跑之后 CI 跑的不止是构建.  
      旧句是 `# CI 构建的目标 (GitHub Actions)`, 改的时候连那几条命令一起看.
    - 复述版本号的地方不写具体数字, 只点名 `gradle/toml/build.toml`.
 
 ## 有意不改
 
-- CI 的并发控制, 超时, 缓存, JDK 固定, 最小权限. 那些在 [#51](../../dev/issues-cn/09-构建与CI/51-CI缺硬化.md),  
+- CI 的并发控制, 超时, 缓存, JDK 固定, 最小权限. 那些在 [#51](../../../dev/issues-cn/09-构建与CI/51-CI缺硬化.md),  
   不属本子任务.
 - 不引 detekt / ktlint / spotless. 全仓零出现, 先用 AGP 自带检查.
 - 不跑仪器测试.
@@ -86,7 +86,7 @@
 
 | 计划里的范围 | 问题条目 | 本子任务覆盖 | 留给后续 |
 |---|---|---|---|
-| CI 扩跑单元测试与 lint | [#50](../../dev/issues-cn/09-构建与CI/50-CI只编译不测试.md) | 是 | 更严的静态检查另立项 |
+| CI 扩跑单元测试与 lint | [#50](../../../dev/issues-cn/archived/09-构建与CI/50-CI只编译不测试.md) | 是 | 更严的静态检查另立项 |
 | base 的单列任务 | #50 的实施细节 | 是 | 无 |
 | 规则文件 CI 条款 | 0a | 是 | 无 |
 | 需求条目 | NFR-4 可靠性, NFR-5 可维护性 | 间接 | 无 |

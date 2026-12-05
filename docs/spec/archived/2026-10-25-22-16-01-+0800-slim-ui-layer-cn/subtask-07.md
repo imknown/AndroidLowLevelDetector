@@ -1,7 +1,7 @@
 # subtask-07 Others 与 Prop 的注册表化
 
 > **状态**: living. 事实核对时间 2026-11-19, 代码在 `bc6cfaa6`.  
-> 任务级计划见 [plan.md](plan.md); 流程见 [13-工作流](../../agents-cn/13-工作流.md).
+> 任务级计划见 [plan.md](plan.md); 流程见 [13-工作流](../../../agents-cn/13-工作流.md).
 
 ## 目标
 
@@ -111,12 +111,12 @@ Others 的 37 条与 Prop 的 5 条检测条目清单, 从各自 ViewModel 的 `
 
 | 计划里的范围 | 问题条目 | 本子任务覆盖 | 留给后续 |
 |---|---|---|---|
-| Others 的 37 条搬进清单类 | [#03](../../dev/issues-cn/01-架构与分层/03-无三态模型与注册表.md) 的 Others 部分 | 是 | 无 |
+| Others 的 37 条搬进清单类 | [#03](../../../dev/issues-cn/01-架构与分层/03-无三态模型与注册表.md) 的 Others 部分 | 是 | 无 |
 | Prop 的 5 条搬进清单类 | #03 的 Prop 部分 | 是 | 无 |
 | 条目内容, 顺序, 行文案不变 | 0g (Others / Prop 仿 Home 入表) | 是 | 无 |
 | 清单顺序与目录行序一致 | `04-检测条目目录` 的 OTH-01..37 与 PROP-01..05 | 保持, 不重排 | 无 |
-| 三态类型与有界并发 | #03 的书面目标, [#15](../../dev/issues-cn/04-并发与调度/15-检测串行不感知取消.md) | 不做 | 归 #15 与 #03 其余部分 |
-| Prop 页性能条目的位置描述 | [#30](../../dev/issues-cn/06-性能/30-Prop页逐key查询.md) | 是, 只改位置描述 | #30 自身的修复另排期 |
+| 三态类型与有界并发 | #03 的书面目标, [#15](../../../dev/issues-cn/04-并发与调度/15-检测串行不感知取消.md) | 不做 | 归 #15 与 #03 其余部分 |
+| Prop 页性能条目的位置描述 | [#30](../../../dev/issues-cn/06-性能/30-Prop页逐key查询.md) | 是, 只改位置描述 | #30 自身的修复另排期 |
 | 检测串行条目正文 | #15 | 不做 | 归 #15 的有界并发单元 |
 
 ## 问题清单的回答
@@ -127,7 +127,7 @@ Others 的 37 条与 Prop 的 5 条检测条目清单, 从各自 ViewModel 的 `
 
 - `./gradlew assembleFossDebug`, `./gradlew testFossDebugUnitTest :base:testDebugUnitTest`,  
   `./gradlew lintFossDebug`.
-- analyze-file 与 Kotlin LSP 两档按 [10](../../agents-cn/10-代码分析规则.md) 跑, 每批点名自己那两个 `.kt` 文件,  
+- analyze-file 与 Kotlin LSP 两档按 [10](../../../agents-cn/10-代码分析规则.md) 跑, 每批点名自己那两个 `.kt` 文件,  
   两批一共四个: 批 1 是 `OthersDetectorCatalog.kt` 与 `OthersViewModel.kt`,  
   批 2 是 `PropDetectorCatalog.kt` 与 `PropViewModel.kt`.  
   analyze-file 要 Android Studio 实例在跑, 本机这一档历来报 "没有运行中的实例, CLI 挂起无输出",  
