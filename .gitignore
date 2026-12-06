@@ -26,4 +26,5 @@ google-services.json
 .DS_Store
 
 # Local agent workspace, temporary files and worktrees
-/.agents/
+/.agents/temp/
+/.agents/worktree/
