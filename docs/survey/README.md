@@ -24,8 +24,7 @@
 | [2026-10-02-module-structure-cn](2026-10-02-module-structure-cn/README.md) | 2026-10-02 | 模块化结构改造的讨论纪要与建议 |
 | [2026-11-29-adaptive-layout-cn](2026-11-29-adaptive-layout-cn/README.md) | 2026-11-29 | 屏幕多形态适配调查 |
 | [2026-11-29-material-3-expressive-cn](2026-11-29-material-3-expressive-cn/README.md) | 2026-11-29 | Material 3 Expressive 实装调查 |
-| [2026-12-02-upgrade-survey-cn](2026-12-02-upgrade-survey-cn/README.md) | 2026-12-02 | 依赖与语言版本升级调查; 含导入的外部清单 |
-| [2026-12-05-android-18-beta1-sdk-cn](2026-12-05-android-18-beta1-sdk-cn/README.md) | 2026-12-05 | Android 18 Beta 1 SDK 升级调查; 含升级评估卡 |
+| [2026-12-05-android-18-beta1-sdk-cn](2026-12-05-android-18-beta1-sdk-cn/README.md) | 2026-12-05 | Android 18 Beta 1 SDK 升级调查 |
 
 ## 已归档
 
@@ -34,10 +33,11 @@
 | [2026-10-16-project-analysis-cn](archived/2026-10-16-project-analysis-cn/README.md) | 项目分析 |
 | [2026-10-30-agp-survey-cn](archived/2026-10-30-agp-survey-cn/README.md) | AGP 调查 |
 | [2026-11-20-compose-survey-cn](archived/2026-11-20-compose-survey-cn/README.md) | Compose 调查 |
+| [2026-12-02-upgrade-survey-cn](archived/2026-12-02-upgrade-survey-cn/README.md) | 依赖与语言版本升级调查; 含导入的外部清单 |
 | [2026-12-05-kotlin-2.5.0-upgrade-cn](archived/2026-12-05-kotlin-2.5.0-upgrade-cn/README.md) | Kotlin 2.5.0 升级调查 |
 
 ## 新建调查
 
 - 先按 01 的 `调查报告与分析报告` 节建外层目录和 README.
-- 升级调查再按 21 的范围, 来源, 核实程度, 多 agent 和报告模板写.
+- 升级调查再按 21 的范围, 来源, 核实程度, 多 agent 和报告模板写; 根目录只放一份 `README.md`, 各家写自己的子目录.
 - 一个 agent/model/effort 一个子目录; 换 agent, 模型或 effort 另起一个, 不覆盖.
