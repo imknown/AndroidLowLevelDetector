@@ -7,3 +7,4 @@
 | 调查者 | 模型 | effort | 调查日期 | 内容 |
 |---|---|---|---|---|
 | ZCode | GLM-5.4 | high | 2026-12-05 | [Android 18 Beta 1 SDK 升级调查](zcode-glm-5.4-high/README.md) |
+| imknown | 本人 | manual | 2026-12-06 | [手动实测: 预览配置的编译与模拟器运行](imknown-brain-manual/README.md) |
