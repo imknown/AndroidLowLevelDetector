@@ -31,7 +31,7 @@
   开工前的 HEAD 是 `7e941277`, 只升 AGP, navigation, lifecycle, Gradle wrapper 与 daemon JVM 证书,  
   没碰测试栈.  
   task 1 开工时先重新核对 HEAD 与工作树 (见 design 的外部冲突一节).
-- `gradle/toml/review/` 是上一轮 toml 任务的 review 目录, 保留到负责人处理完 Robolectric 后续项再删,  
+- `gradle/toml/.review/` 是上一轮 toml 任务的 review 目录, 保留到负责人处理完 Robolectric 后续项再删,  
   两个 task 都不碰.
 
 ## 技术方案
