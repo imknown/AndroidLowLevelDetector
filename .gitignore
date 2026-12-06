@@ -24,3 +24,6 @@ google-services.json
 
 # macOS
 .DS_Store
+
+# Local agent workspace, temporary files and worktrees
+/.agents/
