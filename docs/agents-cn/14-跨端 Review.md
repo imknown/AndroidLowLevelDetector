@@ -11,10 +11,10 @@ review 的义务本身 (证据, 漏项三档, 超出范围, 停止条件) 在 [1
 
 ## review 目录
 
-- 在被 review 的目标下面建一个 `review/` 目录: review 的是 spec 任务或它的某份产物 (`1-requirements.md`, `2-design.md`,  
+- 在被 review 的目标下面建一个 `.review/` 目录: review 的是 spec 任务或它的某份产物 (`1-requirements.md`, `2-design.md`,  
   `3-tasks.md`), 就建在那份 spec 目录下; review 的是别的目标, 就建在那个目标所在的目录下; 目标跨多个目录时, 建在多数目标所在的目录下.  
   spec 目录因此保持平铺: 这个目录是临时的, 处理完整个删掉, 不改变 [13-工作流](13-工作流.md) 定下的目录布局.
-- 建 `review/` 的同时, 在里面建一份 `.gitignore`, 内容只有一行 `*`.  
+- 建 `.review/` 的同时, 在里面建一份 `.gitignore`, 内容只有一行 `*`.  
   这个目录连同里面的所有文件都不进 git, `git status` 里看不到它们.
 - 这个目录默认不提交, 发现处理完就整个删掉 (见 `报告的归宿` 一节).
 
@@ -119,7 +119,7 @@ flowchart TD
 
 ## 有轮在外时工作树不动
 
-有状态为 `等待报告` 的行, 就不改工作树里的任何文件, 也不提交 (提交会动 HEAD); `review/state.md` 这类记录文件除外.  
+有状态为 `等待报告` 的行, 就不改工作树里的任何文件, 也不提交 (提交会动 HEAD); `.review/state.md` 这类记录文件除外.  
 那轮标 `已收` 或 `作废` 就解冻. 非改不可, 先把在外的轮全部作废再改. 所有 ADE/IDE 共享同一个工作树, 这条对哪一边都一样.
 
 轮次状态和它牵着的工作树冻结, 画成下面这张状态图:
@@ -135,7 +135,7 @@ stateDiagram-v2
     note right of 等待报告
         这轮在外时工作树冻结:
         不改文件, 不提交,
-        review/state.md 除外
+        .review/state.md 除外
     end note
 ```
 
