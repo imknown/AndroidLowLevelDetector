@@ -47,6 +47,9 @@
   有, 就新建 `git worktree`, 建在 `.agents/worktree` 里, 名字参照调查目录或 spec 目录, 体现日期时区和 Agent 或模型;  
   没有, 就新建一条本地临时分支, 名字以 `wip/` 开头, 斜杠后面接 `<yyyy-MM-dd-HH-mm-ss>-<+0800 这类时区偏移>-<主题>`;  
   spec 流程的 `wip/<spec 目录名>` 就是这个写法, 切法与检查点提交见 [12-Git](docs/agents-cn/12-Git.md).
+- 临时分支和 worktree 用完都要收干净: worktree 里照样切一条 `wip/` 开头的临时分支, 两者收尾走同一条路;  
+  活干完, 最终提交落在切出它的那条分支, 再删掉这条分支, worktree 一并删掉.  
+  怎么核落对了, 见 [12-Git](docs/agents-cn/12-Git.md) 的 `提交的时机` 一节.
 - 纯只读的会话留在当前分支.
 - 调查类多半要 worktree, 因为可能要改代码试编译; 实装代码走 `wip/` 开头的分支.  
   拿不准就问负责人.
