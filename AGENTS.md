@@ -45,9 +45,10 @@
   review 目录按 [14-跨端 Review](<docs/agents-cn/14-跨端 Review.md>) 建在被 review 的目标目录里.
 - 改项目文件之前先看有没有多个 Agent 或模型并行:  
   有, 就新建 `git worktree`, 建在 `.agents/worktree` 里, 名字参照调查目录或 spec 目录, 体现日期时区和 Agent 或模型;  
-  没有, 就新建 `wip` 分支.
+  没有, 就新建一条本地临时分支, 名字以 `wip/` 开头, 斜杠后面接 `<yyyy-MM-dd-HH-mm-ss>-<+0800 这类时区偏移>-<主题>`;  
+  spec 流程的 `wip/<spec 目录名>` 就是这个写法, 切法与检查点提交见 [12-Git](docs/agents-cn/12-Git.md).
 - 纯只读的会话留在当前分支.
-- 调查类多半要 worktree, 因为可能要改代码试编译; 实装代码走 `wip` 分支.  
+- 调查类多半要 worktree, 因为可能要改代码试编译; 实装代码走 `wip/` 开头的分支.  
   拿不准就问负责人.
 
 ## 负责人提的问题与需求先核
