@@ -8,6 +8,7 @@
 | 调查者 | 模型 | effort | 调查日期 | 内容 |
 |---|---|---|---|---|
 | WorkBuddy | DeepSeek-V4.1-Flash | high | 2026-12-08 | [预览修订号的作用, 反射常量失效的原因, 3801 的编码假设, QPR 的空白, 仓库影响与建议](workbuddy-cn-deepseek-v4.1-flash-high/README.md) |
+| WorkBuddy CN | Step-5 | high | 2026-12-08 | [本机平台包与模拟器镜像证据, 反射常量边界, 官方语义, QPR 区分, 仓库建议](workbuddy-cn-step-5-high/README.md) |
 
 ## 这轮调查查了什么
 
