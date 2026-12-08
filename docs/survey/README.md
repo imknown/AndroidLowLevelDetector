@@ -25,6 +25,7 @@
 | [2026-11-29-adaptive-layout-cn](2026-11-29-adaptive-layout-cn/README.md) | 2026-11-29 | 屏幕多形态适配调查 |
 | [2026-11-29-material-3-expressive-cn](2026-11-29-material-3-expressive-cn/README.md) | 2026-11-29 | Material 3 Expressive 实装调查 |
 | [2026-12-05-android-18-beta1-sdk-cn](2026-12-05-android-18-beta1-sdk-cn/README.md) | 2026-12-05 | Android 18 Beta 1 SDK 升级调查 |
+| [2026-12-08-android-beta-detection-cn](2026-12-08-android-beta-detection-cn/README.md) | 2026-12-08 | Android Beta 判定调查 |
 
 ## 已归档
 

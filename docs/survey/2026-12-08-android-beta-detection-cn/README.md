@@ -1,0 +1,16 @@
+# Android Beta 判定调查 (创建于 2026-12-08)
+
+> **状态**: **living**. 这个目录收"怎么判断当前系统是不是 Beta 版, 具体是哪个 Beta 版"的调查. 每多一次调查, 在下面那张表里加一行.
+
+外层目录名上的日期只表示目录创建时间. 里面一次调查一个子目录, 子目录名按 `agent-模型-effort` 排.  
+换个 agent, 换个模型, 或者换个 effort 再查一遍, 另起一个子目录, 别盖掉上一份.
+
+| 调查者 | 模型 | effort | 调查日期 | 内容 |
+|---|---|---|---|---|
+| WorkBuddy | DeepSeek-V4.1-Flash | high | 2026-12-08 | [预览修订号的作用, 反射常量失效的原因, 3801 的编码假设, QPR 的空白, 仓库影响与建议](workbuddy-cn-deepseek-v4.1-flash-high/README.md) |
+
+## 这轮调查查了什么
+
+负责人问的三件事: 反射 `Build.VERSION_CODES_FULL` 拿当前版本是不是已经失效, 是否改用 `Build.VERSION.PREVIEW_SDK_INT`, 以及 3801 是不是"API 38 Beta 1".
+
+一手数据只有一个: Android 18 Beta 1 模拟器上读到 `PREVIEW_SDK_INT` 等于 3801. 其余靠 AOSP 源码和官方 reference 核对.
