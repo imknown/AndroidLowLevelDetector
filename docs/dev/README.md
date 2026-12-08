@@ -5,7 +5,7 @@
 ## 这里有什么
 
 - [issues-cn/](issues-cn/README.md): 问题库, 按领域分; `archived/` 是已归档问题.
-- [JOTTINGS.md](JOTTINGS.md): 草稿, scratch; 不能拿来当规则.
+- [jottings-cn/](jottings-cn/README.md): 负责人的个人随笔与备忘, scratch; agent 只读不写, 不能拿来当规则.
 
 ## 不在这里放什么
 

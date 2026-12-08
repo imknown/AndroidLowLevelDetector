@@ -9,7 +9,7 @@
 - 长期保留的调查.
 - 退役调查, 放 `archived/`; 挪进来就按位置成为 record.
 - 被 spec 采纳为需求, 设计或任务参考的调查可以留在那个 spec 下; 归档时统一进 `archived/`, spec 里留指针.
-- `docs/dev/` 只留 `issues-cn/`, `JOTTINGS.md` 和 `README.md`.
+- `docs/dev/` 只留 `issues-cn/`, `jottings-cn/` 和 `README.md`.
 
 ## 目录结构
 
