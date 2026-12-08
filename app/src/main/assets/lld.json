@@ -1,11 +1,11 @@
 {
   "scheme": 1,
-  "version": "2026-12-07 13:20 +0800",
+  "version": "2026-12-08 17:00 +0800",
   "android": {
-    "securityPatchLevel": "2026-11-05",
-    "googlePlaySystemUpdates": "2026-11-01",
+    "securityPatchLevel": "2026-12-05",
+    "googlePlaySystemUpdates": "2026-12-01",
     "build": {
-      "version": "2026-11-11",
+      "version": "2026-12-05",
       "details": [
         { "id": "CP4A.261205.008.B2", "revision": "Canada" },
         { "id": "CP4A.261205.008.B3", "revision": "Global" },
