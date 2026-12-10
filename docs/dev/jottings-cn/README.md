@@ -6,7 +6,6 @@
 
 ## 这里有什么
 
-- [Android-版本号.md](Android-版本号.md): 各代 Android 的 SDK 编号, 系统镜像地址与 `Build.VERSION` 的取值.
 - [工具链.md](工具链.md): Android CLI 与 SDK 的升级备忘, 环境变量里的版本号待核.
 - [杂项.md](杂项.md): 零散待办, 例如异常输出的写法, Shizuku, V4 签名.
 - [项目依赖版本号.md](项目依赖版本号.md): 依赖升级的待办与参考站点.
@@ -17,6 +16,8 @@
 - 成规矩的内容: 放 [docs/agents-cn/](../../agents-cn/01-聊天与文档内容规则.md).
 - 问题清单: 放 [docs/dev/issues-cn/](../issues-cn/README.md).
 - 长期调查: 放 [docs/survey/](../../survey/README.md).
+
+已经挪去长期调查的材料: 原 `Android-版本号.md`, 现在在 [Android 版本号笔记](../../survey/2026-12-10-android-sdk-repo-history-cn/imknown-human/README.md).
 
 ## 语言
 
