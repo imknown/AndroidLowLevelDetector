@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | WorkBuddy CN | DeepSeek-V4.1-Flash | high | 2026-12-08 | [预览修订号的作用, 反射常量失效的原因, 3801 的编码假设, QPR 的空白, 仓库影响与建议](workbuddy-cn-deepseek-v4.1-flash-high/README.md) |
 | WorkBuddy CN | Step-5 | high | 2026-12-08 | [本机平台包与模拟器镜像证据, 反射常量边界, 官方语义, QPR 区分, 仓库建议](workbuddy-cn-step-5-high/README.md) |
-| WorkBuddy CN | DeepSeek-V4.1-Flash | high | 2026-12-10 | [第二轮: API Diff 页面实测, 3801 编码的 9 个样本, 与 SDK 仓库调查的交叉点](workbuddy-cn-deepseek-v4.1-flash-high/README.md) |
+| WorkBuddy CN | DeepSeek-V4.1-Flash | high | 2026-12-10 | [第二轮: API Diff 页面实测, 3801 编码由 9 个样本定案, 与 SDK 仓库调查的交叉点, 版本行的判定口径](workbuddy-cn-deepseek-v4.1-flash-high/README.md) |
 
 ## 这轮调查查了什么
 
@@ -23,7 +23,7 @@
 
 - `/all-diffs` 与 `/statistics` 是 Android 18 起才有的页面, 早期只有 `/changes`. 这一条由负责人补充.
 - 9 个包内 `preview_sdk` 样本把编码定成 `主版本 * 100 + 次版本 * 10 + Beta 序号`, 03 篇的假设作废.
-- 5 个 QPR Beta 样本都带非 0 值, 04 篇"QPR Beta 很可能读 0"作废.
+- 8 个 QPR Beta 样本都带非 0 值, 04 篇"QPR Beta 很可能读 0"作废.
 - 负责人定了版本行的口径: 按 build 的实际身份判, 是 Beta 就显示 Beta, 见 09 篇.
 
 新结论落在同一子目录的 06 到 09 四篇. 这一轮只做调查, 没有实装.

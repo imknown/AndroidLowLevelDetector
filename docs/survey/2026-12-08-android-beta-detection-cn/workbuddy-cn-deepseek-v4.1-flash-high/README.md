@@ -1,6 +1,6 @@
-# Android Beta 判定调查: WorkBuddy / DeepSeek-V4.1-Flash / high
+# Android Beta 判定调查: WorkBuddy CN / DeepSeek-V4.1-Flash / high
 
-> **状态**: **frozen**. 调查者: WorkBuddy. 模型: DeepSeek-V4.1-Flash. effort: high.  
+> **状态**: **frozen**. 调查者: WorkBuddy CN. 模型: DeepSeek-V4.1-Flash. effort: high.  
 > 调查日期: 2026-12-08, 2026-12-10 追加第二轮.
 
 这里记下写这份报告时查到的现状和结论. 这些笔记不规定代码该怎么做.
