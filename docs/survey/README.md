@@ -26,6 +26,7 @@
 | [2026-11-29-material-3-expressive-cn](2026-11-29-material-3-expressive-cn/README.md) | 2026-11-29 | Material 3 Expressive 实装调查 |
 | [2026-12-05-android-18-beta1-sdk-cn](2026-12-05-android-18-beta1-sdk-cn/README.md) | 2026-12-05 | Android 18 Beta 1 SDK 升级调查 |
 | [2026-12-08-android-beta-detection-cn](2026-12-08-android-beta-detection-cn/README.md) | 2026-12-08 | Android Beta 判定调查 |
+| [2026-12-10-android-sdk-repo-history-cn](2026-12-10-android-sdk-repo-history-cn/README.md) | 2026-12-10 | Android SDK 仓库历史版本, 命名规则与文件清理调查 |
 
 ## 已归档
 
