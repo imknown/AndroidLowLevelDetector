@@ -8,6 +8,7 @@
 | 调查者 | 模型 | effort | 调查日期 | 内容 |
 |---|---|---|---|---|
 | WorkBuddy CN | DeepSeek-V4.1-Flash | high | 2026-12-10 | [清单机制, 命名演变, 版本与阶段判定, 字段可得性, 文件存活, 215 条对照表](workbuddy-cn-deepseek-v4.1-flash-high/README.md) |
+| imknown | 人工 | - | 2026-12-10 | [Beta 判定方式的转变, 各版本地址配对, 真机版本样本, API diff 思路](imknown-human/README.md) |
 
 ## 这轮调查查了什么
 
