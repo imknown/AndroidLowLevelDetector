@@ -61,6 +61,9 @@
 1. **已验证**: 线上 `lld.json` 先读到的版本把 38.0 写成 `Daifuku 1`, 是笔误; 负责人当天在 master 上改成了 `Daifuku`,  
    又给 `known` 补了 `38.0` 那一行. 补的这一行不改变版本行的显示. 证据: [03 篇](03-模拟器现状.md).
 1. **已验证**: AGP 和 Robolectric 今天都还只官方支持到 API level 37. 证据: 官方页面, 见下面的 `来源`.
+1. **追记, 已验证**: 报告交出之后, 手机上切 Enforcing 实跑没做成 (手机没有 root), 05 篇结论 2 仍是 **假设**.  
+   另查到一个带 `vendor_spl` 这一项的公开方法 `SecurityStateManager.getGlobalSecurityState()`, 但在模拟器上这一项是空的.  
+   证据: [05 篇](05-SELinux-拒绝记录的-Android-14-对照.md) 的 `追记 (2026-12-12 下午)` 一节.
 
 ## 来源
 
@@ -75,3 +78,5 @@
   - Android 18 发布说明: https://developer.android.google.cn/about/versions/18/release-notes
   - AGP 发布说明: https://developer.android.google.cn/build/releases/gradle-plugin
   - Robolectric 兼容表: https://robolectric.org/compatibility_table/
+- 追记另用的来源 (2026-12-12 下午): 模拟器上的 `framework.jar` 和 `services.jar` (`dexdump` 反汇编); 平台包的 `api-versions.xml`;  
+  官方参考页的英文版 https://developer.android.google.cn/reference/android/os/SecurityStateManager

@@ -76,3 +76,27 @@
    依据是上面的策略文本; 没有在 Enforcing 模式下实跑.
 1. **不确定**: 这几条是从哪个 Android 版本开始不放行的. 能看的只有 Android 14 和 Android 18 Beta 1 两台,  
    中间的版本没看; 手机跑的是 LineageOS, 不是 Google 原厂镜像.
+## 追记 (2026-12-12 下午)
+
+报告交出以后又做了两件事, 结果记在这里; 上面的正文没有改.
+
+**在手机上切到 Enforcing 实跑, 没做成.**
+
+- 做法: 用 `adb shell setenforce 1` 把手机临时切到 Enforcing, 跑完再切回去.
+- 结果 (**已验证**): 命令回 `setenforce: Couldn't set enforcing status to '1': Permission denied`, 之后 `getenforce` 仍是 `Permissive`.  
+  这台手机没有 root, `adb shell` 是普通的 shell 身份, 改不了强制模式. 模拟器上同一条命令也是 `Permission denied` (**已验证**).
+- 手机上什么都没改. 切换之前在 Permissive 下又读了一遍界面 (**已验证**): "供应商安全补丁等级" 那一行是 `我的: 2018-12-05`.
+- 所以上面结论 2 仍然是 **假设**. 要把它变成实测, 这台手机得先有 root.
+
+**另查到一个公开方法, 但在模拟器上它读不出厂商安全补丁级别.**
+
+- Android 15 (API level 35) 起, 公开 SDK 里有 `android.os.SecurityStateManager`. 它的 `getGlobalSecurityState()` 返回一个 `Bundle`,  
+  里面有一项 `vendor_spl` (**已验证**: 平台包 `platforms/android-38.0-beta1` 里的 `android.jar` 和 `api-versions.xml`; 官方参考页的英文版, 2026-12-12 读的).
+- 调用端和服务端都不查权限 (**已验证**: 用 `dexdump` 反汇编模拟器上的 `framework.jar` 和 `services.jar`).  
+  策略文本里应用身份能找到这个服务 (**已验证**, `service_manager` 类的 `find`); 但没有用应用身份实调, 调不调得通是 **假设**.
+- `vendor_spl` 是 system_server 自己去读 `ro.vendor.build.security_patch` 这条属性 (**已验证**, 反汇编 `SecurityStateManagerService.getGlobalSecurityStateInternal()`).
+- 在模拟器上调这个方法 (**已验证**, 以 shell 身份调): `system_spl` 是 `2026-11-05`, `vendor_spl` 是空的.  
+  同一时刻 logcat 里多了一条拒绝记录, 被读的是 `vendor_security_patch_level_prop`, 调用方是 `scontext=u:r:system_server:s0`.  
+  也就是 system_server 自己也被拒了; 策略文本算下来一致 (**已验证**).
+- 手机的策略文本里 system_server 也读不到这个类型 (**已验证**). 手机是 API level 34, 那一级的公开 SDK 里还没有这个方法 (**已验证**, 平台包的 `api-versions.xml`).
+- 别的设备上 `vendor_spl` 有没有值, **不确定**: 手上只有这两台设备.
