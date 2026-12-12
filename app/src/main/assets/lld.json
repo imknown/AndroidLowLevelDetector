@@ -1,6 +1,6 @@
 {
   "scheme": 1,
-  "version": "2026-12-12 13:25 +0800",
+  "version": "2026-12-12 14:25 +0800",
   "android": {
     "securityPatchLevel": "2026-12-05",
     "googlePlaySystemUpdates": "2026-12-01",
@@ -48,7 +48,8 @@
       { "api": "36", "apiFull": "36.1", "version": "16", "name": "Baklava 1", "codename": "Baklava" },
       { "api": "37", "apiFull": "37.0", "version": "17", "name": "Cinnamon Bun", "codename": "CinnamonBun" },
       { "api": "37", "apiFull": "37.1", "version": "17", "name": "Cinnamon Bun 1", "codename": "CinnamonBun" },
-      { "api": "37", "apiFull": "37.2", "version": "17", "name": "Cinnamon Bun 2", "codename": "CinnamonBun" }
+      { "api": "37", "apiFull": "37.2", "version": "17", "name": "Cinnamon Bun 2", "codename": "CinnamonBun" },
+      { "api": "38", "apiFull": "38.0", "version": "18", "name": "Daifuku", "codename": "Daifuku" }
     ]
   },
   "linux": {
