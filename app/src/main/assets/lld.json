@@ -1,30 +1,32 @@
 {
   "scheme": 1,
-  "version": "2026-10-02 10:05 +0800",
+  "version": "2026-12-12 14:25 +0800",
   "android": {
-    "securityPatchLevel": "2026-09-05",
-    "googlePlaySystemUpdates": "2026-09-01",
+    "securityPatchLevel": "2026-12-05",
+    "googlePlaySystemUpdates": "2026-12-01",
     "build": {
-      "version": "2026-09-15",
+      "version": "2026-12-05",
       "details": [
-        { "id": "CD1A.260905.001.B1", "revision": "-" },
-        { "id": "CP3A.260905.009", "revision": "-" }
+        { "id": "CP4A.261205.008.B2", "revision": "Canada" },
+        { "id": "CP4A.261205.008.B3", "revision": "Global" },
+        { "id": "CP4A.261205.008.B4", "revision": "Global" },
+        { "id": "CP4A.261205.008.A2", "revision": "Canada" }
       ]
     },
     "stable": {
-      "api": "37", "apiFull": "37.1", "version": "17, Cinnamon Bun 1", "name": "Cinnamon Bun 1", "extension": 23
+      "api": "37", "apiFull": "37.2", "version": "17, Cinnamon Bun 2", "name": "Cinnamon Bun 2", "extension": 24
     },
     "support": {
       "api": "34", "apiFull": "34", "version": "14, Upside Down Cake", "name": "Upside Down Cake"
     },
     "stablePreview": {
-      "api": "37", "apiFull": "37.2", "version": "17 QPR2 Beta 6.1, Cinnamon Bun 2", "name": "Cinnamon Bun 2"
+      "api": "38", "apiFull": "38.0", "version": "18 Beta 1, Daifuku", "name": "Daifuku"
     },
     "preview": {
-      "api": "37", "apiFull": "37.2", "version": "17 Canary 2609, Cinnamon Bun 2", "name": "Cinnamon Bun 2", "phase": ""
+      "api": "37", "apiFull": "37.2", "version": "17 Canary 2611, Cinnamon Bun 2", "name": "Cinnamon Bun 2", "phase": ""
     },
     "internal": {
-      "api": "37", "apiFull": "37.2", "version": "17 Internal, Cinnamon Bun 2", "name": "Cinnamon Bun 2"
+      "api": "39", "apiFull": "39.0", "version": "19 Internal, E?", "name": "E?"
     },
     "known": [
       { "api": "21", "apiFull": "21", "version": "5.0", "name": "Lollipop", "codename": "L" },
@@ -46,21 +48,22 @@
       { "api": "36", "apiFull": "36.1", "version": "16", "name": "Baklava 1", "codename": "Baklava" },
       { "api": "37", "apiFull": "37.0", "version": "17", "name": "Cinnamon Bun", "codename": "CinnamonBun" },
       { "api": "37", "apiFull": "37.1", "version": "17", "name": "Cinnamon Bun 1", "codename": "CinnamonBun" },
-      { "api": "37", "apiFull": "37.2", "version": "17", "name": "Cinnamon Bun 2", "codename": "CinnamonBun" }
+      { "api": "37", "apiFull": "37.2", "version": "17", "name": "Cinnamon Bun 2", "codename": "CinnamonBun" },
+      { "api": "38", "apiFull": "38.0", "version": "18", "name": "Daifuku", "codename": "Daifuku" }
     ]
   },
   "linux": {
-    "google": { "versions": [ "6.18.54", "6.12.111", "6.6.157", "6.1.188", "5.15.221", "5.10.270" ] },
-    "mainline": { "version": "7.3-rc5" }
+    "google": { "versions": [ "6.18.67", "6.12.121", "6.6.164", "6.1.194", "5.15.227", "5.10.276" ] },
+    "mainline": { "version": "7.4-rc6" }
   },
   "toybox": {
     "stable": { "version": "0.8.13" },
     "support": { "version": "0.8.9" },
     "mainline": { "version": "0.8.12" },
-    "master": { "version": "0.8.14" }
+    "master": { "version": "0.8.15" }
   },
   "webView": {
-    "stable": { "version": "155.0.8059.30" },
-    "beta": { "version": "156.0.8078.4" }
+    "stable": { "version": "160.0.8195.35" },
+    "beta": { "version": "160.0.8195.35" }
   }
 }
