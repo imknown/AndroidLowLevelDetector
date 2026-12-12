@@ -3,21 +3,21 @@ isPreview = "false" # true
 
 # https://developer.android.com/studio/releases/build-tools.html#notes
 buildTools = "37.0.0"
-buildToolsPreview = "37.0.0"
+buildToolsPreview = "38.0.0-rc1"
 
 minSdk = "24"
 
 compileSdk = "37"
 compileSdkMinor = "2"
-compileSdkPreview = "37.2-beta3"
-# compileSdkPreview = "CinnamonBun"
+compileSdkPreview = "38.0-beta1"
+# compileSdkPreview = "Daifuku"
 # compileSdkPreview = "CANARY"
 
-compileSdkExtension = "24" # 37.2-ext24
+compileSdkExtension = "25" # 38.0-ext25
 
 targetSdk = "37"
 targetSdkPreview = "DEV"
-# targetSdkPreview = "CinnamonBun"
+# targetSdkPreview = "Daifuku"
 # targetSdkPreview = "CANARY"
 
 # https://github.com/android/ndk/releases
