@@ -19,7 +19,7 @@
 
 公共目标: 核对项目能不能把预览版用的 SDK 值对准 Android 18 Beta 1, 把代价, 退路和还没定的事写清.
 
-- 对象: 把 [gradle/toml/build.toml](../../../../gradle/toml/build.toml) 里预览版用的 key 对准 Android 18 Beta 1.  
+- 对象: 把 [gradle/toml/build.toml](../../../../../gradle/toml/build.toml) 里预览版用的 key 对准 Android 18 Beta 1.  
   `isPreview` 保持 false 进仓库, 它是负责人本地测试时才翻的开关.
 - 版本线: Android 18 Beta 1 是这条线上第一个公开的 Beta (博客第一段; SDK 仓库清单里也只有这一个  
   Android 18 的平台包); 后面的 Beta, Platform Stability 和正式版都还没发布.
@@ -37,7 +37,7 @@
 - 提前适配: 早点在 Android 18 上跑应用, 早发现问题.
 - 检测要用新 SDK: 检测条目要读新的版本常量或者新 API.
 - 预览版的值别落后: 本地随手能编最新的 Beta.
-- 检验 [20-版本升级工作流](../../../agents-cn/20-版本升级工作流.md) 能不能自动触发, 照预期工作.
+- 检验 [20-版本升级工作流](../../../../agents-cn/20-版本升级工作流.md) 能不能自动触发, 照预期工作.
 
 中止条件三条:
 

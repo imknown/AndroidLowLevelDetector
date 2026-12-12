@@ -12,7 +12,7 @@
 ## 调查范围
 
 负责人手动把预览用的键对准 Android 18 Beta 1, 在模拟器上看过四个 Tab 之后, 要求参考上一轮的调查  
-[2026-12-05-android-18-beta1-sdk-cn](../README.md), 查项目还有没有要验证, 测试或改动的地方.
+[2026-12-05-android-18-beta1-sdk-cn](../../archived/2026-12-05-android-18-beta1-sdk-cn/README.md), 查项目还有没有要验证, 测试或改动的地方.
 
 这次的目的按负责人的话记 (2026-12-12 review 时说明): 版本号改成 Android 18 Beta 1, 能编译通过, 能正常运行,  
 最后 `isPreview` 保持 `false`. Robolectric 那类问题不是这次的重点.

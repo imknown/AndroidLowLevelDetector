@@ -2,7 +2,7 @@
 
 > 状态: **frozen**. 这是 2026-12-07 查到的 Android 18 Beta 1 适配情况, 写下后不改.  
 > 本次调查只读官方网页和仓库代码, 没有安装 Android 18 SDK, 没有改任何构建配置或代码, 没有跑构建.  
-> 调查方法与报告格式按 [21-升级调查与报告规范](../../../agents-cn/21-升级调查与报告规范.md).
+> 调查方法与报告格式按 [21-升级调查与报告规范](../../../../agents-cn/21-升级调查与报告规范.md).
 
 调查者: TRAE CN; 模型: MiniMax-M3.1-Flash; effort: high; 调查日期: 2026-12-07.
 
@@ -29,7 +29,7 @@
 
 4. 应用自身撞上的 Android 18 行为变化很少, 逐条比对下来没有直接阻塞项.  
    仓库的 manifest 里没有 service, 不托管 WebView, 不用相机, NFC, 登录和 FCM, 也不发 `ACTION_SEND` 一类需要隐式 URI 授权的 intent.  
-   核实程度: **已验证**, 证据是 [app/src/main/AndroidManifest.xml](../../../../app/src/main/AndroidManifest.xml) 与全仓 grep.
+   核实程度: **已验证**, 证据是 [app/src/main/AndroidManifest.xml](../../../../../app/src/main/AndroidManifest.xml) 与全仓 grep.
 
 5. 有三处反射要盯: `base/src/main/java/net/imknown/android/forefrontinfo/base/property/impl/PropertyDefault.kt` 里的  
    `android.os.SystemProperties`, `app/src/main/java/net/imknown/android/forefrontinfo/ui/home/repository/HomeRepository.kt` 里的  
