@@ -104,16 +104,16 @@ fun SettingsScreen(viewModel: SettingsViewModel, modifier: Modifier = Modifier) 
         outdatedOrderFirst = outdatedOrderFirst,
         version = version,
         onThemeSelect = { value ->
-            viewModel.setTheme(value) // event up to the store: SP written once, the same-frame callback refreshes the flow, so this row and AppTheme recompose, no Activity recreate
+            viewModel.setTheme(value) // event up to the store: SP written once, the setter publishes into the flow synchronously, so this row and AppTheme recompose, no Activity recreate
         },
         onScrollBarSelect = { value ->
-            viewModel.setScrollBarMode(value) // event up to the store: SP written once, the same-frame callback refreshes the flow, so this row and every list page's indicator update at once
+            viewModel.setScrollBarMode(value) // event up to the store: SP written once, the setter publishes synchronously, so this row and every list page's indicator update at once
         },
         onAllowNetworkChange = { value ->
-            viewModel.setAllowNetworkData(value) // event up: SP written once, same-frame callback pushes it back
+            viewModel.setAllowNetworkData(value) // event up: SP written once, the setter publishes synchronously
         },
         onOutdatedOrderChange = { value ->
-            viewModel.setOutdatedOrderFirst(value) // event up: SP written once, same-frame callback pushes it back, and Home observes the store's flow, no broadcast
+            viewModel.setOutdatedOrderFirst(value) // event up: SP written once, the setter publishes synchronously, and Home observes the store's flow, no broadcast
         },
         onVersionClick = {
             viewModel.getVersionClickedMessage()?.let { // the 7-tap easter-egg logic lives in the ViewModel, reused as-is

@@ -16,9 +16,20 @@ import net.imknown.android.forefrontinfo.base.ScrollBarMode
 // entry point each for reads and writes. SharedPreferences stays the persisted truth on disk;
 // this class is the single in-memory read/write front: the five read points that each reached
 // into SharedPreferences directly switched to observing these flows in ST-02..04.
-// Flow-vs-storage consistency runs on listener callback: a write touches SP exactly once, and
-// OnSharedPreferenceChangeListener's same-process synchronous callback pushes the new value into
-// the flows: one update path, no two-step "wrote SP, forgot to refresh the flow" shape.
+// Update path: each setter touches SP exactly once and then publishes the new value into the
+// flows synchronously, in the same call (publishXxx below, shared with construction-time
+// seeding, so the paired raw/enum assignment lives in exactly one place per setting).
+// Deliberately NO OnSharedPreferenceChangeListener: SP holds listeners through a weak
+// reference, and a listener field only written/read inside <init> is legally eliminated by
+// R8's release optimizations (verified in FossRelease usage.txt) — the first GC then collects
+// it and every settings write lands in SP but never reaches the flows, which shipped as the
+// "settings do nothing" release-only bug. @field:Keep on the listener fixed that, but direct
+// publication removes the whole hazard class (weak reference + R8 + apply()'s main-thread
+// notification dispatch) instead of pinning one instance of it. This is safe precisely
+// because the store is the SSOT: every write to these keys goes through these setters (the
+// construction-time migration write-back is the only other writer and seeds inline). If an
+// external SP writer ever appears, route it through the store — or reintroduce a listener
+// with @field:Keep as a fallback, never as the primary path.
 // First resolution is construction, and seeding happens synchronously there; MyApplication
 // (the graph's owner) pins that point eagerly in onCreate, where initTheme used to sit,
 // so nothing before that point may read the flows.
@@ -46,7 +57,8 @@ class SettingsStore(private val prefs: SharedPreferences) {
     // endregion [Keys]
 
     // Raw stored-value flow: the settings dialog matches its selection against the raw string,
-    // kept alongside the enum flow (the pair is updated together in the same callback, no drift)
+    // kept alongside the enum flow (the pair is updated together in publishTheme /
+    // publishScrollBar, one place per setting, no drift)
     val themeValue: StateFlow<String>
         field = MutableStateFlow(followSystemValue)
 
@@ -90,28 +102,17 @@ class SettingsStore(private val prefs: SharedPreferences) {
         else -> ScrollBarMode.None
     }
 
-    // SharedPreferences registers listeners through a weak reference internally: this class
-    // must hold the listener in a field, or it gets GC'd and the flows silently stop updating
-    private val preferenceChangeListener =
-        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            when (key) {
-                themeKey -> {
-                    val themeStored = prefs.getString(themeKey, null) ?: followSystemValue
-                    themeValue.value = themeStored
-                    themeMode.value = parseThemeMode(themeStored)
-                }
+    // The single paired-assignment site per enum setting (seeding and setters both funnel
+    // here): raw string and parsed enum move together, in the same synchronous call
+    private fun publishTheme(themeStored: String) {
+        themeValue.value = themeStored
+        themeMode.value = parseThemeMode(themeStored)
+    }
 
-                scrollBarKey -> {
-                    val scrollBarStored = prefs.getString(scrollBarKey, null) ?: noScrollBarValue
-                    scrollBarValue.value = scrollBarStored
-                    scrollBarMode.value = parseScrollBarMode(scrollBarStored)
-                }
-
-                allowNetworkKey -> allowNetworkData.value = prefs.getBoolean(allowNetworkKey, false)
-
-                outdatedOrderKey -> outdatedOrderFirst.value = prefs.getBoolean(outdatedOrderKey, false)
-            }
-        }
+    private fun publishScrollBar(scrollBarStored: String) {
+        scrollBarValue.value = scrollBarStored
+        scrollBarMode.value = parseScrollBarMode(scrollBarStored)
+    }
 
     init {
         // Construction-time seeding: the SP reads complete synchronously, so the first frame and
@@ -126,39 +127,37 @@ class SettingsStore(private val prefs: SharedPreferences) {
             prefs.edit { putString(themeKey, followSystemValue) }
             themeStored = followSystemValue
         }
-        themeValue.value = themeStored
-        themeMode.value = parseThemeMode(themeStored)
+        publishTheme(themeStored)
 
-        val scrollBarStored = prefs.getString(scrollBarKey, null) ?: noScrollBarValue
-        scrollBarValue.value = scrollBarStored
-        scrollBarMode.value = parseScrollBarMode(scrollBarStored)
+        publishScrollBar(prefs.getString(scrollBarKey, null) ?: noScrollBarValue)
 
         allowNetworkData.value = prefs.getBoolean(allowNetworkKey, false)
         outdatedOrderFirst.value = prefs.getBoolean(outdatedOrderKey, false)
-
-        // The normalization write happens before registration, so it never triggers the store's
-        // own listener; seeding and callback each own their phase. Process-lifetime singleton:
-        // the listener lives as long as the process, no unregister needed
-        prefs.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
     }
 
-    // Write entry points: touch SP exactly once and let the listener's synchronous callback
-    // (same-process writes notify synchronously, effective the same frame) refresh the flows,
-    // so never write a flow here, preserving the single update path: SP is the persisted truth and
-    // flows are only ever updated via the callback
+    // Write entry points: touch SP exactly once, then publish into the flows synchronously
+    // (StateFlow.value assignment takes effect within this call; subscribers observe on their
+    // own collectors). No listener round-trip: correctness cannot depend on a callback object
+    // surviving GC/R8, and same-value writes are deduplicated by StateFlow itself. The stored
+    // value published is the very value written, so SP and flows cannot drift as long as all
+    // writers go through the store (see the class comment).
     fun setTheme(value: String) {
         prefs.edit { putString(themeKey, value) }
+        publishTheme(value)
     }
 
     fun setScrollBarMode(value: String) {
         prefs.edit { putString(scrollBarKey, value) }
+        publishScrollBar(value)
     }
 
     fun setAllowNetworkData(value: Boolean) {
         prefs.edit { putBoolean(allowNetworkKey, value) }
+        allowNetworkData.value = value
     }
 
     fun setOutdatedOrderFirst(value: Boolean) {
         prefs.edit { putBoolean(outdatedOrderKey, value) }
+        outdatedOrderFirst.value = value
     }
 }

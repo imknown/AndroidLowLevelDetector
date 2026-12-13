@@ -41,8 +41,8 @@ class SettingsViewModel(
     // no WhileSubscribed + default flash (the first-frame-stored-value constraint the plan pins)
     val themeValue: StateFlow<String> = settingsStore.themeValue
 
-    // Write path: the event goes up to the store, which touches SP once; the same-frame
-    // listener callback pushes the value back into the flow this page collects
+    // Write path: the event goes up to the store, whose setter touches SP once and publishes
+    // into the flow synchronously in the same call (no listener round-trip)
     fun setTheme(value: String) {
         settingsStore.setTheme(value)
     }
@@ -53,8 +53,8 @@ class SettingsViewModel(
     // frame, same constraint as the Theme region)
     val scrollBarValue: StateFlow<String> = settingsStore.scrollBarValue
 
-    // Write path: the event goes up to the store, which touches SP once; the same-frame
-    // callback pushes it back (this row and every list page's indicator update at once)
+    // Write path: the event goes up to the store, whose setter touches SP once and publishes
+    // synchronously (this row and every list page's indicator update at once)
     fun setScrollBarMode(value: String) {
         settingsStore.setScrollBarMode(value)
     }
@@ -66,8 +66,8 @@ class SettingsViewModel(
     val allowNetwork: StateFlow<Boolean> = settingsStore.allowNetworkData
     val outdatedOrderFirst: StateFlow<Boolean> = settingsStore.outdatedOrderFirst
 
-    // Write path: the event goes up to the store, which touches SP once; the same-frame
-    // callback pushes it back (HomeViewModel, the order switch's consumer, observes the
+    // Write path: the event goes up to the store, whose setters touch SP once and publish
+    // synchronously (HomeViewModel, the order switch's consumer, observes the
     // store's flow, no broadcast of any kind)
     fun setAllowNetworkData(value: Boolean) {
         settingsStore.setAllowNetworkData(value)
