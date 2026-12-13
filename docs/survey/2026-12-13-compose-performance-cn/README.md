@@ -8,3 +8,4 @@
 | 调查者 | 模型 | effort | 调查日期 | 内容 |
 |---|---|---|---|---|
 | Doubao Work | GLM-5.4 | high | 2026-12-13 | [调查范围与方法, 主因判断, 代码开销, 与现有文档对照, 未发现问题的部分, 优化建议, 实测帧数据](doubao-work-glm-5.4-high/README.md) |
+| Doubao Work | GLM-5.3-Flash | high | 2026-12-13 | [View 版对照与改动复测, 滚动掉帧调查, Perfetto 轨迹剖析, profiler 与基准配置文件评估](doubao-work-glm-5.3-flash-high/README.md) |
