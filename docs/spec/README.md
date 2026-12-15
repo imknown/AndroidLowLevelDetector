@@ -7,7 +7,6 @@
 | 目录 | 主题 | 调查材料 |
 |---|---|---|
 | [2026-11-09-19-31-27-+0800-kotlin-lsp-daemon-cn](2026-11-09-19-31-27-+0800-kotlin-lsp-daemon-cn/) | Kotlin LSP daemon | 无 |
-| [2026-11-30-22-37-17-+0800-material-3-expressive-cn](2026-11-30-22-37-17-+0800-material-3-expressive-cn/) | Material 3 Expressive | [Material 3 Expressive 调查](../survey/2026-11-29-material-3-expressive-cn/README.md) |
 
 ## 归档 spec
 
@@ -20,6 +19,7 @@
 | [2026-10-30-12-42-49-+0800-agp-survey-cn](archived/2026-10-30-12-42-49-+0800-agp-survey-cn/) | AGP 调查 | [AGP 调查](../survey/archived/2026-10-30-agp-survey-cn/README.md) |
 | [2026-11-18-10-42-22-+0800-junit4-test-stack-cn](archived/2026-11-18-10-42-22-+0800-junit4-test-stack-cn/) | JUnit 4 测试栈 | 无 |
 | [2026-11-28-12-06-31-+0800-compose-bom-2026-11-01-upgrade-cn](archived/2026-11-28-12-06-31-+0800-compose-bom-2026-11-01-upgrade-cn/) | Compose BOM 升级 | [Compose 调查](../survey/archived/2026-11-20-compose-survey-cn/README.md) |
+| [2026-11-30-22-37-17-+0800-material-3-expressive-cn](archived/2026-11-30-22-37-17-+0800-material-3-expressive-cn/) | Material 3 Expressive | [Material 3 Expressive 调查](../survey/archived/2026-11-29-material-3-expressive-cn/README.md) |
 
 ## 调查放在哪
 
