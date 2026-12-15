@@ -12,6 +12,11 @@
 触发条件已达成: 当前 `compose-bom = "2026.11.01"` 已解析 material3 1.5.0 stable  
 (`gradle/toml/android.toml:22`), 实施窗口已开.
 
+**落地状态**: 主题入口已在 M3E spec（`docs/spec/archived/2026-11-30-22-37-17-+0800-material-3-expressive-cn/`）切到
+`MaterialExpressiveTheme`, 动效走 expressive scheme; 下列形态差距本次有意保留, 留待后续:
+卡片/分组圆角仍为 12dp（参考约 28dp）、开关滑块内无对勾、顶栏未做可折叠大标题.
+本条的主题接入部分已关闭, 形态差距另立跟进.
+
 **证据**:
 
 - `ui/theme/Type.kt` 文件头注释原文: "Re-tune when Material 3 Expressive becomes available.",  
