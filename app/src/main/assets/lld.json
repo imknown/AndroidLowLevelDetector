@@ -1,6 +1,6 @@
 {
   "scheme": 1,
-  "version": "2026-12-12 14:25 +0800",
+  "version": "2026-12-15 10:15 +0800",
   "android": {
     "securityPatchLevel": "2026-12-05",
     "googlePlaySystemUpdates": "2026-12-01",
@@ -53,8 +53,8 @@
     ]
   },
   "linux": {
-    "google": { "versions": [ "6.18.67", "6.12.121", "6.6.164", "6.1.194", "5.15.227", "5.10.276" ] },
-    "mainline": { "version": "7.4-rc6" }
+    "google": { "versions": [ "6.18.68", "6.12.122", "6.6.165", "6.1.195", "5.15.227", "5.10.276" ] },
+    "mainline": { "version": "7.4-rc7" }
   },
   "toybox": {
     "stable": { "version": "0.8.13" },
