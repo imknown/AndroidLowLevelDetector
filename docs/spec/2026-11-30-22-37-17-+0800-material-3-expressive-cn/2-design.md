@@ -50,11 +50,14 @@ API 事实抄自两份调查 (`docs/survey/2026-11-29-material-3-expressive-cn/z
 文件留着才有落点, 只剩注释的 Kotlin 文件照样编译.  
 乙: 只删两项 `includeFontPadding`, 留 20sp 加粗.  
 推荐甲. 直接原因: R-3 规定还原 View 版的值不再留, 乙留了一项. 根本原因: 字阶是 Expressive 五个面之一, 半改半留等于两套并存.  
-代价: 标题从 20sp 加粗变 22sp 常规字重, 条目高度跟着变 (FR-14 AC2 多行不截断不受影响, 实机看). 失败退路: 实机觉得标题太轻就回退乙, 两处, 并把 `titleLarge` 的取舍写进验收记录.
+代价: 标题从 20sp 加粗变 22sp 常规字重, 条目高度跟着变 (FR-14 AC2 多行不截断不受影响, 实机看). 失败退路: 实机觉得标题太轻就回退乙, 两处, 并把 `titleLarge` 的取舍写进验收记录.  
+实机看过之后, 负责人选保留原样: `titleLarge` 20sp 加粗与两项 `includeFontPadding` 都不动, `AppTypography` 留着,  
+主题入口换成 `MaterialExpressiveTheme` 时照旧把 `typography` 传进去. 只换入口那一处.
 
 **D4 顶栏容器色**  
 甲: 删掉 `colors` 覆盖, 静止色取组件默认的 `surface`. 乙: 保留 `surfaceContainer`.  
-推荐甲. 直接原因: 容器色由组件 token 定, 页面底色改成 `surface` 之后 (D8) 顶栏与页面同色. 根本原因: 那行覆盖是复刻 View 版 AppBarLayout 的. 回退: 一处.
+推荐甲. 直接原因: 容器色由组件 token 定, 页面底色改成 `surface` 之后 (D8) 顶栏与页面同色. 根本原因: 那行覆盖是复刻 View 版 AppBarLayout 的. 回退: 一处.  
+实机看过之后, 负责人选乙: `surfaceContainer` 那行覆盖回到 `TopAppBar`, 顶栏与页面留一层颜色差.
 
 **D5 底栏图标**  
 甲: 不动, 一项一个图标. 乙: 未选中线框, 选中实心, 新增四个 drawable.  
@@ -66,19 +69,32 @@ API 事实抄自两份调查 (`docs/survey/2026-11-29-material-3-expressive-cn/z
 好处: 切换有过渡, 动效这一面才算贴到 Expressive 的弹簧模型 (有物理感的动效是官方写的五件事之一, 出处见上面 WorkBuddy 调查第 1 节).  
 代价: 切换多一段动画, 快速连点会看到中间帧; 目标界面立刻开始显示, FR-13 的 "先显示目标界面" 仍成立 (待学习清单第 4 条核时长).  
 推荐乙. 直接原因: R-5 规定行为先改再看. 根本原因: `None` 是迁移期为了复刻 View 版的切换做的.  
-决定点: 第一批实机确认. 失败退路: 实机看着别扭就回退甲, 一处; `defaultEffectsSpec` 在 `NavDisplay` 上编译不过也退甲, 并把这个限制写进验收记录.
+决定点: 第一批实机确认. 失败退路: 实机看着别扭就回退甲, 一处; `defaultEffectsSpec` 在 `NavDisplay` 上编译不过也退甲, 并把这个限制写进验收记录.  
+实机看过之后, 负责人选甲: 切换回到瞬切, 淡入淡出这一版撤掉.
 
 **D7 下拉刷新指示器 (行为项)**  
 甲: 保留 `Indicator`, 删掉 legacy 配色覆盖. 好处: 稳定 API, 升级零风险; 颜色跟着新配色走. 代价: 刷新时还是圆形转圈, 与 Expressive 差得最明显的一处没改.  
 乙: 换 `PullToRefreshDefaults.LoadingIndicator` (实验注解, 结论见第 7 节). 好处: 形状变形的形态, 是四屏里最有辨识度的 Expressive 元素.  
 代价: 实验 API, 升级 material3 可能改签名; FR-5 AC1 的可见性要在实机上核.  
 推荐乙. 直接原因: 它是四屏里最显眼的 Expressive 元素. 根本原因: 圆形转圈是 View 时代的形态.  
-决定点: 第二批实机确认. 失败退路: 改回甲, 一处.
+决定点: 第二批实机确认. 失败退路: 改回甲, 一处.  
+实机看过之后, 负责人选甲: 回到圆形转圈, 形状变形那一版撤掉.
 
 **D8 卡片与页面的表面层级**  
 甲: 卡片 `surfaceContainerHighest`, 页面 `surface`, 设置分组跟卡片. 乙: 现状 (`surfaceBright` 配 `surfaceContainer`).  
 推荐甲. 直接原因: filled card 的 token 就是 `surfaceContainerHighest`. 根本原因: 现状是 View 时代 `MaterialCardView` 的延续, 没有语义.  
-代价: 浅色下卡片从 "比页面亮" 变成 "比页面深", 这是 M3 的层级方向; 用户能看出来. 第二批实机看. 回退: 三处.
+代价: 浅色下卡片从 "比页面亮" 变成 "比页面深", 这是 M3 的层级方向; 用户能看出来. 第二批实机看. 回退: 三处.  
+实机看过之后, 负责人要"页面暗一档, 卡片亮一档"在两种模式都成立, 甲做不到: M3 的色调阶梯浅色越高越暗, 深色越高越亮.  
+于是先按明暗分叉试过一版: 浅色页面 `surfaceContainerHigh` (92) 配卡片 `surfaceBright` (98), 深色页面 `surface` (6) 配卡片 `surfaceContainerHighest` (22).  
+负责人拿官方图比对之后指出, 系统 Expressive 的做法是页面比控件暗一档、顶栏与页面同色, 也就是 develop 原本那一对: 页面 `surfaceContainer`, 卡片 `surfaceBright`.  
+这一对在两种模式下都成立, 因为 `surfaceBright` 始终比 `surfaceContainer` 亮 (浅色 98 对 94, 深色 24 对 12), 不需要分叉, 分叉那一版撤掉.  
+顶栏取 `surfaceContainer`, 与页面同色, 与官方截图里"顶栏不单独着色"的读法一致 (D4 的乙案正好是这个值).  
+官方样本的颜色实测 (负责人下载到本机, 取各图的主色):
+- Android System Intelligence 设置页: 页面 `#EEEFE3`, 分组卡 `#FBFAEF`, 顶栏区 `#EEEFE3` (与页面同一个色);
+- At a Glance 设置页与 Apps in Search 设置页: 同样的 `#EEEFE3` 配 `#FBFAEF`;
+- Phone by Google: 页面 `#F1F4F8`, 联系人卡 `#FFFFFF`;
+- Compose M3 示例 app: 页面 `#F2EFE8`, 消息卡 `#FCFCFC`.
+四处都是"页面暗一档, 控件亮一档, 顶栏跟页面同色", 与页面 `surfaceContainer` 配卡片 `surfaceBright` 同构.
 
 **D9 圆点**  
 只有一种走得通: 保留 `ExtendedColors` 的自定义色和 `0xD0` 透明度. 映射到 M3 角色走不通: FR-15 规定黄是中间档,  
@@ -90,14 +106,21 @@ M3 的 `tertiary` 在默认色板里不是黄. 读屏 (R-4): 圆点加 `contentD
 好处: 条目增删与高度变化的节奏跟组件内部动画一致. 代价: 两个调用点都要显式传参, 手感只能实机判.  
 乙: 两个调用都不传参数, 用库自己的默认 spec. 好处: 零改动. 代价: 节奏跟主题的动效档不联动, 组件内部弹, 列表还是老节奏.  
 推荐甲. 直接原因: R-3 规定动效取主题值. 根本原因: 这两个动画是迁移期手写的, 当年没有 `motionScheme` 可跟.  
-失败退路: 实机觉得过快或过慢就回退乙, 去掉两处参数; 这条列为第二批实机确认的判定项.
+失败退路: 实机觉得过快或过慢就回退乙, 去掉两处参数; 这条列为第二批实机确认的判定项.  
+落地时按同一套分法细分: `animateItem` 的 `placementSpec` 与 `animateContentSize` 取 spatial 档,  
+`animateItem` 的 `fadeInSpec` 与 `fadeOutSpec` 只改透明度, 按上面那条"effects 留给颜色与透明度"取 effects 档.  
+实机看过之后, 负责人选乙: 两处参数去掉, 回到库默认节奏.
 
 **D11 设置页的行与分隔线**  
 甲: 选择行, 链接行, 版本行迁到 `ListItem(onClick = ...)` 重载, 去掉 `Modifier.clickable`; 分隔线去掉颜色与厚度覆盖; 开关行保留手写.  
 乙: 行不动, 只换分组容器色.  
 推荐甲. 直接原因: R-2 规定有库组件就用库组件, 交互重载把点击, 涟漪, 形状收进了组件. 根本原因: 当年手写是因为库里没有交互重载, 1.5.0 补上了.  
 开关行不迁的理由: 换行的 summary 被当成三行, 库参数解不了. 代价: 行高与内边距按库默认变, 和开关行的 88dp 不再齐平;  
-分隔线从 1.5dp 配 `surfaceContainer` 变成库默认; 第二批实机看. 回退: 这一页一次回, 行与分隔线同一笔.
+分隔线从 1.5dp 配 `surfaceContainer` 变成库默认; 第二批实机看. 回退: 这一页一次回, 行与分隔线同一笔.  
+实机比对之后, 分隔线这一步本小姐先判错过一次: 在小图上按列扫描得出"分组内没有线", 于是把线全删了.  
+放大 3 倍重看, 线是有的, 只是很淡: 参考图 y=448 那一行是 `#EEEDE2`, 上下卡片是 `#FBFAEF`, 差约 13 个亮度, 线宽 1 到 2dp.  
+库默认那条 `outlineVariant` (浅色 `#CAC4D0`) 比参考线重得多, 所以也不用; 最终保留 develop 的取值: `surfaceContainer` 配 1.5dp, 与参考线同一档对比度.  
+落地补记: 去掉容器透明覆盖后, 行会画上 `ListItem` 默认 `surface`, 把分组色盖住, 同页两个分组底色不一致; 实机看过之后保留 `Color.Transparent` 覆盖, 组件只承担点击、涟漪、形状, 容器仍透出分组色.
 
 **D12 分类标题**  
 不动. 已经取的是 token (`titleSmall` 配 `primary`). 无方案取舍.
@@ -107,20 +130,20 @@ M3 的 `tertiary` 在默认色板里不是黄. 读屏 (R-4): 圆点加 `contentD
 | 控件 | 归类 | 改后取值 | 设计点 |
 |---|---|---|---|
 | `Scaffold` (外壳) | 库组件 | 不动, 三段式与内边距避让照旧 (FR-12) | 无 |
-| `TopAppBar` | 库组件 | 容器色取组件默认 `surface`; 标题字阶取库默认 | D4 |
+| `TopAppBar` | 库组件 | 容器色 `surfaceContainer` (保留 View 版复刻的取值, 负责人实机定要这层色差); 标题字阶 `titleLarge` 20sp 加粗 | D4 |
 | `NavigationBar` 与 `NavigationBarItem` | 库组件 | 不动 | D5 |
 | `Icon` (底栏图标) | 库组件 | 颜色取 `LocalContentColor`, 不动 | D5 |
-| `Text` (顶栏标题, 底栏标签) | 库组件 | 字阶与颜色取组件默认 | D3 |
-| `NavDisplay` | 库组件 (navigation3) | 转场取 `motionScheme.defaultEffectsSpec` | D6 |
+| `Text` (顶栏标题, 底栏标签) | 库组件 | 顶栏标题 `titleLarge` 20sp 加粗 (来自 `AppTypography`), 底栏标签取组件默认; 颜色取组件默认 | D3 |
+| `NavDisplay` | 库组件 (navigation3) | 转场保持 `EnterTransition.None` 配 `ExitTransition.None` | D6 |
 | `PullToRefreshBox` 与指示器 | 库组件 | `LoadingIndicator`, 颜色取库默认 | D7 |
-| 列表页 `LazyColumn` | 库组件 | 底色 `surface` | D8 |
-| 设置页 `LazyColumn` | 库组件 | 底色 `surface`; 内容内边距是内容设计, 不动 | D8 |
-| `MyModelCard` | 自写保留: FR-14 规定一行是卡片, 不是列表项; 圆点要叠在标题上, `ListItem` 的槽位放不下 | 容器色 `surfaceContainerHighest`; 形状取 `Card` 默认; 0dp 阴影; 标题 `titleLarge`; 详情 `bodyLarge` 配 `onSurfaceVariant`; 内边距取 `R.dimen.item_card_padding` | D3, D8 |
+| 列表页 `LazyColumn` | 库组件 | 底色 `surfaceContainer` | D8 |
+| 设置页 `LazyColumn` | 库组件 | 底色 `surfaceContainer`; 内容内边距是内容设计, 不动 | D8 |
+| `MyModelCard` | 自写保留: FR-14 规定一行是卡片, 不是列表项; 圆点要叠在标题上, `ListItem` 的槽位放不下 | 容器色 `surfaceBright`; 形状取 `Card` 默认; 0dp 阴影; 标题 `titleLarge`; 详情 `bodyLarge` 配 `onSurfaceVariant`; 内边距取 `R.dimen.item_card_padding` | D3, D8 |
 | 圆点 | 自写保留: 叠在标题上 (FR-15) | 16sp, `CircleShape`, `ExtendedColors` 三色带 `0xD0` 透明度; 新增 `contentDescription` | D9 |
-| `animateItem()` 与 `animateContentSize()` | 库 modifier | 取 `motionScheme` 的 spatial spec | D10 |
+| `animateItem()` 与 `animateContentSize()` | 库 modifier | 不传 spec, 取库默认节奏 | D10 |
 | `SettingsCategoryHeader` | 自写保留: 库里没有分类标题组件 | `titleSmall` 配 `primary`, 不动 | D12 |
-| `SettingsGroup` | 自写保留: 库里没有分组容器 | 容器色跟卡片 `surfaceContainerHighest`; 形状 `shapes.medium` | D8 |
-| 选择行, 链接行, 版本行 | 库组件 | 迁 `ListItem(onClick = ...)`, 去掉容器透明覆盖 | D11 |
+| `SettingsGroup` | 自写保留: 库里没有分组容器 | 容器色跟卡片 `surfaceBright`; 形状 `shapes.medium` | D8 |
+| 选择行, 链接行, 版本行 | 库组件 | 迁 `ListItem(onClick = ...)`, 容器保持透明覆盖以透出分组色 | D11 |
 | `SettingsSwitchRow` | 自写保留: 换行 summary 被当三行 | 尺寸是行自己的值, 不动; 文字 `bodyLarge` 配 `onSurface`, `bodyMedium` 配 `onSurfaceVariant` | D11 |
 | `HorizontalDivider` | 库组件 | 取库默认 | D11 |
 | `AlertDialog`, `RadioButton`, `TextButton`, `Switch` | 库组件 | 不动 | 无 |
@@ -132,7 +155,7 @@ M3 的 `tertiary` 在默认色板里不是黄. 读屏 (R-4): 圆点加 `contentD
 
 | 行为项 | 改法 | 决定点 | 回退 |
 |---|---|---|---|
-| tab 切换转场 | `None` 改淡入淡出 (D6) | 第一批实机确认 | 改回 `None`, 一处 |
+| tab 切换转场 | `None` 改淡入淡出 (D6) | 第一批实机确认 | 改回 `None`, 一处; 已按这条回退 (task 6) |
 | 下拉刷新指示器形态 | 圆形转圈改形状变形 (D7) | 第二批实机确认 | 改回 `Indicator`, 一处 |
 | 列表条目增删与高度变化的动效 | 取 `motionScheme` (D10) | 第二批实机确认 | 改回默认参数, 两处 |
 
@@ -156,15 +179,15 @@ M3 的 `tertiary` 在默认色板里不是黄. 读屏 (R-4): 圆点加 `contentD
 | `R-` | 设计节 | task |
 |---|---|---|
 | R-1 | D1, D2 | task 1 |
-| R-2 | 第 4 节对照清单 | task 12 |
-| R-3 | D3, D4, D8, D10, 第 4 节 | task 1, task 2, task 5, task 6, task 9 |
-| R-4 | D9 | task 8 |
-| R-5 | 第 5 节行为项清单 | task 3, task 4, task 7, task 10 |
-| R-6 | 约束: 不动 ViewModel, 数据流, `SettingsStore`; 第 4 节里没有一处碰它们 | task 7 |
-| R-7 | 第 6 节分批 | task 4, task 10 |
-| R-8 | 第 6 节调查 task | task 11 |
-| R-9 | D4, D5, D11, 第 4 节 (tab 顺序, 条目, 整行点击都不动) | task 2, task 9 |
-| R-10 | 约束: 不动 `minSdk` 所在的 `gradle/toml/build.toml`; 动效只取库默认档 | task 12 |
+| R-2 | 第 4 节对照清单 | task 16, task 19, task 20, task 22 |
+| R-3 | D3, D4, D8, D10, 第 4 节 | task 1, task 2, task 5, task 7, task 8, task 9, task 12, task 13, task 14, task 18 |
+| R-4 | D9 | task 11 |
+| R-5 | 第 5 节行为项清单 | task 3, task 4, task 6, task 10, task 15, task 17 |
+| R-6 | 约束: 不动 ViewModel, 数据流, `SettingsStore`; 第 4 节里没有一处碰它们 | task 10 |
+| R-7 | 第 6 节分批 | task 4, task 15 |
+| R-8 | 第 6 节调查 task | task 21 |
+| R-9 | D4, D5, D11, 第 4 节 (tab 顺序, 条目, 整行点击都不动) | task 2, task 5, task 12, task 13, task 14, task 18, task 19, task 20 |
+| R-10 | 约束: 不动 `minSdk` 所在的 `gradle/toml/build.toml`; 动效只取库默认档 | task 22 |
 
 ## 9. 待学习清单
 
