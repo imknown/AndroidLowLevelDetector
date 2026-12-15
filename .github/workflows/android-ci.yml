@@ -7,10 +7,18 @@ on:
     branches: [ "develop" ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
 
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
     # https://github.com/actions/checkout
@@ -32,6 +40,9 @@ jobs:
     # endregion [Android SDK]
 
     # region [Gradle]
+    # https://github.com/gradle/actions/blob/main/docs/setup-gradle.md
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v6
     - name: Assemble the Foss debug variant
       run: ./gradlew assembleFossDebug
     - name: Run Foss debug unit tests
