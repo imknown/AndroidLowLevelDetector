@@ -4,18 +4,20 @@ on:
   push:
     branches: [ "develop" ]
     paths: [ "**.kts", "**.dcl", "**.toml", "**.properties" ]
-  pull_request:
-    branches: [ "develop" ]
-    paths: [ "**.kts", "**.dcl", "**.toml", "**.properties" ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   dependency-submission:
 
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       # https://github.com/actions/checkout
