@@ -6,7 +6,6 @@ import android.content.res.Configuration
 import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -146,8 +145,9 @@ private fun SettingsContent(
 
     val groupSpacing = dimensionResource(R.dimen.item_divider_space_vertical)
     val groupHorizontalPadding = dimensionResource(R.dimen.item_divider_space_horizontal)
-    // Divider = page background color (surfaceContainer): reads as a groove on the surfaceBright
-    // cards and adapts to light/dark automatically; height nudged up from 1dp
+    // Divider = surfaceContainer: one step off both the card (surfaceBright) and the page, so it
+    // reads as a groove; the system Expressive settings draw the same thing (measured on the
+    // reference screenshot: a 1-2dp line about 13 points of luminance below the card)
     val dividerColor = MaterialTheme.colorScheme.surfaceContainer
     val dividerThickness = 1.5.dp
 
@@ -220,15 +220,16 @@ private fun SettingsContent(
                     }
                     val uri = stringResource(link.uri) // resolved during composition: click callbacks are not a composable context
                     ListItem(
+                        onClick = { openInExternal(context, uri) },
                         supportingContent = { Text(stringResource(link.summary)) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable { openInExternal(context, uri) },
                     ) {
                         Text(stringResource(link.title))
                     }
                 }
                 HorizontalDivider(color = dividerColor, thickness = dividerThickness)
                 ListItem(
+                    onClick = onVersionClick,
                     supportingContent = {
                         version?.let { v ->
                             Text(
@@ -241,7 +242,6 @@ private fun SettingsContent(
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onVersionClick() },
                 ) {
                     Text(stringResource(R.string.about_version_title))
                 }
@@ -308,9 +308,12 @@ private fun SettingsChoiceRow(
     modifier: Modifier = Modifier, // conventional parameter: caller constraints
 ) {
     ListItem(
+        onClick = onClick,
+        modifier = modifier,
         supportingContent = { Text(stringResource(summary)) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent), // follows the row card background
-        modifier = modifier.clickable { onClick() },
+        // transparent so the group background shows through; the ListItem carries the click, the
+        // ripple and the shape, not its own container
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     ) {
         Text(stringResource(title))
     }
