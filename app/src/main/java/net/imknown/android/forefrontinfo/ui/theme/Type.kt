@@ -15,7 +15,9 @@ import androidx.compose.ui.unit.sp
  *   an explicit line height;
  * - The material3 Typography constructor replaces slots entirely (defaults come from
  *   TypographyTokens, no merging), so every kept field must be spelled out;
- * - Re-tune when Material 3 Expressive becomes available.
+ * - Kept under Material 3 Expressive on purpose: the device check preferred the 20sp bold
+ *   title and the font padding to the library's 22sp regular scale, so AppTheme still passes
+ *   this Typography into MaterialExpressiveTheme.
  */
 val AppTypography = Typography(
     titleLarge = TextStyle(

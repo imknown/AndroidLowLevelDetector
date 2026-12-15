@@ -126,7 +126,8 @@ fun AppRoot(modifier: Modifier = Modifier) {
             // Tab switch replaces the whole stack, so NavDisplay treats it as forward navigation and
             // uses its own default transition, i.e. fadeIn + fadeOut, 700ms each (that constant is
             // internal to the library). The switch is meant to be instant, which therefore has to be
-            // spelled out: both halves None.
+            // spelled out: both halves None. The expressive fade was tried and dropped: the owner
+            // wants the switch to stay instant (D6, first-batch device check).
             transitionSpec = {
                 EnterTransition.None togetherWith ExitTransition.None
             },
