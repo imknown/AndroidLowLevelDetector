@@ -98,4 +98,7 @@
     <string name="outdated_target_version_sdk_version_apk_my_first_api_level">我的出厂 Android API：%s\n\n</string>
     <string name="outdated_target_version_sdk_version_apk_title">过时 targetSdkVersion 系统程序</string>
     <string name="outdated_target_version_sdk_version_apk_result_none">没有过时的系统程序</string>
+    <string name="status_dot_good">状态良好</string>
+    <string name="status_dot_fair">状态一般</string>
+    <string name="status_dot_poor">状态较差</string>
 </resources>

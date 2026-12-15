@@ -106,4 +106,7 @@
     <string name="outdated_target_version_sdk_version_apk_result_none">No outdated system apps</string>
     <string name="outdated_target_version_sdk_version_apk_result_format_package_first" translatable="false">%1$s (%2$s)</string>
     <string name="outdated_target_version_sdk_version_apk_result_format_target_sdk_version_first" translatable="false">(%2$s) %1$s</string>
+    <string name="status_dot_good">Status good</string>
+    <string name="status_dot_fair">Status fair</string>
+    <string name="status_dot_poor">Status poor</string>
 </resources>

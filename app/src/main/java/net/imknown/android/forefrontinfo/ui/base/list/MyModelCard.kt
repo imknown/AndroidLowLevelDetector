@@ -22,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,6 +58,8 @@ fun MyModelCard(
             .animateContentSize(),
         // Legacy Widget.Material3.CardView.Filled has no shadow; Compose Card defaults to 1dp, so zero it out.
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        // surfaceBright sits one step above surfaceContainer in both schemes, so the card reads as the
+        // lighter layer under either theme; that pair is what the system Expressive apps use
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceBright,
         ),
@@ -71,8 +75,11 @@ fun MyModelCard(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                // Conditional composition: with no color the dot is simply not composed (vs. composing-then-hiding)
-                if (model.color != StatusColor.NONE) {
+                // Conditional composition: with no color the dot is simply not composed (vs. composing-then-hiding).
+                // The dot carries no text of its own, so the description is what TalkBack reads for
+                // the row's conclusion (FR-15's three bands).
+                val dotDescription = statusDotDescription(model.color)
+                if (dotDescription != null) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
@@ -80,7 +87,8 @@ fun MyModelCard(
                             .size(with(LocalDensity.current) { MyModelColorDotSize.toDp() })
                             // clip before background, or the color overflows the circle
                             .clip(CircleShape)
-                            .background(LocalExtendedColors.current.of(model.color)),
+                            .background(LocalExtendedColors.current.of(model.color))
+                            .semantics { contentDescription = dotDescription },
                     )
                 }
             }
@@ -100,6 +108,19 @@ fun MyModelCard(
 fun MyModelTitle.asText(): String = when (this) {
     is MyModelTitle.Res -> stringResource(id)
     is MyModelTitle.Raw -> text
+}
+
+/**
+ * TalkBack text for the status dot: FR-15's three bands, one word each. NONE returns null because
+ * a row without a dot has nothing to announce.
+ */
+@Composable
+@ReadOnlyComposable
+private fun statusDotDescription(color: StatusColor): String? = when (color) {
+    StatusColor.NO_PROBLEM -> stringResource(R.string.status_dot_good)
+    StatusColor.WARNING -> stringResource(R.string.status_dot_fair)
+    StatusColor.CRITICAL -> stringResource(R.string.status_dot_poor)
+    StatusColor.NONE -> null
 }
 
 // Sample data shared by the @Previews in this package (internal: visible module-wide,

@@ -98,4 +98,7 @@
     <string name="outdated_target_version_sdk_version_apk_my_first_api_level">"API Android à la sortie d’usine: %s\n\n"</string>
     <string name="outdated_target_version_sdk_version_apk_title">Les application system avec targetVersionSdk dépassé</string>
     <string name="outdated_target_version_sdk_version_apk_result_none">"Pas d’application dépassé"</string>
+    <string name="status_dot_good">"État bon"</string>
+    <string name="status_dot_fair">"État moyen"</string>
+    <string name="status_dot_poor">"État mauvais"</string>
 </resources>

@@ -100,7 +100,8 @@ internal fun MyModelListContent(
         modifier = modifier.fillMaxSize(),
         indicator = { // Indicator slot: defaults to the M3 spinner; customized here to match the legacy colors
             // (legacy: primaryContainer background + onPrimaryContainer spinner).
-            // Removing the whole indicator parameter falls back to the M3 default colors
+            // Removing the whole indicator parameter falls back to the M3 default colors.
+            // The expressive LoadingIndicator was tried and dropped by the owner (D7, second batch).
             PullToRefreshDefaults.Indicator(
                 modifier = Modifier.align(Alignment.TopCenter), // top-center inside the PullToRefreshBox
                 isRefreshing = isRefreshing,
@@ -115,7 +116,8 @@ internal fun MyModelListContent(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                // Legacy base_list_fragment.xml: android:background="?attr/colorSurfaceContainer"
+                // Legacy base_list_fragment.xml used colorSurfaceContainer; the page keeps it so the cards
+                // (surfaceBright) stay the lighter layer, as in the system Expressive apps
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .then(
                     if (scrollBarMode.drawsScrollBar && indicatorState != null) {
