@@ -1,6 +1,6 @@
 {
   "scheme": 1,
-  "version": "2026-12-15 10:15 +0800",
+  "version": "2026-12-16 16:35 +0800",
   "android": {
     "securityPatchLevel": "2026-12-05",
     "googlePlaySystemUpdates": "2026-12-01",
@@ -23,7 +23,7 @@
       "api": "38", "apiFull": "38.0", "version": "18 Beta 1, Daifuku", "name": "Daifuku"
     },
     "preview": {
-      "api": "37", "apiFull": "37.2", "version": "17 Canary 2611, Cinnamon Bun 2", "name": "Cinnamon Bun 2", "phase": ""
+      "api": "38", "apiFull": "38.0", "version": "Canary 2612", "name": "Canary 2612", "phase": ""
     },
     "internal": {
       "api": "39", "apiFull": "39.0", "version": "19 Internal, E?", "name": "E?"
