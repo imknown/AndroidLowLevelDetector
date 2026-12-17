@@ -341,6 +341,8 @@ private fun SettingsChoiceDialog(
     onSelect: (String) -> Unit, // selection event goes up
     onDismiss: () -> Unit, // dismiss event goes up
 ) {
+    // Pair each label with its value once per input change, not on every recomposition of the dialog
+    val options = remember(labels, values) { labels.zip(values) }
     AlertDialog(
         onDismissRequest = onDismiss, // tap outside or system back = dismiss
         title = { Text(title) }, // slot parameter: the value is @Composable, content is up to you
@@ -348,7 +350,7 @@ private fun SettingsChoiceDialog(
             Column(
                 modifier = Modifier.selectableGroup(), // makes TalkBack announce the rows as a radio group ("1 of 3" position info)
             ) {
-                labels.zip(values).forEach { [label, value] -> // zip the arrays into (label, value) pairs; Kotlin 2.4 positional destructuring uses brackets
+                options.forEach { [label, value] -> // (label, value) pairs; Kotlin 2.4 positional destructuring uses brackets
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
