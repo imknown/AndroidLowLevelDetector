@@ -24,8 +24,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 // import androidx.compose.ui.graphics.Color // only used by the commented-out ColorFamily / unspecified_scheme below; commented out alongside it
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -321,7 +323,13 @@ fun AppTheme(
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            // The dynamic scheme reads wallpaper-derived system colors and builds a fresh ColorScheme
+            // on each call, so it is cached instead of rebuilt on every AppTheme recomposition.
+            // LocalConfiguration is part of the key so any configuration change still rebuilds it
+            val configuration = LocalConfiguration.current
+            remember(context, configuration, darkTheme) {
+                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
         }
 
         darkTheme -> darkScheme
