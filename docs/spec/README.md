@@ -7,6 +7,7 @@
 | 目录 | 主题 | 调查材料 |
 |---|---|---|
 | [2026-11-09-19-31-27-+0800-kotlin-lsp-daemon-cn](2026-11-09-19-31-27-+0800-kotlin-lsp-daemon-cn/) | Kotlin LSP daemon | 无 |
+| [2026-12-14-20-29-03-+0800-adaptive-layout-cn](2026-12-14-20-29-03-+0800-adaptive-layout-cn/) | 自适应布局 Tier 3/2 (NFR-8, FR-12, issues #38, #39) | [自适应布局调查](../survey/2026-11-29-adaptive-layout-cn/README.md) |
 
 ## 归档 spec
 
