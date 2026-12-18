@@ -27,6 +27,7 @@
 | [2026-12-10-android-sdk-repo-history-cn](2026-12-10-android-sdk-repo-history-cn/README.md) | 2026-12-10 | Android SDK 仓库历史版本, 命名规则与文件清理调查 |
 | [2026-12-12-android-18-beta1-sdk-cn](2026-12-12-android-18-beta1-sdk-cn/README.md) | 2026-12-12 | Android 18 Beta 1 SDK 适配验证 |
 | [2026-12-13-compose-performance-cn](2026-12-13-compose-performance-cn/README.md) | 2026-12-13 | Compose 迁移后列表页流畅度调查 |
+| [2026-12-18-android-18-beta2-sdk-cn](2026-12-18-android-18-beta2-sdk-cn/README.md) | 2026-12-18 | Android 18 Beta 2 SDK 适配调查 |
 
 ## 已归档
 
