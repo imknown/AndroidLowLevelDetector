@@ -86,7 +86,7 @@ flowchart TD
 - 同一份提示词可以发给任意几个 reviewer: 大家读同一份, 各写各的报告, 文件名里的 slug 互不相同.
 - 同一轮并行的 reviewer 彼此独立: 每个 reviewer 只凭提示词和被 review 的改动自己判断, 绝不读取同一轮其他 reviewer 写的报告或参考它们的结论, 防先入为主.  
   上一轮的报告也绝不读: 核对修复要的材料在发现清单里都有. 上一轮任何一份报告的行文与结论都会先入为主, 带偏这一轮的新扫描.
-- 主 agent 不关心对面是谁: 领了提示词的任何 ADE/IDE 的 agent 都能写这份报告, reviewer 是谁, 由它在报告的元数据块里自报. 挑对面的 ADE/IDE 时, 优先挑跟主 agent 不同厂商的.
+- 主 agent 不关心对面是谁: 领了提示词的任何 ADE/IDE 的 agent 都能写这份报告, reviewer 是谁, 由它在报告的元数据块里自报. 挑对面的 ADE/IDE 时, 优先挑跟主 agent 用不同厂商模型的.
 - reviewer 在另一个 ADE/IDE 时, 当前 ADE/IDE 的模型清单流程 ([11-构建与验证](11-构建与验证.md)) 不适用: 对面用哪个模型, 负责人开那个 session 时就定了; reviewer 在当前 ADE/IDE 里 (窗口内的 subagent, 或并列的新 session/task) 时,  
   照 [11-构建与验证](11-构建与验证.md) 的清单流程挑模型和 effort.
 
