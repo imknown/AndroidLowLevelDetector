@@ -3,13 +3,13 @@ isPreview = "false" # true
 
 # https://developer.android.com/studio/releases/build-tools.html#notes
 buildTools = "37.0.0"
-buildToolsPreview = "38.0.0-rc1"
+buildToolsPreview = "38.0.0-rc2"
 
 minSdk = "24"
 
 compileSdk = "37"
 compileSdkMinor = "2"
-compileSdkPreview = "38.0-beta1"
+compileSdkPreview = "38.0-beta2"
 # compileSdkPreview = "Daifuku"
 # compileSdkPreview = "CANARY"
 
