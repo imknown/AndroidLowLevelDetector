@@ -104,11 +104,11 @@ issue #38 原文 "已定要做: 底栏恢复 View 时代的滚隐效果, 工具�
 
 **R-12 右键上下文菜单与条目复制**  
 每张检测卡片的 Title 与 Content 可以复制; 复制通过上下文菜单提供. 鼠标右键或触控板次键的菜单形态照常;  
-触屏上的触发方式 (例如长按 Card) 与菜单呈现 (DropdownMenu 或类似鼠标右键菜单效果) 还需要商讨, 结论写进 `2-design.md`.  
+触屏上长按 Card 打开同一个菜单, 菜单呈现用锚定卡片的 `DropdownMenu`, 结论写在 `2-design.md` 的 D11.  
 来源: 负责人决定 "NG1 可以做", "复制的内容可以每个 Card 显示的 Title 和 Content", "怎么触发复制, 以什么形式展现还需要商讨";  
 调查 06-Tier2-逐条对照 "Context_Menus"; 调查 [05-Tier2-与-Tier1-逐条判定](../../survey/2026-11-29-adaptive-layout-cn/workbuddy-deepseek-v4.1-flash-high/05-Tier2-与-Tier1-逐条判定.md) "右键 (辅助鼠标按钮) 出上下文菜单".  
 验收: 每个检测卡片可触发复制, 剪贴板得到该卡片的 Title 与 Content; 鼠标右键或触控板次键能打开菜单, 菜单不全屏且贴近选中项;  
-触屏触发方式定下来后补对应验收.  
+触屏长按卡片也能打开同一个菜单并复制 Title 与 Content.  
 注: 只做复制, 不要求分享与导出; 全局需求 NG1 已改成允许复制单张检测卡片的标题与内容.
 
 **R-13 内容缩放**  
@@ -116,10 +116,9 @@ issue #38 原文 "已定要做: 底栏恢复 View 时代的滚隐效果, 工具�
 来源: 负责人本轮决定; 调查 06-Tier2-逐条对照 "Content_Zoom"; 调查 [05-Tier2-与-Tier1-逐条判定](../../survey/2026-11-29-adaptive-layout-cn/workbuddy-deepseek-v4.1-flash-high/05-Tier2-与-Tier1-逐条判定.md) "滚轮与触控板双指张合缩放内容".  
 验收: 外接鼠标或触控板能放大与缩小文字; 缩放后标题与内容仍不截断 (FR-14 AC2); 可恢复到默认字号.
 
-## 挂起与待商讨
+## 挂起
 
 - 挂起: Tier 2 的双窗格与后缘面板. NG3 先不做, 条目详情做成什么展现形式与里面放什么内容负责人还没想好; 依赖的 BL-1 仍在 Backlog, 本期留缺口.
-- 待商讨: R-12 的触屏触发方式 (是否长按 Card) 与菜单形式 (DropdownMenu 或类似右键菜单效果), 在 `2-design.md` 摆案给负责人定; 复制内容已定: 每张 Card 的 Title 与 Content.
 
 ## 与 material-3-expressive 的关系
 
@@ -151,13 +150,12 @@ issue #38 原文 "已定要做: 底栏恢复 View 时代的滚隐效果, 工具�
 - [11-构建与验证](../../agents-cn/11-构建与验证.md) 的四条命令全绿: `assembleFossDebug`, `testFossDebugUnitTest`,  
   `:base:testDebugUnitTest`, `lintFossDebug`.
 - 新增依赖先过 [09-构建约定](../../agents-cn/09-构建约定.md) 的版本分级政策, 结论写进 `2-design.md`.  
-  本机 `compose-bom` 已是 `2026.12.00` (`gradle/toml/android.toml:22`), 缓存里两份 pom 逐条比过:  
-  `material3` 1.5.0 与 `material3.adaptive` 1.3.0 都没变, 变的是 compose 核心组 1.13.0 到 1.13.1.  
-  BOM 里有 `material3-window-size-class` 1.5.0 与 `material3-adaptive-navigation-suite` 1.5.0, 没有 `androidx.window`.
+  本机 `compose-bom` 的版本看 `gradle/toml/android.toml:22`, 缓存里两份 pom 逐条比过:  
+  `material3` 与 `material3.adaptive` 都没变, 变的是 compose 核心组.  
+  BOM 里有 `material3-window-size-class` 与 `material3-adaptive-navigation-suite`, 没有 `androidx.window`.
 - 现有 `@Preview` (浅色加深色) 不报错, 各档位预览同页可看.
 - 现有单测不改期望值也全绿.
 
 ## 待负责人定
 
-1. R-12 的触屏触发方式与菜单呈现形式, 在 `2-design.md` 摆案后再定.
-2. 自己分档 (`NavigationRail` 加 `Row`) 与官方 `NavigationSuiteScaffold` 两条路线, 留到 `2-design.md` 摆两案.
+1. 外壳路线: 自己分档 (`NavigationRail` 加 `Row`) 与官方 `NavigationSuiteScaffold` 两条路线, 按 `2-design.md` 的 D1 对比原型计划评审后由负责人选定.
