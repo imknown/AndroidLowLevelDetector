@@ -25,7 +25,6 @@
 | [2026-11-29-adaptive-layout-cn](2026-11-29-adaptive-layout-cn/README.md) | 2026-11-29 | 屏幕多形态适配调查 |
 | [2026-12-08-android-beta-detection-cn](2026-12-08-android-beta-detection-cn/README.md) | 2026-12-08 | Android Beta 判定调查 |
 | [2026-12-10-android-sdk-repo-history-cn](2026-12-10-android-sdk-repo-history-cn/README.md) | 2026-12-10 | Android SDK 仓库历史版本, 命名规则与文件清理调查 |
-| [2026-12-12-android-18-beta1-sdk-cn](2026-12-12-android-18-beta1-sdk-cn/README.md) | 2026-12-12 | Android 18 Beta 1 SDK 适配验证 |
 | [2026-12-13-compose-performance-cn](2026-12-13-compose-performance-cn/README.md) | 2026-12-13 | Compose 迁移后列表页流畅度调查 |
 
 ## 已归档
@@ -40,6 +39,7 @@
 | [2026-12-05-kotlin-2.5.0-upgrade-cn](archived/2026-12-05-kotlin-2.5.0-upgrade-cn/README.md) | Kotlin 2.5.0 升级调查 |
 | [2026-11-29-material-3-expressive-cn](archived/2026-11-29-material-3-expressive-cn/README.md) | Material 3 Expressive 实装调查 |
 | [2026-12-18-android-18-beta2-sdk-cn](archived/2026-12-18-android-18-beta2-sdk-cn/README.md) | Android 18 Beta 2 SDK 适配调查 |
+| [2026-12-12-android-18-beta1-sdk-cn](archived/2026-12-12-android-18-beta1-sdk-cn/README.md) | Android 18 Beta 1 SDK 适配验证 |
 
 ## 新建调查
 

@@ -5,8 +5,8 @@
 > 返回 [README 索引](../README.md) · [5 · 稳定性与错误处理](../README.md#5--稳定性与错误处理).
 
 **严重程度: P1 | 修复难度: 中 | 状态: 待负责人定 (HOME-05 厂商那一行怎么处理)**  
-**出处**: 2026-12-12 Android 18 Beta 1 SDK 适配验证. 证据在调查目录的 [03 篇](../../../survey/2026-12-12-android-18-beta1-sdk-cn/zcode-glm-5.4-high/03-模拟器现状.md) 的 `应用身份读不到的属性` 一节,  
-以及同一目录的 [05 篇](../../../survey/2026-12-12-android-18-beta1-sdk-cn/zcode-glm-5.4-high/05-SELinux-拒绝记录的-Android-14-对照.md). 核实程度标在句尾.
+**出处**: 2026-12-12 Android 18 Beta 1 SDK 适配验证. 证据在调查目录的 [03 篇](../../../survey/archived/2026-12-12-android-18-beta1-sdk-cn/zcode-glm-5.4-high/03-模拟器现状.md) 的 `应用身份读不到的属性` 一节,  
+以及同一目录的 [05 篇](../../../survey/archived/2026-12-12-android-18-beta1-sdk-cn/zcode-glm-5.4-high/05-SELinux-拒绝记录的-Android-14-对照.md). 核实程度标在句尾.
 
 ## 问题核心代码
 
