@@ -34,8 +34,9 @@
   两个对话框在 `:252-282` 由 `:336-374` 的 `SettingsChoiceDialog` 呈现, 内部是 Material 3 的 `AlertDialog` (`:346`) 加单选项列 (`:350-369`), 取消按钮是 `TextButton` (`:371-373`); 当前没有宽度上限. 外链打开在 `:433-442`.
 - **字符串与导航键**: 四个 tab 标签分别定义在 `ui/home/res/values/strings.xml:3`, `ui/others/res/values/strings.xml:3`, `ui/prop/res/values/strings.xml:3`, `ui/settings/res/values/strings.xml:3`; 设置页字符串在 `ui/settings/res/values/strings.xml:3-67`; 四个导航键在 `ui/navigation/NavKeys.kt:10-20`.
 - **依赖与构建**: 仓库没有根 `gradle/libs.versions.toml`, 版本目录拆在 `gradle/toml/` 下五份文件 (见 [09-构建约定](../../agents-cn/09-构建约定.md):82-86); `gradle/toml/android.toml:22` 钉 compose-bom, `:73-94` 列出 Compose 与 AndroidX 依赖, 其中没有 adaptive, window 或 window-size-class 条目, `:108` 是 compose bundle.  
-  `app/build.gradle.kts:133-139` 引入 AndroidX 依赖, `:31-42` 手工登记十个资源目录, `:51` 过滤列出的三种 locale 并另含默认英语, `:114-119` 记着 lint 基线; `gradle/toml/build.toml:8-18` 定 `minSdk`, `compileSdk`, `targetSdk`; `app/src/main/AndroidManifest.xml:23-31` 的 Activity 是 `singleTop`, 没写方向, 宽高比或可缩放限制.  
-  1-requirements 的技术补充项 (`1-requirements.md:153-157`) 已核对本机依赖版本清单 (BOM) 的缓存: 清单里有 `material3-window-size-class` 与 `material3-adaptive-navigation-suite`, 没有 `androidx.window`.  
+  `app/build.gradle.kts:133-139` 引入 AndroidX 依赖, `:31-42` 手工登记十个资源目录, `:51` 过滤列出的三种 locale 并另含默认英语, `:114-119` 记着 lint 基线;  
+  `gradle/toml/build.toml:8-18` 定 `minSdk`, `compileSdk`, `targetSdk`; `app/src/main/AndroidManifest.xml:23-31` 的 Activity 是 `singleTop`, 没写方向, 宽高比或可缩放限制.  
+  1-requirements 的技术补充项 (`1-requirements.md:152-156`) 已核对本机依赖版本清单 (BOM) 的缓存: 清单里有 `material3-window-size-class` 与 `material3-adaptive-navigation-suite`, 没有 `androidx.window`.  
   依赖写法受 [09-构建约定](../../agents-cn/09-构建约定.md):8-18 管: 只写进 `gradle/toml/` 对应文件, 模块脚本用访问器, 不写裸坐标, 正文不复述版本号.
 - **测试与预览**: `app/src/test` 与 `app/src/androidTest` 没有 Compose UI 测试 (调查 [05-待办与建议](../../survey/2026-11-29-adaptive-layout-cn/minimax-code-minimax-m3.1-flash-high/05-待办与建议.md):39 也写明 UI 自动化测试另立 issue); 现有单测是检测逻辑, mapper 与视图模型层的 JUnit 4 或 Robolectric (测试栈见 [16-测试栈与检测执行](../../agents-cn/16-测试栈与检测执行.md):9-30).  
   预览共四个文件, 每个浅色与深色成对: `ui/AppRoot.kt:184-202` 的 `AppRootShellPreview`, `ui/base/list/MyModelListScreen.kt:164-176` 的 `MyModelListContentPreview`, `ui/base/list/MyModelCard.kt:134-143` 的 `MyModelCardPreview`, `ui/settings/SettingsScreen.kt:456-484` 的 `SettingsContentPreview`.  
@@ -54,7 +55,9 @@
   代价: 它本身就是一个 `Scaffold`, 现有顶栏与三段式骨架要重排, 用户看到的顶栏高度, 底色与内容区避让都可能变化; 默认在展开宽度选什么形态要核对, 若不是边栏就得再用宽度档固定 `layoutType`, 等于仍拿回宽度分档; D6 的顶栏滚隐, 底栏更快收起与动态底部内边距还得在它的 `innerPadding` 上再包一层; 主题在 `MaterialExpressiveTheme` 下的顶栏颜色与焦点态要重看; 依赖多出整套 adaptive 导航组件; R-1, R-4, R-7, R-9, R-10 和四个预览都要重验; 回退要还原 `ui/AppRoot.kt` 与依赖.
 - **对比原型计划**: 甲与乙各做一套可独立编译安装的对比原型, 只覆盖外壳与窗口宽度档换形态, 复用现有 Home, Others, Prop, Settings 四个页面; 网格, 栏滚动收起, 焦点装饰, 菜单与缩放都不进原型.  
   每套原型留一份 Foss debug 安装包, 以及紧凑, 中等, 展开三档宽度的浅色与深色截图, 放到 `.agents/temp/` 下; 对比时走一遍 600dp 与 840dp 边界两边的切换, 顶栏高度与底色, 内容区避让, 窄拖宽与分屏, 以及从右到左方向; 乙还要单独记录库默认在展开宽度给出的是边栏还是别的形态.  
-  两套原型各是一个独立的 3-tasks task 和检查点提交; 负责人看完两组安装包与截图后选定一条路线, 由清理 task 删掉未选路线的实现与该路线独有的依赖; 未选路线的检查点不进入最终提交, 选定结果写回 D1 与第 12 节.
+  两套原型各是一个独立的 3-tasks task 和检查点提交; 负责人看完两组安装包与截图后选定一条路线,  
+  由清理 task 删掉未选路线的实现与该路线独有的依赖; 未选路线的检查点不进入最终提交,  
+  选定结果写回 D1 与第 12 节; 选乙时同时在 D6a 与 D6b 补上在 `NavigationSuiteScaffold` 上的做法, 再走设计确认.
 - **当前倾向乙**. 直接原因: 负责人倾向尽可能使用 Material 3 Expressive 默认规范与官方组件, 乙的导航形态, insets 与形态切换由官方脚手架承担, 后续升级主要跟着库走.  
   根本原因: 自建外壳要长期维护 insets 与栏行为的细节, 官方默认组件把这些细节收在自己手里, 升级收益更大.  
   选型时要重点看乙的两处风险: 默认在展开宽度是否给出边栏, 不符合 R-1 时是否只需固定 `layoutType`; D6 的顶栏滚隐与底栏更快收起在乙的 `innerPadding` 上怎么接, 是否能用官方默认滚动行为. 甲的长处仍是 R-7 与 R-4 的栏偏移, 底部留白控制更直接, 作为对比原型与乙的退路.
@@ -206,7 +209,10 @@
 
 - **触屏触发方式**:
   - **甲 长按卡片 (已选)**: 在 `ui/base/list/MyModelCard.kt` 的卡片交互上补长按事件, 长按约 500ms 打开菜单; 单击保持现有波纹语义, 不改变 `Card(onClick = {})` (`ui/base/list/MyModelCard.kt:45-52`) 的已知读屏说明.  
-    好处: 与鼠标右键的上下文菜单语义一致, 卡片上不用加额外控件; 所有输入方式落在同一个卡片组件里. 代价: 改动 `ui/base/list/MyModelCard.kt` 的点击与手势接线, 用户会看到长按弹出菜单; 长按没有可见提示, 新用户不一定发现; 滚动列表中的长按要在手指移动后取消; TalkBack 对长按的播报要核对; R-12 验收要补长按触发一条, 三个列表页的预览也要看一遍; 回退到乙要撤掉长按并加按钮.
+    好处: 与鼠标右键的上下文菜单语义一致, 卡片上不用加额外控件; 所有输入方式落在同一个卡片组件里.  
+    代价: 改动 `ui/base/list/MyModelCard.kt` 的点击与手势接线, 用户会看到长按弹出菜单;  
+    长按没有可见提示, 新用户不一定发现; 滚动列表中的长按要在手指移动后取消; TalkBack 对长按的播报要核对;  
+    R-12 验收已含长按触发一条, 三个列表页的预览也要看一遍; 回退到乙要撤掉长按并加按钮.  
   - **乙 卡片角上的溢出按钮 (未采用)**: 每张卡片右侧或上端加一个 48dp 的更多按钮, 点它打开菜单.  
     好处: 触屏用户看得见入口, 读屏也能直接聚焦按钮. 代价: 每张卡片多一个控件, 占用标题右侧空间, 和状态圆点在右上角的叠放位置 (FR-15) 要协调; 卡片视觉更拥挤; R-12 与 FR-15 的预览都要重看; 回退到甲要删掉按钮.
 - **菜单形态**:
@@ -230,7 +236,9 @@
 
 ### D13 内容缩放机制与步进 (高风险)
 
-- **甲 改根级字体缩放 (推荐)**: 在 `ui/AppRoot.kt` 或它上层的根组合里用 `rememberSaveable` 记缩放倍率 (默认 1.0, 范围 0.8 到 2.0, 每档 0.1), 用 `CompositionLocalProvider(LocalDensity provides Density(density, baseFontScale * zoom))` 包住外壳与四个页面.  
+- **甲 改根级字体缩放 (推荐)**: 在 `ui/AppRoot.kt` 或它上层的根组合里用 `rememberSaveable` 记缩放倍率  
+  (默认 1.0, 范围 0.8 到 2.0, 每档 0.1), 倍率计算与夹取放新建的 `ui/base/adaptive/ContentZoom.kt`,  
+  用 `CompositionLocalProvider(LocalDensity provides Density(density, baseFontScale * zoom))` 包住外壳与四个页面.  
   好处: 一处改动让所有 `sp` 文本, 组件默认文字与 16sp 状态圆点 (`ui/base/list/MyModelCard.kt:38`) 一起缩放, 不改各页面的 `Text` 与 `MaterialTheme` 取值; 不写 SharedPreferences, 不加 FR-17 设置项. 代价: 改动 `ui/AppRoot.kt` 的根包装, 指针事件与快捷键入口; 用户看到的是所有界面文字变大或变小, 圆点跟着变大; 系统 `fontScale` 会乘上这个倍率, 系统已调大字号时再放大可能让对话框或设置行很高; 弹窗是否正确继承 `LocalDensity` 要核对; R-13 与 FR-14 AC2 的验收受影响; 回退到乙要删掉包装并改主题字阶.
 - **乙 缩放排版对象**: 按缩放倍率重建 `Typography` 各槽位再传给 `MaterialExpressiveTheme`, 圆点与 `sp` 转 `dp` 的尺寸不变.  
   好处: 只影响文字, 不会改变圆点大小, 缩放作用面显式. 代价: 要覆盖库默认的所有字阶槽位而不只是 `AppTypography` 的两个 (`ui/theme/Type.kt:22-32`), 每个 `Text` 与 `ListItem` 默认样式都要靠主题字阶, 漏一个槽位就会出现大小不一; 每次滚轮档位都要重建整套 `Typography`; 用户可见的是文字缩放而圆点不缩放; R-13 与预览同样受影响; 回退到甲要删掉字阶缩放.
@@ -268,7 +276,12 @@
 
 ## 10. 兼容性, 测试与风险
 
-- **改动落在哪里**: `gradle/toml/android.toml` 与 `app/build.gradle.kts` 加 BOM 覆盖的宽度档条目; `ui/AppRoot.kt` 加外壳分支, 栏状态, 快捷键, 缩放包装; 新建一到两个小文件放宽度档, 栏状态, 共用悬停焦点装饰与复制帮助函数; `ui/base/list/MyModelListScreen.kt` 换网格与内边距接线; `ui/base/list/MyModelCard.kt` 加长按, 右键, 焦点/悬停, 菜单; `ui/settings/SettingsScreen.kt` 加宽度上限, 对话框宽度, Esc 与焦点/悬停; 需要新增的文案加进对应资源目录的四份语言副本.  
+- **改动落在哪里**: `gradle/toml/android.toml` 与 `app/build.gradle.kts` 加 BOM 覆盖的宽度档条目; `ui/AppRoot.kt` 加外壳分支, 快捷键, 缩放包装;  
+  新建五个源文件: `ui/base/adaptive/AppWidthClass.kt` 放宽度档, `ui/base/adaptive/BarVisibilityState.kt` 放栏偏移状态,  
+  `ui/base/adaptive/InteractionStates.kt` 放共用悬停焦点装饰, `ui/base/adaptive/ContentZoom.kt` 放缩放倍率逻辑,  
+  `ui/base/list/ModelClipboard.kt` 放复制文本帮助函数; `ui/base/list/MyModelListScreen.kt` 换网格与内边距接线;  
+  `ui/base/list/MyModelCard.kt` 加长按, 右键, 焦点/悬停, 菜单; `ui/settings/SettingsScreen.kt` 加宽度上限, 对话框宽度, Esc 与焦点/悬停;  
+  需要新增的文案加进对应资源目录的四份语言副本.  
   不动 `BaseListViewModel`, 检测链, Repository, `SettingsStore` 的设置项与存储键, 主题的颜色与排版取值, 四个 tab 的顺序, 设置页条目清单, `NavKeys`. 不新增持久化设置.
 - **依赖结论 (技术补充项)**: `material3-window-size-class` 与 `material3-adaptive-navigation-suite` 都由 `gradle/toml/android.toml:22` 的 BOM 管理, 走稳定发布线, 符合 [09-构建约定](../../agents-cn/09-构建约定.md):21-22 的版本分级; 若选乙再评估 `material3-adaptive`, 同样只取 BOM 覆盖的发布线. 不引入 Beta, Alpha 或 Canary; 若传递依赖的 `androidx.window` 需要单独写条目, 只在它属于 RC 或 Stable 时按 09 写进 `gradle/toml/android.toml`, 否则停下来问负责人.
 - **现有测试与预览**: 现有 JUnit 4 与 Robolectric 单测不碰界面, 期望值不改, 应保持全绿. 现有四个预览文件 (`ui/AppRoot.kt:184-202`, `ui/base/list/MyModelListScreen.kt:164-176`, `ui/base/list/MyModelCard.kt:134-143`, `ui/settings/SettingsScreen.kt:456-484`) 的浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补紧凑, 中等, 展开三档宽度与缩放前后的预览, 同页可看.
@@ -292,19 +305,19 @@
 
 | `R-` | 设计节 | task |
 |---|---|---|
-| R-1 | D1, D2, D6b | 待 3-tasks 补 |
-| R-2 | D2, D3 | 待 3-tasks 补 |
-| R-3 | D3, D4, D13 | 待 3-tasks 补 |
-| R-4 | D6 (内边距与底部留白) | 待 3-tasks 补 |
-| R-5 | D3, D4 (顺序与 tab 缓存不变) | 待 3-tasks 补 |
-| R-6 | 第 9 节设备矩阵与逐条核对, 第 10 节验证命令 | 待 3-tasks 补 |
-| R-7 | D6a, D6b | 待 3-tasks 补 |
-| R-8 | 第 9 节截图规格结论, 变体与 Play Console 分工 | 待 3-tasks 补 |
-| R-9 | D4, D5 | 待 3-tasks 补 |
-| R-10 | D8, D9, D10 | 待 3-tasks 补 |
-| R-11 | D10, D9, D12 | 待 3-tasks 补 |
-| R-12 | D11, D12 | 待 3-tasks 补 |
-| R-13 | D13, D4, D5 | 待 3-tasks 补 |
+| R-1 | D1, D2, D6b | task 2, task 3, task 4, task 5 |
+| R-2 | D2, D3 | task 1, task 2, task 3, task 5, task 6 |
+| R-3 | D3, D4, D13 | task 6, task 9, task 17 |
+| R-4 | D4, D6 (内边距与底部留白) | task 7, task 8, task 9 |
+| R-5 | D3, D4 (顺序与 tab 缓存不变) | task 6, task 9 |
+| R-6 | 第 9 节设备矩阵与逐条核对, 第 10 节验证命令 | task 18, task 19 |
+| R-7 | D6a, D6b | task 7, task 8, task 18 |
+| R-8 | 第 9 节截图规格结论, 变体与 Play Console 分工 | task 19 |
+| R-9 | D2, D4, D5 | task 1, task 9, task 10, task 18 |
+| R-10 | D8, D9, D10 | task 11, task 12, task 15, task 18 |
+| R-11 | D10, D9, D12 | task 12, task 13, task 14, task 15, task 18 |
+| R-12 | D11, D12 | task 13, task 14, task 18 |
+| R-13 | D13, D4, D5 | task 16, task 17, task 18 |
 
 ## 12. 待负责人定
 
