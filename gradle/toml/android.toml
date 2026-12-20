@@ -30,7 +30,7 @@ annotation = "1.11.0"
 annotation-experimental = "1.6.0"
 
 # https://developer.android.com/jetpack/androidx/releases/core
-core = "1.19.1"
+core = "1.20.0"
 
 # https://developer.android.com/jetpack/androidx/releases/lifecycle
 lifecycle = "2.11.1"
