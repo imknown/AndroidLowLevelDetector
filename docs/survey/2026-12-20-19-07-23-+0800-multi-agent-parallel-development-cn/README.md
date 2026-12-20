@@ -9,3 +9,4 @@
 | 调查者 | 模型 | effort | 调查日期 | 内容 |
 |---|---|---|---|---|
 | WorkBuddy CN | DeepSeek-V4.1-Flash | high | 2026-12-20 | [多 agent 并行接管开发调查](workbuddy-cn-deepseek-v4.1-flash-high/README.md) |
+| ZCode | GLM-5.4 | high | 2026-12-20 | [多 agent 并行接管开发调查](zcode-glm-5.4-high/README.md) |
