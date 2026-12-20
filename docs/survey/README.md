@@ -26,6 +26,7 @@
 | [2026-12-08-android-beta-detection-cn](2026-12-08-android-beta-detection-cn/README.md) | 2026-12-08 | Android Beta 判定调查 |
 | [2026-12-10-android-sdk-repo-history-cn](2026-12-10-android-sdk-repo-history-cn/README.md) | 2026-12-10 | Android SDK 仓库历史版本, 命名规则与文件清理调查 |
 | [2026-12-13-compose-performance-cn](2026-12-13-compose-performance-cn/README.md) | 2026-12-13 | Compose 迁移后列表页流畅度调查 |
+| [2026-12-20-14-39-45-+0800-cxx-jni-to-rust-uniffi-cn](2026-12-20-14-39-45-+0800-cxx-jni-to-rust-uniffi-cn/README.md) | 2026-12-20 | C++/JNI 换成 Rust/UniFFI 的调查 |
 
 ## 已归档
 
