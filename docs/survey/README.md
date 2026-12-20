@@ -28,6 +28,7 @@
 | [2026-12-13-compose-performance-cn](2026-12-13-compose-performance-cn/README.md) | 2026-12-13 | Compose 迁移后列表页流畅度调查 |
 | [2026-12-20-14-39-45-+0800-cxx-jni-to-rust-uniffi-cn](2026-12-20-14-39-45-+0800-cxx-jni-to-rust-uniffi-cn/README.md) | 2026-12-20 | C++/JNI 换成 Rust/UniFFI 的调查 |
 | [2026-12-20-16-36-00-+0800-kmp-cmp-graalvm-desktop-cn](2026-12-20-16-36-00-+0800-kmp-cmp-graalvm-desktop-cn/README.md) | 2026-12-20 | Kotlin Multiplatform, Compose Multiplatform 与 GraalVM Native Image 的桌面迁移调查 |
+| [2026-12-20-19-07-23-+0800-multi-agent-parallel-development-cn](2026-12-20-19-07-23-+0800-multi-agent-parallel-development-cn/README.md) | 2026-12-20 | 多 agent 并行接管项目开发的调查: 现有架构和设计能不能做到, 有什么问题, 怎么解决 |
 
 ## 已归档
 
