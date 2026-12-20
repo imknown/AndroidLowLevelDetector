@@ -40,11 +40,15 @@
 这一节每次会话都适用, 无条件生效, 不依赖下面的索引.
 
 - 生成的目录和文件, 包括本地临时用的和不往 git 提交的, 没有负责人许可只能在本项目里新建;  
-  默认全放到项目根目录下的 `.agents/temp`.
+  默认全放到项目根目录下的 `.agents/temp`, 按任务建子目录, 一次任务一个.
+- `.agents/temp` 的任务子目录, `.agents/worktree` 下的 worktree 目录, 和 `docs/survey` 下的外层主题目录,  
+  共用一种目录名格式, 照 spec 目录的写法: `<yyyy-MM-dd-HH-mm-ss-Z>-<english-title>[-cn]`.  
+  格式定义见 [13-工作流](docs/agents-cn/13-工作流.md) 的 `目录与文件布局` 一节, 例子是 `2026-12-14-20-29-03-+0800-adaptive-layout-cn`.  
+  这条只管以后新建的目录, 现有旧目录和 `.agents/temp` 里的旧文件保持原样.
 - 某份规则文件对某类临时目录另有落点时, 照那份规则:  
   review 目录按 [14-跨端 Review](<docs/agents-cn/14-跨端 Review.md>) 建在被 review 的目标目录里.
 - 改项目文件之前先看有没有多个 Agent 或模型并行:  
-  有, 就新建 `git worktree`, 建在 `.agents/worktree` 里, 名字参照调查目录或 spec 目录, 体现日期时区和 Agent 或模型;  
+  有, 就新建 `git worktree`, 建在 `.agents/worktree` 里, 目录名按上面那条统一格式, 末尾再接 `-<Agent>-<Model>`;  
   没有, 就新建一条本地临时分支, 名字以 `wip/` 开头, 斜杠后面接 `<yyyy-MM-dd-HH-mm-ss>-<+0800 这类时区偏移>-<主题>`;  
   spec 流程的 `wip/<spec 目录名>` 就是这个写法, 切法与检查点提交见 [12-Git](docs/agents-cn/12-Git.md).
 - 临时分支和 worktree 用完都要收干净: worktree 里照样切一条 `wip/` 开头的临时分支, 两者收尾走同一条路;  

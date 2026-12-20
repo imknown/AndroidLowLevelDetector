@@ -1,7 +1,7 @@
 # Compose 列表页流畅度调查 (创建于 2026-12-13)
 
 > **状态**: **living**. 这个目录收录 Compose 迁移后 FossDebug 包流畅度问题的全部调查,  
-> 放在 `docs/survey/`. 以后同类调查另起 `docs/survey/<yyyy-MM-dd>-<topic>-cn/` 新目录, 不往这里追加.
+> 放在 `docs/survey/`. 以后同类调查另起 `docs/survey/<yyyy-MM-dd-HH-mm-ss-Z>-<english-title>[-cn]/` 新目录, 不往这里追加.
 
 下面那张表一行一次调查, 子目录名按 `调查者-模型-effort` 排.
 

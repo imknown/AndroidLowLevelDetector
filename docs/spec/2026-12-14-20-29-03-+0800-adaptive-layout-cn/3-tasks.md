@@ -29,7 +29,7 @@
   目标: 按 D1 甲, 在 `AppRootShell()` 用 `AppWidthClass` 做紧凑底栏与中等/展开边栏  
   (Row 包 `NavigationRail` 与带 `TopAppBar` 的 `Scaffold`), 复用现有四页与每条 tab 返回栈.  
   动哪些文件: `ui/AppRoot.kt` (外壳分支与预览宽度档参数);  
-  临时产物放 `.agents/temp/adaptive-layout-shell-compare/route-a/`, route-a 对应甲, route-b 对应乙.  
+  临时产物放 `.agents/temp/<yyyy-MM-dd-HH-mm-ss-Z>-adaptive-layout-shell-compare-cn/route-a/`, route-a 对应甲, route-b 对应乙.  
   怎么验证: 三档检查; `assembleFossDebug`, `testFossDebugUnitTest`, `lintFossDebug` 绿;  
   安装包复制进临时目录; 在模拟器或真机截紧凑约 360dp, 中等 802dp, 展开 1024dp 或 1280dp 三档浅色与深色截图;  
   按 D1 对比清单走 600dp/840dp 边界切换, 顶栏高度与底色, 内容区避让, 窄拖宽与分屏, 从右到左, 矮窗口下边栏条目是否溢出;  
@@ -40,7 +40,7 @@
   目标: 按 D1 乙加 BOM 管理的 `material3-adaptive-navigation-suite` 条目, 把 `AppRootShell()` 换成 `NavigationSuiteScaffold`;  
   顶栏挪进内容区, 记录库默认布局类型在三档宽度的实际形态.  
   动哪些文件: `gradle/toml/android.toml`, `app/build.gradle.kts`, `ui/AppRoot.kt`;  
-  临时产物放 `.agents/temp/adaptive-layout-shell-compare/route-b/`, 对应乙.  
+  临时产物放 `.agents/temp/<yyyy-MM-dd-HH-mm-ss-Z>-adaptive-layout-shell-compare-cn/route-b/`, 对应乙.  
   怎么验证: `completion` 核对 API 存在性与实验注解; 三档检查; `assembleFossDebug`, `testFossDebugUnitTest`, `lintFossDebug` 绿;  
   安装包与三档浅色与深色截图进临时目录; 在临时目录的 `notes.md` 记默认形态是否为边栏, 顶栏高度与底色, insets,  
   `MaterialExpressiveTheme` 下的顶栏颜色与焦点态, 600/840 切换与从右到左; 对照现象与 route-a 同页可看.  
@@ -171,7 +171,7 @@
   目标: 按 D10 根级处理 `Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+,`; 当前列表页处理 `Ctrl+R` 刷新;  
   只消费已处理的键, 未处理的继续默认焦点遍历; 对话框打开时除 Esc 外快捷键不触发; 焦点不在卡片上时 `Ctrl+C` 不动作;  
   快捷键不与系统快捷键冲突, 冲突时按 D10 退路替换并记录.  
-  动哪些文件: `ui/AppRoot.kt`, `ui/base/list/MyModelListScreen.kt`; 临时目录 `.agents/temp/adaptive-layout-shortcuts/` 只放原始记录.  
+  动哪些文件: `ui/AppRoot.kt`, `ui/base/list/MyModelListScreen.kt`; 临时目录 `.agents/temp/<yyyy-MM-dd-HH-mm-ss-Z>-adaptive-layout-shortcuts-cn/` 只放原始记录.  
   怎么验证: 三档检查; `assembleFossDebug`, `testFossDebugUnitTest`, `lintFossDebug` 绿;  
   外接键盘模拟器逐项触发切换 tab, 刷新, 打开设置, 列表移动, 复制与 Esc; 与系统快捷键不冲突;  
   最终键位与冲突替换写进验收节 R-11 行的证据列.  
@@ -217,7 +217,7 @@
   目标: 按 `2-design.md` 的 `Tier 3 验收与截图` 一节核对结论, 在模拟器上准备三张折叠屏截图:  
   1:1 内屏一张, 4:3 内屏一张, 10:16 竖屏外屏一张; 只用 `firebase` 变体走 Google Play, `foss` 不做这一步;  
   负责人上传 Play Console 的 拓展 > 商店发布 > 商品详情 并提交.  
-  动哪些文件: 无代码改动; 截图与说明放 `.agents/temp/adaptive-layout-r8/`; 验收节记结果.  
+  动哪些文件: 无代码改动; 截图与说明放 `.agents/temp/<yyyy-MM-dd-HH-mm-ss-Z>-adaptive-layout-r8-cn/`; 验收节记结果.  
   怎么验证: 三张截图宽高比与内容符合 `2-design.md` 的 `Tier 3 验收与截图` 一节规格;  
   负责人确认上传并记下申报结果; `foss` 未做这一步.  
   对应 design: `Tier 3 验收与截图`; 落实 R-8, R-6.

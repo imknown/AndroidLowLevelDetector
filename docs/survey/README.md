@@ -13,7 +13,7 @@
 
 ## 目录结构
 
-- `<yyyy-MM-dd>-<topic>[-cn]/`: 一个主题一个外层目录, 带一份 living 的 README.
+- `<yyyy-MM-dd-HH-mm-ss-Z>-<english-title>[-cn]/`: 一个主题一个外层目录, 带一份 living 的 README.
 - `<agent>-<model>-<effort>/`: 同一主题的多份独立调查, 彼此不参考.
 - `archived/`: 退役调查; 索引见下面的 `已归档` 表.
 
