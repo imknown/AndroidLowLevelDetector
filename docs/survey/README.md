@@ -27,6 +27,7 @@
 | [2026-12-10-android-sdk-repo-history-cn](2026-12-10-android-sdk-repo-history-cn/README.md) | 2026-12-10 | Android SDK 仓库历史版本, 命名规则与文件清理调查 |
 | [2026-12-13-compose-performance-cn](2026-12-13-compose-performance-cn/README.md) | 2026-12-13 | Compose 迁移后列表页流畅度调查 |
 | [2026-12-20-14-39-45-+0800-cxx-jni-to-rust-uniffi-cn](2026-12-20-14-39-45-+0800-cxx-jni-to-rust-uniffi-cn/README.md) | 2026-12-20 | C++/JNI 换成 Rust/UniFFI 的调查 |
+| [2026-12-20-16-36-00-+0800-kmp-cmp-graalvm-desktop-cn](2026-12-20-16-36-00-+0800-kmp-cmp-graalvm-desktop-cn/README.md) | 2026-12-20 | Kotlin Multiplatform, Compose Multiplatform 与 GraalVM Native Image 的桌面迁移调查 |
 
 ## 已归档
 
