@@ -1,6 +1,6 @@
 {
   "scheme": 1,
-  "version": "2026-12-16 16:35 +0800",
+  "version": "2026-12-18 22:15 +0800",
   "android": {
     "securityPatchLevel": "2026-12-05",
     "googlePlaySystemUpdates": "2026-12-01",
@@ -20,7 +20,7 @@
       "api": "34", "apiFull": "34", "version": "14, Upside Down Cake", "name": "Upside Down Cake"
     },
     "stablePreview": {
-      "api": "38", "apiFull": "38.0", "version": "18 Beta 1, Daifuku", "name": "Daifuku"
+      "api": "38", "apiFull": "38.0", "version": "18 Beta 2, Daifuku", "name": "Daifuku"
     },
     "preview": {
       "api": "38", "apiFull": "38.0", "version": "Canary 2612", "name": "Canary 2612", "phase": ""
@@ -63,7 +63,7 @@
     "master": { "version": "0.8.15" }
   },
   "webView": {
-    "stable": { "version": "160.0.8195.35" },
-    "beta": { "version": "160.0.8195.35" }
+    "stable": { "version": "160.0.8195.60" },
+    "beta": { "version": "161.0.8219.7" }
   }
 }
