@@ -15,7 +15,7 @@ desugarJdkLibs = "2.1.5"
 
 # region [AndroidX]
 # https://developer.android.com/jetpack/androidx/releases/activity
-activity = "1.13.0"
+activity = "1.13.1"
 
 # https://developer.android.com/jetpack/androidx/releases/compose
 # https://developer.android.com/develop/ui/compose/bom/bom-mapping
