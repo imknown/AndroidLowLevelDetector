@@ -133,6 +133,7 @@ dependencies {
     implementation(libsAndroid.activity)
     implementation(libsAndroid.bundles.annotation)
     implementation(libsAndroid.bundles.compose)
+    implementation(libsAndroid.compose.material3.windowSize)
     implementation(libsAndroid.core)
     implementation(libsAndroid.bundles.lifecycle)
     implementation(libsAndroid.savedState)

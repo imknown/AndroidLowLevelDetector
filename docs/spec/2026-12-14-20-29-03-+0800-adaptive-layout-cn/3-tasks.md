@@ -10,7 +10,7 @@
 
 ## 任务清单
 
-- [ ] **task 1 宽度档地基** (高风险).  
+- [x] **task 1 宽度档地基** (高风险).  
   凭什么是独立 task: 宽度档与派生布局值是共用骨架, 两套外壳原型与后续布局 task 都依赖它;  
   不碰界面也能用普通 JUnit 4 单测验证断点与表值, 不用 Robolectric.  
   目标: 引入 BOM 管理的 `material3-window-size-class` 条目, 新建 `AppWidthClass` 枚举与窗口宽度读取入口;  
