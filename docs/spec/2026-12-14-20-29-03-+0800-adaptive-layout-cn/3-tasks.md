@@ -24,7 +24,7 @@
   三档检查; `assembleFossDebug`, `testFossDebugUnitTest`, `lintFossDebug` 绿;  
   单测覆盖 599/600, 839/840, 1199/1200 边界与 D2 表每一行; 全仓 grep `WindowSizeClass` 只出现在 `AppWidthClass.kt`.  
   对应 design: D2; 落实 R-2, R-9.
-- [ ] **task 2 甲外壳对比原型** (高风险, 对比原型).  
+- [x] **task 2 甲外壳对比原型** (高风险, 对比原型).  
   凭什么是独立 task: 只做甲的自建外壳形态与对比材料, 不混入网格, 栏滚动, 焦点等; 单独装包截图, 可与乙原型立刻比较.  
   目标: 按 D1 甲, 在 `AppRootShell()` 用 `AppWidthClass` 做紧凑底栏与中等/展开边栏  
   (Row 包 `NavigationRail` 与带 `TopAppBar` 的 `Scaffold`), 复用现有四页与每条 tab 返回栈.  

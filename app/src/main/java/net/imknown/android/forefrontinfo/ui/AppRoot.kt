@@ -7,17 +7,22 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -37,6 +42,8 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.persistentListOf
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.base.ScrollBarMode
+import net.imknown.android.forefrontinfo.ui.base.adaptive.AppWidthClass
+import net.imknown.android.forefrontinfo.ui.base.adaptive.currentAppWindowLayout
 import net.imknown.android.forefrontinfo.ui.base.list.MyModelListContent
 import net.imknown.android.forefrontinfo.ui.base.list.MyModelListScreen
 import net.imknown.android.forefrontinfo.ui.base.list.previewModels
@@ -116,6 +123,7 @@ fun AppRoot(modifier: Modifier = Modifier) {
 
     AppRootShell(
         currentTabIndex = selectedTabIndex, // state down: which tab is selected/rendered
+        widthClass = currentAppWindowLayout().widthClass,
         onTabSelect = { currentTabIndex = it }, // event up: click only changes state, rendering follows
         modifier = modifier,
     ) { contentModifier -> // the modifier carries the Scaffold insets so content consumes them in one line
@@ -145,50 +153,86 @@ private fun AppRootShell(
     currentTabIndex: Int,
     onTabSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    widthClass: AppWidthClass = AppWidthClass.Compact,
     content: @Composable (Modifier) -> Unit, // the current page; receives the modifier pre-loaded with innerPadding
 ) {
-    Scaffold( // page scaffold: top bar / bottom bar / content three sections
-        modifier = modifier,
-        topBar = {
-            // the app name, as the legacy default title bar showed it; the debug variant renames the
-            // app through its own source set, so no build-variant branching is needed here
-            // legacy AppBarLayout: android:background="?attr/colorSurfaceContainer", same slot
-            TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
-            )
-        },
-        bottomBar = {
-            NavigationBar { // = the M3 counterpart of the legacy BottomNavigationView
+    // Keep a single Row and a single Scaffold at fixed positions across width classes so the page
+    // content slot is never swapped between two Scaffolds (two Scaffold subcompositions used to
+    // overlap during a branch change and collide on SaveableStateProvider keys).
+    Row(modifier = modifier) {
+        if (widthClass != AppWidthClass.Compact) {
+            // Route A (self-built shell): fixed rail on the start side of the page.
+            NavigationRail {
                 topLevelTabs.forEachIndexed { index, tab ->
-                    NavigationBarItem(
-                        selected = index == currentTabIndex, // selected state is driven by state
-                        onClick = { onTabSelect(index) }, // click only reports up, rendering follows
-                        // 图标 drawable 本体是纯黑 (fillColor 硬编码): 实际颜色完全依赖 Icon 默认 tint
-                        // (LocalContentColor), 勿放到无 tint 的载体 (如裸 Image), 否则深浅色都不对
+                    NavigationRailItem(
+                        selected = index == currentTabIndex,
+                        onClick = { onTabSelect(index) },
                         icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
                         label = { Text(stringResource(tab.labelRes)) },
                     )
                 }
             }
-        },
-    ) { innerPadding -> // avoidance amounts computed by Scaffold (top + bottom bars + system bars), end of the manual insets era
-        content(Modifier.padding(innerPadding))
+        }
+        Scaffold(
+            modifier = Modifier.weight(1f),
+            topBar = { AppShellTopBar() },
+            bottomBar = {
+                if (widthClass == AppWidthClass.Compact) {
+                    NavigationBar { // = the M3 counterpart of the legacy BottomNavigationView
+                        topLevelTabs.forEachIndexed { index, tab ->
+                            NavigationBarItem(
+                                selected = index == currentTabIndex, // selected state is driven by state
+                                onClick = { onTabSelect(index) }, // click only reports up, rendering follows
+                                // 图标 drawable 本体是纯黑 (fillColor 硬编码): 实际颜色完全依赖 Icon 默认 tint
+                                // (LocalContentColor), 勿放到无 tint 的载体 (如裸 Image), 否则深浅色都不对
+                                icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
+                                label = { Text(stringResource(tab.labelRes)) },
+                            )
+                        }
+                    }
+                }
+            },
+        ) { innerPadding -> // avoidance amounts computed by Scaffold (top + bottom bars + system bars), end of the manual insets era
+            content(Modifier.padding(innerPadding))
+        }
     }
+}
+
+@Composable
+private fun AppShellTopBar() {
+    // the app name, as the legacy default title bar showed it; the debug variant renames the
+    // app through its own source set, so no build-variant branching is needed here
+    // legacy AppBarLayout: android:background="?attr/colorSurfaceContainer", same slot
+    TopAppBar(
+        title = { Text(stringResource(R.string.app_name)) },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    )
 }
 
 // The preview feeds the shell the sample list page (previewModels, the same data the other list
 // previews use) instead of a NavDisplay: enough to see the bars + tab selection + insets wiring
-@Preview(showBackground = true)
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(name = "Compact", widthDp = 360, heightDp = 640, showBackground = true)
+@Preview(name = "Compact Dark", widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(name = "Medium", widthDp = 802, heightDp = 640, showBackground = true)
+@Preview(name = "Medium Dark", widthDp = 802, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(name = "Expanded", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Expanded Dark", widthDp = 1280, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
 private fun AppRootShellPreview() {
+    val containerWidthPx = LocalWindowInfo.current.containerSize.width
+    val windowWidthDp = with(LocalDensity.current) { containerWidthPx.toDp().value }
+    val widthClass = when {
+        windowWidthDp < 600f -> AppWidthClass.Compact
+        windowWidthDp < 840f -> AppWidthClass.Medium
+        else -> AppWidthClass.Expanded
+    }
     AppTheme {
         AppRootShell(
             currentTabIndex = 0,
             onTabSelect = {},
+            widthClass = widthClass,
         ) { modifier ->
             MyModelListContent(
                 models = previewModels,
