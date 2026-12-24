@@ -86,13 +86,13 @@
 | 09 | [09-构建约定](docs/agents-cn/09-构建约定.md) | 构建约定, CI: 禁令, 细则 | 改 Gradle, 版本目录, 工具链版本, CMakeLists.txt 或者 CI 之前 |
 | 10 | [10-代码分析规则](docs/agents-cn/10-代码分析规则.md) | `analyze-file` 与 Kotlin LSP 两条验证通道的契约 | 依赖 `android studio analyze-file` 或者 Kotlin LSP 诊断结果之前 |
 | 11 | [11-构建与验证](docs/agents-cn/11-构建与验证.md) | 构建命令, review 各步义务, reviewer 选模型, 分歧处置的三层顺序 | 跑构建或者 Gradle 检查, 或者做各单元改完后的 review 之前 |
-| 12 | [12-Git](docs/agents-cn/12-Git.md) | Git: 提交, 提交拆到最小可独立验证的单元, trailer, 绝不提交 | 提交, 开 PR, 或者碰 `.gitignore` 之前 |
-| 13 | [13-工作流](docs/agents-cn/13-工作流.md) | spec 目录工作流: 原始需求与需求分析, 三份产物各自 review 与确认, 目录布局, 接续 | 开 spec 目录, 进入需求分析或三份产物阶段, 负责人发出 continue 指令之前 |
+| 12 | [12-Git](docs/agents-cn/12-Git.md) | Git: 提交, 检查点提交与授权, 提交拆到最小可独立验证的单元, trailer, 绝不提交 | 提交, 开 PR, 或者碰 `.gitignore` 之前 |
+| 13 | [13-工作流](docs/agents-cn/13-工作流.md) | spec 目录工作流: 原始需求与需求分析, 三份产物各自 review 与确认, task 预估与耗时汇总, 目录布局, 接续 | 开 spec 目录, 进入需求分析或三份产物阶段, 负责人发出 continue 指令之前 |
 | 14 | [14-跨端 Review](<docs/agents-cn/14-跨端 Review.md>) | 某轮 review 交给另一家 ADE/IDE 的 session, task: review 目录, 文件命名, 状态记录, 提示词, 收取报告, 报告归宿 | 要把 review 交给另一家 ADE/IDE; 负责人发出 "review" 指令之后 |
 | 15 | [15-review检查表](docs/agents-cn/15-review检查表.md) | 任务结束横向回顾收出的检查表: 行号指针重核, 两条记录, 换词后全仓 grep, 断行量行尾字节, 全局改名按类 grep | 每轮 review 发起与判定条落笔之前; 改动移动行数, 换口径或术语, 全局改名之后 |
 | 16 | [16-测试栈与检测执行](docs/agents-cn/16-测试栈与检测执行.md) | JUnit 4 与 Robolectric 测试栈, 逐项裁量表, 检测执行模型 | 写或者改测试, 或者碰检测引擎与列表加载行为之前 |
 | 17 | [17-LSP 规划与编辑通道](docs/agents-cn/17-LSP-规划与编辑通道.md) | `kotlin-lsp-plan.js` 与 `kotlin-lsp-edit.js` 的契约, 改动末尾一发批量查询的临时规则, 能力盘点 | 使用 `kotlin-lsp-plan.js` / `kotlin-lsp-edit.js`, 或者动 LSP 脚本能力之前 |
-| 18 | [18-review循环与执行](docs/agents-cn/18-review循环与执行.md) | 三份产物的文档 review 循环, 逐 task 执行, 总 review 循环, 测试与验收, 重排成最终提交, 负责人放行, 任务结束, 归档 | 三份产物要 review, spec 进入执行期, 以及总 review, 验收, 重排, 归档各阶段之前 |
+| 18 | [18-review循环与执行](docs/agents-cn/18-review循环与执行.md) | 三份产物的文档 review 循环, 本轮 task 数确认, 逐 task 执行, 耗时记录, 总 review 循环, 测试与验收, 重排成最终提交, 负责人放行, 任务结束, 归档 | 三份产物要 review, spec 进入执行期, 以及总 review, 验收, 重排, 归档各阶段之前 |
 | 19 | [19-重写与文件命名](docs/agents-cn/19-重写与文件命名.md) | 重写已有文本的步骤与五项只读对照, 段落长度, 语言与文件命名 | 重写已有文本, 或者动文件名与语言副本之前 |
 | 20 | [20-版本升级工作流](docs/agents-cn/20-版本升级工作流.md) | 升级入口: 范围, 角色, 六阶段, 决策门, 产物, 硬约束; 调查/报告细则见 21, 评审/交接见 22 | 接到升级依赖或语言版本的任务之前; 先读 20, 再按阶段读 21/22; 阶段 1 的第一件事是建调查根目录, 根目录里只放一份 README.md |
 | 21 | [21-升级调查与报告规范](docs/agents-cn/21-升级调查与报告规范.md) | 升级调查范围, 中立列全, 官方来源, 核实程度, 多 agent 独立调查, 报告目录与模板 | 接到升级任务, 开始调查之前; 读完先建调查根目录 (只放 README.md), 再写自己那个子目录 |
