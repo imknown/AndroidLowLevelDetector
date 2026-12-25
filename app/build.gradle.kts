@@ -134,6 +134,7 @@ dependencies {
     implementation(libsAndroid.bundles.annotation)
     implementation(libsAndroid.bundles.compose)
     implementation(libsAndroid.compose.material3.windowSize)
+    implementation(libsAndroid.compose.material3.adaptive.navigation.suite)
     implementation(libsAndroid.core)
     implementation(libsAndroid.bundles.lifecycle)
     implementation(libsAndroid.savedState)
