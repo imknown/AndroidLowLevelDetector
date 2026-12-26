@@ -161,8 +161,12 @@ internal fun MyModelListContent(
 
 // The screen function takes a ViewModel and cannot be previewed directly;
 // the preview targets the data-only MyModelListContent instead
-@Preview(showBackground = true)
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(name = "Compact", widthDp = 360, heightDp = 640, showBackground = true)
+@Preview(name = "Compact Dark", widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(name = "Medium", widthDp = 802, heightDp = 640, showBackground = true)
+@Preview(name = "Medium Dark", widthDp = 802, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(name = "Expanded", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Expanded Dark", widthDp = 1280, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
 private fun MyModelListContentPreview() {
     AppTheme {

@@ -131,8 +131,12 @@ internal val previewModels = persistentListOf(
     MyModel(MyModelTitle.Raw("General entry"), "No status color dot"),
 )
 
-@Preview(showBackground = true)
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(name = "Compact", widthDp = 360, heightDp = 640, showBackground = true)
+@Preview(name = "Compact Dark", widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(name = "Medium", widthDp = 802, heightDp = 640, showBackground = true)
+@Preview(name = "Medium Dark", widthDp = 802, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(name = "Expanded", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Expanded Dark", widthDp = 1280, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
 private fun MyModelCardPreview() {
     AppTheme {

@@ -42,7 +42,7 @@
   `1-requirements.md:157-160` 的技术补充项已核对本机依赖版本清单 (BOM) 的缓存: 清单里有 `material3-window-size-class` 与 `material3-adaptive-navigation-suite`, 没有 `androidx.window`.  
   依赖写法受 [09-构建约定](../../agents-cn/09-构建约定.md):8-18 管: 只写进 `gradle/toml/` 对应文件, 模块脚本用访问器, 不写裸坐标, 正文不复述版本号.
 - **测试与预览**: `app/src/test` 与 `app/src/androidTest` 没有 Compose UI 测试 (调查 [05-待办与建议](../../survey/2026-11-29-adaptive-layout-cn/minimax-code-minimax-m3.1-flash-high/05-待办与建议.md):39 也写明 UI 自动化测试另立 issue); 现有单测是检测逻辑, mapper 与视图模型层的 JUnit 4 或 Robolectric (测试栈见 [16-测试栈与检测执行](../../agents-cn/16-测试栈与检测执行.md):9-30).  
-  预览共四个文件, 每个浅色与深色成对: `ui/AppRoot.kt:195-217` 的 `AppRootShellPreview` (已覆盖 360, 802, 1280dp 三档宽度), `ui/base/list/MyModelListScreen.kt:164-176` 的 `MyModelListContentPreview`, `ui/base/list/MyModelCard.kt:134-143` 的 `MyModelCardPreview`, `ui/settings/SettingsScreen.kt:456-484` 的 `SettingsContentPreview`.  
+  预览共四个文件, 每个按紧凑 (360x640dp), 中等 (802x640dp), 展开 (1280x800dp) 三档宽度配浅色与深色成对预览: `ui/AppRoot.kt:195-217` 的 `AppRootShellPreview`, `ui/base/list/MyModelListScreen.kt:164-180` 的 `MyModelListContentPreview`, `ui/base/list/MyModelCard.kt:134-147` 的 `MyModelCardPreview`, `ui/settings/SettingsScreen.kt:456-488` 的 `SettingsContentPreview`.  
   构建与检查命令在 [11-构建与验证](../../agents-cn/11-构建与验证.md):8-13.
 
 ## 3. 外壳与窗口分档
@@ -332,7 +332,7 @@
   suite 传递带入的 `material3.adaptive` 与 `androidx.window` 已解析为稳定版, 不另加裸版本号条目. 不引入 Beta, Alpha 或 Canary.  
   外壳与 D6a 用到的 `NavigationSuiteScaffold` (`navigationSuiteType` 重载), `NavigationSuiteItem`, `rememberNavigationSuiteScaffoldState`, `NavigationSuiteScaffoldDefaults.navigationSuiteType`, `currentWindowAdaptiveInfoV2()` 以及顶栏 `TopAppBarDefaults.enterAlwaysScrollBehavior` 与 `rememberTopAppBarState` 均已核为非实验非弃用; 弃用的旧 `currentWindowAdaptiveInfo()` 不使用.  
   `Modifier.nestedScroll`, `TopAppBarScrollBehavior.nestedScrollConnection`, `TopAppBarState.heightOffset`/`contentOffset` 公开属性与 `Modifier.offset` 均为非实验 API (`heightOffset`/`contentOffset` 在接口中已核公开可写); 后续换其他 API 仍按 `07-代码规则` 先查实验注解.  
-- **现有测试与预览**: 现有 JUnit 4 单测不碰界面, 期望值不改, 应保持全绿; 宽度档单测已存在并通过. 现有四个预览文件 (`ui/AppRoot.kt:195-217`, `ui/base/list/MyModelListScreen.kt:164-176`, `ui/base/list/MyModelCard.kt:134-143`, `ui/settings/SettingsScreen.kt:456-484`) 的浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补缩放前后预览, 同页可看 (`AppRootShell` 三档预览已在试装版就位并通过 `assembleFossDebug` 编译).  
+- **现有测试与预览**: 现有 JUnit 4 单测不碰界面, 期望值不改, 应保持全绿; 宽度档单测已存在并通过. 现有四个预览文件 (`ui/AppRoot.kt:195-217`, `ui/base/list/MyModelListScreen.kt:164-180`, `ui/base/list/MyModelCard.kt:134-147`, `ui/settings/SettingsScreen.kt:456-488`) 的三档浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补缩放前后预览, 同页可看 (四个预览文件的三档预览均已就位并通过 `assembleFossDebug` 编译).  
 - **构建与静态检查命令**: 按 [11-构建与验证](../../agents-cn/11-构建与验证.md):8-13 跑四条, 改每个单元后按 analyze-file, Kotlin LSP, Gradle 的次序; 依赖加完先按 [17-LSP 规划与编辑通道](../../agents-cn/17-LSP-规划与编辑通道.md):26-54 用 `kotlin-lsp-plan.js` 的 `completion` 核对新用到的库符号.
 
 ```bash
