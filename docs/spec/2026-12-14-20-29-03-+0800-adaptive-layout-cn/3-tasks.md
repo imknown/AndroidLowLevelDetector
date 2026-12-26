@@ -1,8 +1,8 @@
 # 任务清单: adaptive-layout
 
 > 所有 task 预计总耗时: 860 分钟.  
-> 实际总耗时: 已记录部分合计 82 分钟, 另有 2 个已勾 task 未记录.  
-> 剩余 task 预计还需: 725 分钟.  
+> 实际总耗时: 已记录部分合计 1150 分钟, 另有 2 个已勾 task 未记录.
+> 剩余 task 预计还需: 675 分钟.  
 > **状态**: living. 只有任务清单与验收节, 没有记录节; 勾选即状态, 每笔改了什么看 git 提交.  
 > 每个 task 一笔检查点提交, 落在本地临时分支 `wip/2026-12-14-20-29-03-+0800-adaptive-layout-cn` 上,  
 > 不 push; 顺序执行, 拆法照 [12-Git](../../agents-cn/12-Git.md) 的单元算法, 总 review 结束后重排成最终提交.  
@@ -63,7 +63,7 @@
   预估时间: 5 分钟 (另需负责人操作: 看两份安装包与截图并选型).  
   实际完成时长: 12 分钟  
   对应 design: D1, `2-design.md` 的 `待负责人定` 一节; 落实 R-1.
-- [ ] **task 5 清理未选路线与回写设计** (中风险, 清理).  
+- [x] **task 5 清理未选路线与回写设计** (中风险, 清理).  
   凭什么是独立 task: 只保留选中路线并删掉另一条; 清理后树能独立编译, 后续 task 都在这个单一路线上走.  
   目标: 按 task 4 的选择保留选中外壳与它的依赖, 把选型结果与观察现象写回 `2-design.md` 的 D1 与 `待负责人定` 一节;  
   选乙时按 D6a 与 D6b 补上在 `NavigationSuiteScaffold` 上的做法.  
@@ -77,12 +77,13 @@
   两种形态下四个 tab 顺序都是 Home, Others, Prop, Settings, 选中态与实际界面一致, 图标与文字齐全, 读屏读得出 tab 名;  
   `2-design.md` 的改动按 [18-review循环与执行](../../agents-cn/18-review循环与执行.md):35-37 走设计确认.  
   预估时间: 50 分钟 (另需负责人操作: 确认回写的 2-design.md).  
+  实际完成时长: 1068 分钟  
   对应 design: D1, D3; 选乙时回写 D6a 与 D6b; 落实 R-1, R-2.
 - [ ] **task 6 换档状态保留与三档预览** (高风险).  
   凭什么是独立 task: 只补换档状态保留与预览, 不混入布局与栏滚动; 能在检测运行时单独验旋转与拖拽跨档.  
-  目标: 按 D3 让外壳换宽度档时页面状态保留 (甲用 `movableContentOf`; 乙核对固定内容插槽不重建),  
+  目标: 按 D3 让外壳换档时页面状态保留 (已选乙, 核对固定内容插槽不重建, 外壳不用 AppWidthClass 参数),  
   保住当前 tab, 列表滚动与检测状态; 四个预览文件补紧凑, 中等, 展开三档浅色与深色预览.  
-  动哪些文件: `ui/AppRoot.kt` (宽度档参数与状态保留接线), `ui/base/list/MyModelListScreen.kt`,  
+  动哪些文件: `ui/AppRoot.kt` (固定内容插槽核对与三档预览, 不改外壳结构), `ui/base/list/MyModelListScreen.kt`,  
   `ui/base/list/MyModelCard.kt`, `ui/settings/SettingsScreen.kt` (三档宽度, 浅色与深色成对的预览).  
   怎么验证: 三档检查; `assembleFossDebug`, `testFossDebugUnitTest`, `lintFossDebug` 绿; 预览编译过且同页可看三档;  
   模拟器上先跑 Home 检测再反复旋转与拖拽跨 600/840/1200 边界, 回来仍是同一 tab, 列表位置还在, 检测不重跑不卡加载;  
@@ -90,30 +91,30 @@
   预估时间: 45 分钟.  
   对应 design: D3, D2; 落实 R-2, R-3, R-5.
 - [ ] **task 7 BarVisibilityState 纯逻辑与单测** (中风险).  
-  凭什么是独立 task: 纯新增的辅助逻辑, 顶栏与底栏偏移回放与底栏更快的规律可脱离 Compose 用普通 JUnit 4 验;  
+  凭什么是独立 task: 纯新增的辅助逻辑, 底栏滚隐方向防抖与复位信号判断可脱离 Compose 用普通 JUnit 4 验;  
   排在栏滚动功能 task 前, 单独成笔.  
-  目标: 新建 `ui/base/adaptive/BarVisibilityState.kt`, 按 D6a 实现两条栏的偏移状态: 列表向下滚收起,  
-  底栏比顶栏更快到达完全收起, 反向滚动回来, 中断从当前偏移回放, 切换 tab 复位; 只放纯状态与计算, 不接 Compose UI.  
+  目标: 新建 `ui/base/adaptive/BarVisibilityState.kt`, 按 D6a 实现方向累积防抖与底栏触发纯逻辑: 负偏移上滑发出底栏收起信号,  
+  正偏移下滑发出底栏显示信号, 方向翻转清零重算, 切 tab 发出复位信号, 边栏形态不发底栏隐藏信号; 不管顶栏偏移 (顶栏归官方 TopAppBarScrollBehavior).  
   动哪些文件: 新建 `ui/base/adaptive/BarVisibilityState.kt`,  
   新建 `app/src/test/java/net/imknown/android/forefrontinfo/ui/base/adaptive/BarVisibilityStateTest.kt`.  
   怎么验证: 三档检查; `assembleFossDebug`, `testFossDebugUnitTest`, `lintFossDebug` 绿;  
-  普通 JUnit 4 单测覆盖收起到位, 底栏先于顶栏到位, 反向返回, 中断偏移延续, 切换 tab 复位;  
+  普通 JUnit 4 单测覆盖正负方向样例 (上滑收起/下滑显示), 同向累计防抖, 方向翻转清零, 边栏形态不隐藏与切 tab 复位信号;  
   全仓 grep 该类只在 `BarVisibilityState.kt` 与测试里有定义与引用.  
   预估时间: 25 分钟.  
-  对应 design: D6a; 落实 R-4, R-7.
+  对应 design: D6a; 支撑 R-4, 落实 R-7.
 - [ ] **task 8 栏滚动联动与内边距契约** (高风险).  
   凭什么是独立 task: 只做两条栏的滚动收起, 顶底栏内容避让与滚动条接线, 不碰列表网格与卡片; 四页共用同一状态可独立验证.  
-  目标: 复用 task 7 的 `BarVisibilityState`, 按 D6a 与 D6b 实现两条栏随列表滚动收起: 列表向下滚顶栏滑出,  
-  底栏更快收起, 反向滚动都回来, 动画中断从当前偏移回放; 切换 tab 恢复显示; 边栏形态顶栏收起而边栏固定;  
+  目标: 按 D6a 与 D6b 接官方滚隐 (只复用 task 7 的方向信号逻辑): 顶栏用官方 TopAppBarScrollBehavior (enterAlways), 底栏用库 state 默认,  
+  反向回来, 中断后的衔接采用官方组件默认行为; 切换 tab 顶栏底栏都恢复显示; 边栏形态顶栏滚隐而边栏固定 (不调 state.hide);  
   普通下拉刷新与滚动条手势不受影响.  
   共用的内边距契约: 外壳把 `PaddingValues` 传给页面作滚动容器的 `contentPadding`, 底栏收起时底部只留系统导航栏 inset,  
-  下拉刷新指示器按顶部内边距下移; 边栏与右侧 `Scaffold` 并排时 inset 不能左右各补一次, 从右到左语言下边栏在起始侧;  
+  下拉刷新指示器按顶部内边距下移; 内层 `Scaffold` 与外层脚手架之间 inset 不重复补, 从右到左语言下边栏在起始侧;  
   D7 的 `LocalScrollBarMode` 与 None/Normal 语义原样保留.  
   动哪些文件: `ui/AppRoot.kt`, `ui/base/list/MyModelListScreen.kt`,  
   `ui/settings/SettingsScreen.kt` (内容内边距, 指示器位置, 预览补栏收起态).  
   怎么验证: 三档检查; `assembleFossDebug`, `testFossDebugUnitTest`, `lintFossDebug` 绿; 预览编译;  
-  模拟器四页分别滚动看 Home, Others, Prop, Settings 的收起与回来, 反向与中断;  
-  底栏与边栏两种形态各看一次, 手势导航与三键导航各核对底栏收起后最后一行完整且无多余空白, 底栏回来时不被遮挡;  
+  四页滚动看收起与回来及中断官方默认衔接; 顶栏收起过程顶部 contentPadding 固定不跳且收起后内容进 SystemBar; 切 tab 顶栏底栏都显示;  
+  底栏与边栏两种形态各看一次, 手势与三键导航各核对最后一行完整无多余空白, 并记录 (a)(b)(c) 三态 innerPadding.bottom 实测值;  
   边栏形态下内容区左右没有双份 inset 空白, 从右到左语言下边栏在起始侧;  
   下拉刷新可用, 滚动条设置 None 与 Normal 切换即时生效; 新用到的 API 核对实验注解, 带了按 `07-代码规则` 先报告负责人;  
   记录设备与现象.  

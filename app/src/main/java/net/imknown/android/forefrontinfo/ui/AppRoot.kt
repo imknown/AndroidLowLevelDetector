@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -147,20 +150,23 @@ private fun AppRootShell(
     modifier: Modifier = Modifier,
     content: @Composable (Modifier) -> Unit, // the current page; receives the modifier pre-loaded with innerPadding
 ) {
-    // Route B prototype: use NavigationSuiteScaffold with its default layoutType so we measure what
-    // form the library picks in compact, medium and expanded widths. TopAppBar moves into content.
+    // Selected shell: library default navigationSuiteType picks M3 Expressive navigation components
+    // (ShortNavigationBarCompact/Medium or WideNavigationRailCollapsed) and follows library updates.
+    val suiteType = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())
     NavigationSuiteScaffold(
-        navigationSuiteItems = {
+        navigationSuiteType = suiteType,
+        modifier = modifier,
+        navigationItems = {
             topLevelTabs.forEachIndexed { index, tab ->
-                item(
+                NavigationSuiteItem(
                     selected = index == currentTabIndex,
                     onClick = { onTabSelect(index) },
                     icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
                     label = { Text(stringResource(tab.labelRes)) },
+                    navigationSuiteType = suiteType,
                 )
             }
         },
-        modifier = modifier,
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),

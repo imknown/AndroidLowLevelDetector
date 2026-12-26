@@ -18,10 +18,12 @@
 - **入口与主题**: `ui/MainActivity.kt:21-84` 是单 Activity, `:36` 按应用主题设窗口主题, `:48-62` 调 `enableEdgeToEdge` 用透明系统栏并关闭导航栏对比度强制, `:75-79` 提供 Metro 工厂, `LocalThemeMode` 与 `LocalScrollBarMode`, `:80-81` 套 `AppTheme` 后调 `AppRoot()`.  
   `ui/theme/Theme.kt:295-296` 定义 `LocalThemeMode`, `:302-348` 的 `AppTheme` 在 `:323-337` 选动态取色或静态色板, 在 `:339-342` 调 `MaterialExpressiveTheme(colorScheme, typography = AppTypography)`.  
   `ui/theme/Type.kt:22-32` 的 `AppTypography` 只写 `titleLarge` (20sp 加粗) 与 `bodyLarge` (16sp) 两项, 都带 `includeFontPadding`; 这是上一期实机确认保留的值.
-- **外壳与导航**: `ui/AppRoot.kt:54-66` 列出四个顶层 tab 的顺序 Home, Others, Prop, Settings 及各自的图标与标签资源.  
-  `:82` 用 `rememberSaveable` 存 `currentTabIndex`, `:87` 夹到合法下标; `:91` 为每个 tab 建一条 `rememberNavBackStack`, `:96-99` 用保存状态与 ViewModelStore 两个装饰器, `:102-115` 为每个 tab 生成 `NavDisplay` 条目; `:122-134` 渲染当前 tab 的条目, 返回直接 `finish()`, tab 转场在 `:131-133` 固定为 `EnterTransition.None togetherWith ExitTransition.None`.  
-  `ui/AppRoot.kt:144-180` 的 `AppRootShell()` 是单个 `Scaffold`: `:156-161` 的 `TopAppBar` 强制容器色 `surfaceContainer`, `:164-175` 的 `NavigationBar` 固定四项, `:171` 的图标 `contentDescription = null`, `:177-179` 把 `innerPadding` 以 `Modifier.padding(innerPadding)` 交给内容.  
-  当前没有 `NavigationRail`, `WindowSizeClass` 或滚动隐藏的接线 (issue [#39](../../dev/issues-cn/07-UI与无障碍/39-无自适应布局.md):11-24, [#38](../../dev/issues-cn/07-UI与无障碍/38-工具栏不随滚动隐藏.md):9-20); 仓库今天也没有 `Screen` 枚举或 `NavHost`, 导航用的是 Navigation 3 的四个 `NavKey` (`ui/navigation/NavKeys.kt:10-20`) 与 `rememberNavBackStack`.
+- **外壳与导航**: `ui/AppRoot.kt:64-69` 列出四个顶层 tab 的顺序 Home, Others, Prop, Settings 及各自的图标与标签资源.  
+  `:85` 用 `rememberSaveable` 存 `currentTabIndex`, `:90` 夹到合法下标; `:94` 为每个 tab 建一条 `rememberNavBackStack`, `:99-102` 用保存状态与 ViewModelStore 两个装饰器, `:105-118` 为每个 tab 生成 `NavDisplay` 条目; `:125-137` 渲染当前 tab 的条目, 返回直接 `finish()`, tab 转场在 `:134-136` 固定为 `EnterTransition.None togetherWith ExitTransition.None`.  
+  `ui/AppRoot.kt:147-178` 的 `AppRootShell()` 当前是已选定的干净外壳: `:155` 用 `NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())` 取库默认导航组件类型, `:156-170` 调带 `navigationSuiteType` 参数的 `NavigationSuiteScaffold`, 在 `navigationItems` 插槽里用 `NavigationSuiteItem` (`:161-167`) 渲染四个 tab (图标 `contentDescription = null`, 标签 `Text`).  
+  `:171-176` 在固定内容槽里放带 `AppShellTopBar()` (`:181-191`, `TopAppBar` 容器色 `surfaceContainer`) 的内层 `Scaffold`, `:175` 暂用 `Modifier.padding(innerPadding)` 传内边距 (task 8 按 D6a/D6b 改为官方顶栏滚动行为与列表 `contentPadding`).  
+  `AppWidthClass` 地基在 `ui/base/adaptive/AppWidthClass.kt` 与对应单测里, 外壳不再读取它 (留作 D4 列表列数与宽度上限及 D5 设置页上限取档); 页面自身还没有滚动隐藏和 `contentPadding` 接线 (issue [#39](../../dev/issues-cn/07-UI与无障碍/39-无自适应布局.md):11-24, [#38](../../dev/issues-cn/07-UI与无障碍/38-工具栏不随滚动隐藏.md):9-20).  
+  仓库没有 `Screen` 枚举或 `NavHost`, 导航用的是 Navigation 3 的四个 `NavKey` (`ui/navigation/NavKeys.kt:10-20`) 与 `rememberNavBackStack`.
 - **三张列表页**: `ui/base/list/MyModelListScreen.kt:40-41` 定义 `LocalScrollBarMode`, `:48-78` 的 `MyModelListScreen` 收集 `models` 与 `isLoading`, 在 `:60` 调幂等的 `viewModel.init()`, `:65` 收集滚动条偏好.  
   `:83-160` 的 `MyModelListContent` 在 `:92` 建下拉刷新状态, `:94` 建 `rememberLazyListState()`, `:96-112` 的 `PullToRefreshBox` 带自定义配色的 `PullToRefreshDefaults.Indicator` (`:105-111`), `:114` 取 `scrollIndicatorState`, `:115-158` 是单列 `LazyColumn`.  
   `:121` 页面底色取 `surfaceContainer`; `:123-127` 仅在 `scrollBarMode.drawsScrollBar` 时挂 `Modifier.nonInteractiveScrollbar`; `:131` 上下内边距 12dp, `:133-135` 条目间距 12dp; `:137-157` 用 `key = { it.key }`, `contentType = { it.type }` 与 `animateItem()`; `:153-155` 每张卡片左右内边距 12dp.  
@@ -33,48 +35,60 @@
   `:161` 页面底色 `surfaceContainer`, `:163-167` 滚动条接线同列表页, `:170-174` 左右与底部内边距; `:176-249` 三组分类与分组, `:290-301` 的 `SettingsGroup` 用 `surfaceBright` 加 `shapes.medium` 并 `fillMaxWidth()`; 选择行与链接行是透明容器的 `ListItem` (`:310-319`, `:222-228`), 开关行是手写 `toggleable` 行 (`:391-416`), 最小高度 88dp (`:398`).  
   两个对话框在 `:252-282` 由 `:336-374` 的 `SettingsChoiceDialog` 呈现, 内部是 Material 3 的 `AlertDialog` (`:346`) 加单选项列 (`:350-369`), 取消按钮是 `TextButton` (`:371-373`); 当前没有宽度上限. 外链打开在 `:433-442`.
 - **字符串与导航键**: 四个 tab 标签分别定义在 `ui/home/res/values/strings.xml:3`, `ui/others/res/values/strings.xml:3`, `ui/prop/res/values/strings.xml:3`, `ui/settings/res/values/strings.xml:3`; 设置页字符串在 `ui/settings/res/values/strings.xml:3-67`; 四个导航键在 `ui/navigation/NavKeys.kt:10-20`.
-- **依赖与构建**: 仓库没有根 `gradle/libs.versions.toml`, 版本目录拆在 `gradle/toml/` 下五份文件 (见 [09-构建约定](../../agents-cn/09-构建约定.md):82-86); `gradle/toml/android.toml:22` 钉 compose-bom, `:73-94` 列出 Compose 与 AndroidX 依赖, 其中没有 adaptive, window 或 window-size-class 条目, `:108` 是 compose bundle.  
-  `app/build.gradle.kts:133-139` 引入 AndroidX 依赖, `:31-42` 手工登记十个资源目录, `:51` 过滤列出的三种 locale 并另含默认英语, `:114-119` 记着 lint 基线;  
+- **依赖与构建**: 仓库没有根 `gradle/libs.versions.toml`, 版本目录拆在 `gradle/toml/` 下五份文件 (见 [09-构建约定](../../agents-cn/09-构建约定.md):82-86); `gradle/toml/android.toml:22` 钉 compose-bom, `:73-94` 列出 Compose 与 AndroidX 依赖,  
+  其中 `:79` 是 `material3-window-size-class`, `:80` 是 `material3-adaptive-navigation-suite` (均由 BOM 管, 无裸版本号; suite 传递解析出稳定版 `material3.adaptive` 与 `androidx.window`, 没有单独钉 `androidx.window` 条目), `:110` 是 compose bundle.  
+  `app/build.gradle.kts:133-142` 引入 AndroidX 依赖 (`:136-137` 分别是宽度库与 suite 访问器), `:31-42` 手工登记十个资源目录, `:51` 过滤列出的三种 locale 并另含默认英语, `:114-119` 记着 lint 基线;  
   `gradle/toml/build.toml:8-18` 定 `minSdk`, `compileSdk`, `targetSdk`; `app/src/main/AndroidManifest.xml:23-31` 的 Activity 是 `singleTop`, 没写方向, 宽高比或可缩放限制.  
-  1-requirements 的技术补充项 (`1-requirements.md:152-156`) 已核对本机依赖版本清单 (BOM) 的缓存: 清单里有 `material3-window-size-class` 与 `material3-adaptive-navigation-suite`, 没有 `androidx.window`.  
+  `1-requirements.md:157-160` 的技术补充项已核对本机依赖版本清单 (BOM) 的缓存: 清单里有 `material3-window-size-class` 与 `material3-adaptive-navigation-suite`, 没有 `androidx.window`.  
   依赖写法受 [09-构建约定](../../agents-cn/09-构建约定.md):8-18 管: 只写进 `gradle/toml/` 对应文件, 模块脚本用访问器, 不写裸坐标, 正文不复述版本号.
 - **测试与预览**: `app/src/test` 与 `app/src/androidTest` 没有 Compose UI 测试 (调查 [05-待办与建议](../../survey/2026-11-29-adaptive-layout-cn/minimax-code-minimax-m3.1-flash-high/05-待办与建议.md):39 也写明 UI 自动化测试另立 issue); 现有单测是检测逻辑, mapper 与视图模型层的 JUnit 4 或 Robolectric (测试栈见 [16-测试栈与检测执行](../../agents-cn/16-测试栈与检测执行.md):9-30).  
-  预览共四个文件, 每个浅色与深色成对: `ui/AppRoot.kt:184-202` 的 `AppRootShellPreview`, `ui/base/list/MyModelListScreen.kt:164-176` 的 `MyModelListContentPreview`, `ui/base/list/MyModelCard.kt:134-143` 的 `MyModelCardPreview`, `ui/settings/SettingsScreen.kt:456-484` 的 `SettingsContentPreview`.  
+  预览共四个文件, 每个浅色与深色成对: `ui/AppRoot.kt:195-217` 的 `AppRootShellPreview` (已覆盖 360, 802, 1280dp 三档宽度), `ui/base/list/MyModelListScreen.kt:164-176` 的 `MyModelListContentPreview`, `ui/base/list/MyModelCard.kt:134-143` 的 `MyModelCardPreview`, `ui/settings/SettingsScreen.kt:456-484` 的 `SettingsContentPreview`.  
   构建与检查命令在 [11-构建与验证](../../agents-cn/11-构建与验证.md):8-13.
 
 ## 3. 外壳与窗口分档
 
 ### D1 外壳路线 (高风险)
 
-- **甲 自建外壳**: 改 `ui/AppRoot.kt` 的 `AppRootShell()`, 按宽度档分支: 紧凑宽度继续用现有 `Scaffold` 加 `TopAppBar` 加 `NavigationBar`; 中等与展开宽度改成 `Row` 包起始侧的 `NavigationRail` 与另一侧带 `TopAppBar` 的 `Scaffold` (常见界面中起始侧是左侧), 内容插槽只写一份.  
-  宽度档来源只在 `gradle/toml/android.toml` 加 BOM 覆盖的 `material3-window-size-class` 条目, 并在 `app/build.gradle.kts` 的 AndroidX 区用访问器引用, 不写裸坐标.  
-  好处: R-1 的中等与展开都固定用边栏, 紧凑仍是底栏; 现有顶栏, 底栏与 `Scaffold` 骨架能保留, 改动集中在外壳与页面内边距参数; D6 的栏滚动与 insets 可以完全按本设计控制; 预览只要传入宽度档参数就能看各档.  
-  代价: 改动落在 `ui/AppRoot.kt`, 新建的宽度档与栏状态文件, 以及四个页面的内边距接线; 用户会看到导航位置, 顶栏与列表宽度随窗口宽度变化; 需要自己处理 `NavigationRail` 与右侧 `Scaffold` 并排时的 insets 消费与短窗口溢出; 宽度档入口若带实验注解, 按 [07-代码规则](../../agents-cn/07-代码规则.md):32-34 要先报告负责人; R-1, R-2, R-3, R-4, R-6, R-9 的验收和四个预览都受影响; 回退只需还原 `ui/AppRoot.kt` 与依赖条目.
-- **乙 官方 `NavigationSuiteScaffold`**: 加 BOM 覆盖的 `material3-adaptive-navigation-suite` 条目, 把 `AppRootShell()` 换成 `NavigationSuiteScaffold`, 现有 `TopAppBar` 挪进内容区, 底栏或边栏交给脚手架自动切.  
-  好处: 导航形态与它自身的 insets 由官方组件负责, 自己少写一层布局; 库还覆盖折叠姿态与桌面形态; 内容插槽是固定的单个, 换形态时页面调用点不移动, 状态保留压力比甲小.  
-  代价: 它本身就是一个 `Scaffold`, 现有顶栏与三段式骨架要重排, 用户看到的顶栏高度, 底色与内容区避让都可能变化; 默认在展开宽度选什么形态要核对, 若不是边栏就得再用宽度档固定 `layoutType`, 等于仍拿回宽度分档; D6 的顶栏滚隐, 底栏更快收起与动态底部内边距还得在它的 `innerPadding` 上再包一层; 主题在 `MaterialExpressiveTheme` 下的顶栏颜色与焦点态要重看; 依赖多出整套 adaptive 导航组件; R-1, R-4, R-7, R-9, R-10 和四个预览都要重验; 回退要还原 `ui/AppRoot.kt` 与依赖.
-- **对比原型计划**: 甲与乙各做一套可独立编译安装的对比原型, 只覆盖外壳与窗口宽度档换形态, 复用现有 Home, Others, Prop, Settings 四个页面; 网格, 栏滚动收起, 焦点装饰, 菜单与缩放都不进原型.  
-  每套原型留一份 Foss debug 安装包, 以及紧凑, 中等, 展开三档宽度的浅色与深色截图, 放到 `.agents/temp/` 下; 对比时走一遍 600dp 与 840dp 边界两边的切换, 顶栏高度与底色, 内容区避让, 窄拖宽与分屏, 以及从右到左方向; 乙还要单独记录库默认在展开宽度给出的是边栏还是别的形态.  
-  两套原型各是一个独立的 3-tasks task 和检查点提交; 负责人看完两组安装包与截图后选定一条路线,  
-  由清理 task 删掉未选路线的实现与该路线独有的依赖; 未选路线的检查点不进入最终提交,  
-  选定结果写回 D1 与第 12 节; 选乙时同时在 D6a 与 D6b 补上在 `NavigationSuiteScaffold` 上的做法, 再走设计确认.
-- **当前倾向乙**. 直接原因: 负责人倾向尽可能使用 Material 3 Expressive 默认规范与官方组件, 乙的导航形态, insets 与形态切换由官方脚手架承担, 后续升级主要跟着库走.  
-  根本原因: 自建外壳要长期维护 insets 与栏行为的细节, 官方默认组件把这些细节收在自己手里, 升级收益更大.  
-  选型时要重点看乙的两处风险: 默认在展开宽度是否给出边栏, 不符合 R-1 时是否只需固定 `layoutType`; D6 的顶栏滚隐与底栏更快收起在乙的 `innerPadding` 上怎么接, 是否能用官方默认滚动行为. 甲的长处仍是 R-7 与 R-4 的栏偏移, 底部留白控制更直接, 作为对比原型与乙的退路.
-- **失败退路**: 甲编译不过或宽度档入口不被接受时, 先换用 BOM 覆盖的 adaptive 库窗口入口; 仍不行就退乙, 只改 `ui/AppRoot.kt` 与依赖; 乙的默认形态或 insets 不满足 R-1 与 R-4 时, 先用宽度档固定 `layoutType` 并补内边距接线, 仍不满足就退甲; 两者都走不通就停下来问负责人.
+- **甲 自建外壳 (未采用, 仅留退路记录)**: 自己按宽度档在 `AppRootShell()` 里分支摆 `NavigationBar` 或 `Row` 加 `NavigationRail`.  
+  优点是两栏偏移可完全自控; 代价是要自己维护宽高判断, insets 消费, 矮窗条目滚动和换形态状态保留, 而且不符合官方 "不从头开始" 的指引 (见下方官方依据), 放弃此路线.  
+- **乙 官方 `NavigationSuiteScaffold` (已选定, 采用 `navigationSuiteType` 新默认组件入口)**:  
+  加 BOM 覆盖的 `material3-adaptive-navigation-suite` 依赖, 用 `NavigationSuiteScaffold` 接管导航形态, `AppShellTopBar()` 放在内容槽的内层 `Scaffold` 里.  
+  组件类型调用 `NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())` 取得库默认结果, 同时传给 `NavigationSuiteScaffold(navigationSuiteType = ...)` 与四个 `NavigationSuiteItem(navigationSuiteType = ...)`, 保证外壳与每个子项按同一组件类型渲染.  
+  总原则: 尽可能跟随 Google Play 与 Android 团队官方解决方案 (androidx, KMP, Material 3 Expressive 等), 形态与默认行为随库更新演进, 不写死阈值覆盖库默认, 也不自建 `Box` 外壳绕开库布局.  
+  官方与上游依据 (均已核对原文):
+  - [build-adaptive-navigation](https://developer.android.google.cn/develop/ui/compose/layouts/adaptive/build-adaptive-navigation): `NavigationSuiteScaffold` 默认在宽度或高度较小或设备处于桌面模式时给导航栏, 其余给侧边导航栏; 颜色默认由主题与 `NavigationSuiteDefaults.colors` 提供, 并提供 `navigationBarContainerColor` 覆盖入口.  
+  - [adaptive-dos-and-donts](https://developer.android.google.cn/develop/ui/compose/layouts/adaptive/adaptive-dos-and-donts): 正确做法是用 `NavigationSuiteScaffold` 等 Material 3 自适应库组件与 `currentWindowAdaptiveInfoV2()`; 错误做法是 "从头开始" 与使用已弃用的 `currentWindowAdaptiveInfo()`.  
+  - [use-window-size-classes](https://developer.android.google.cn/develop/ui/compose/layouts/adaptive/use-window-size-classes): 宽度与高度独立分类; 宽中等但高度紧凑时也要考虑高度类别 (高度紧凑断点小于 480dp).  
+  - M3 设计站 [Navigation rail](https://m3.material.io/components/navigation-rail/overview) 与 [Navigation bar](https://m3.material.io/components/navigation-bar/overview) 的 Expressive 更新: 旧基础款组件标为不再推荐, 推荐 Collapsed/Expanded Rail 与 Flexible Bar 新变体.  
+  - 上游需求 `FR-12` 主原文允许 "大屏上显示成导航边栏, 或者等效的自适应形态" (`docs/requirements-cn/05-功能需求-手段变体外壳.md:57-58`), `1-requirements.md` R-1 已按库默认的矮高与半折底栏例外对齐.
+- **试装实测结论 (同一台 Android 14 Nexus 5X 真机, 已核验截图与界面树)**:
+  - 甲原型与乙的经典 `layoutType` 原型常规三档都是紧凑底栏, 中等/展开 80dp 边栏; 甲在 800x192dp 矮窗边栏后两项溢出, 乙库默认自动切底栏不溢出; 连续跨 600/840dp 扫宽均保住 tab 与滚动, RTL 下边栏都在右侧.  
+  - 选定的 `navigationSuiteType` 新默认试装同样通过: 紧凑 360dp 为底部四 tab (图标在上文字在下, 项高 65.3dp, 比经典款更矮省空间, 胶囊更圆润); 中等 802dp 与展开 1024dp 在左侧给 `WideNavigationRailCollapsed` 宽边栏 (项宽 96dp, 图标文字在边栏上部紧凑排列, 四个 tab 齐全在侧边); 矮窗 800x192dp 给图标在左文字在右的横排底栏. 试装 7 张截图均 0 崩溃, 选中态随点击精确跟随.  
+  - 新默认试装阶段仍保留 `Modifier.padding(innerPadding)` 过渡写法, 改 `contentPadding` 与滚隐在 task 7/task 8 落地; 边栏宽度由库组件决定 (新默认实测项宽约 96dp), 页面内容通过库布局摆在边栏右侧, 后续页面宽度计算按实际边栏右缘避让, 不写死边栏宽度为固定数值.
+  - 读屏核实程度: 本测试手机未安装 TalkBack, 已核 tab 容器 `focusable=true` 且子树含对应标签 `Text`; 真实读屏听播报留到 task 12/18 在有 TalkBack 的设备上实核, 不虚报已听过.
+- **库默认 `navigationSuiteType` 的精确规则 (按当前 BOM 解析版本的库字节码核对, 正文不写版本号)**:
+  - 窗口宽度紧凑时返回 `ShortNavigationBarCompact`; 否则桌面半折 (tabletop) 或高度紧凑时返回 `ShortNavigationBarMedium`; 都不命中时返回 `WideNavigationRailCollapsed`.  
+  - 窗口信息用非实验非弃用的 `currentWindowAdaptiveInfoV2()` 读取; 不用已标 `Deprecated` 的旧入口, 也不直接调库内部已弃用的 `getWindowAdaptiveInfoDefault`.  
+  - 内容 `content` 插槽固定且为 `@Composable () -> Unit`, `state` 参数非实验非弃用, 默认 `rememberNavigationSuiteScaffoldState(NavigationSuiteScaffoldValue.Visible)`.  
+  - 常规手机竖屏给底栏, 常规平板与折叠展开态给边栏, 矮高窗口与桌面半折给底栏: 后两者属于 `FR-12` "等效的自适应形态" 与 `1-requirements.md` R-1 明写的例外, 验收按 R-1 新口径判, 不再写 "R-1 不受影响" 的旧话.
+- **失败退路 (选定乙与新默认之后)**:
+  - 若某真挖孔或折叠矩阵格的默认 `navigationSuiteType` 形态导致常规态 R-1 验收不过, 优先查是否窗口高度或姿态分类与预期不符; 必须调整时在调用处显式传目标 `NavigationSuiteType` 固定该形态并单独核对矮窗条目可达性, 不推倒重写外壳.  
+  - 若未来升级库后 `navigationSuiteType` 默认输出变化 (这是预期内的随库更新), 先跑三档预览与真机形态核对, 确认常规态仍满足 R-1 后更新原型记录; 若变成不满足 R-1 且显式固定后仍异常, 停下来报负责人回 D1, 不自建布局替代库.
 
 ### D2 窗口宽度分档与形态映射 (高风险)
 
-- **甲 `material3-window-size-class` 的三档宽度**: 用一个内部枚举 `AppWidthClass` 暴露 Compact, Medium, Expanded, 以 600dp 与 840dp 为界, 在 Compose 根部读取并用 `LocalConfiguration.current` 作重算键, 窗口宽度变化时重新取档.  
-  好处: 断点就是 R-1 与调查里写的三档 (`docs/survey/2026-11-29-adaptive-layout-cn/workbuddy-deepseek-v4.1-flash-high/06-差距与建议.md:52-54`), 只加一个 BOM 覆盖的条目; 页面布局的 1200dp 列数细分只作用在 `AppWidthClass` 派生值上, 不扩散到外壳.  
-  代价: 改动在 `gradle/toml/android.toml`, `app/build.gradle.kts`, 新建的宽度档文件与 `ui/AppRoot.kt`; 用户看到的是外壳在 600dp 与 840dp 处换形态; R-1 与 R-2 的验收直接依赖它; 若入口是实验 API, 按 07 要先问负责人; 回退改回一个入口函数加删依赖条目.
+- **甲 `material3-window-size-class` 的三档宽度 (已在宽度地基采用, 给 D4/D5 页面宽度取档用)**: 内部枚举 `AppWidthClass` 暴露 Compact, Medium, Expanded, 以 600dp 与 840dp 为界, 在 Compose 读取处用 `calculateWindowSizeClass` 与 `LocalWindowInfo` 容器宽度取当前窗口宽度, 窗口变化时重组更新.  
+  好处: 断点直观, 只加一个 BOM 覆盖的条目; 派生的列数与最大宽度只作用在页面布局, 不扩散到外壳.  
+  代价与记录: 改动落在 `gradle/toml/android.toml`, `app/build.gradle.kts`, `ui/base/adaptive/AppWidthClass.kt` 与单测; `calculateWindowSizeClass` 带实验注解 `ExperimentalMaterial3WindowSizeClassApi`, 已按局部 `@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)` 写法事先报负责人并获同意, 不外泄到其他文件; 回退改回一个入口函数并清理依赖条目.
 - **乙 `material3-adaptive` 的窗口自适应信息**: 用 BOM 覆盖的 adaptive 库入口读取窗口信息, 再把它的五档宽度映射进三档外壳 (大档与特大档并进 Expanded).  
   好处: 五档信息直接给到 1200dp 与 1600dp 的分界, 以后要做更多列或桌面形态时不用换源.  
-  代价: 多引入 adaptive 一组依赖, 函数名按调查记的发布说明是 `currentWindowAdaptiveInfoV2()` 且旧入口已被弃用 (`docs/survey/2026-11-29-adaptive-layout-cn/workbuddy-deepseek-v4.1-flash-high/06-差距与建议.md:54-55`), 本仓库还没用过这套 API; 五档在要求里没有对应形态, 仍需映射, 复杂度只增不漏; 用户可见变化与甲相同; R-1, R-2 与预览同样受影响; 回退改回甲并把映射删掉.
+  代价: 多引入 adaptive 一组依赖, 窗口入口用非弃用的 `currentWindowAdaptiveInfoV2()` (旧入口已被弃用, 见 `docs/survey/2026-11-29-adaptive-layout-cn/workbuddy-deepseek-v4.1-flash-high/06-差距与建议.md:54-55` 与官方 `adaptive-dos-and-donts` 页), 选乙后外壳已通过试装使用它; 五档在要求里没有对应形态, 仍需映射, 复杂度只增不漏; 用户可见变化与甲相同; R-1, R-2 与预览同样受影响; 回退改回甲并把映射删掉.
 - **推荐甲**. 直接原因: R-1 只需要三档宽度, 额外引入五档信息还要再压成三档, 多一层没有对应的需求. 根本原因: 本期的形态决定都集中在三个宽度档和列表列数上, 用一个窄入口封装, 以后换库只改这一个文件.  
   失败退路: 若三档入口不可用或不满足窗口缩放时的更新, 换乙并把映射写在同一个宽度档文件里; 仍取不到宽度就退回读当前窗口可用宽度再套同样断点, 并把这个限制记进验收.
 
-下面这张表把宽度档, 导航形态与页面布局固定下来, 数值单位是 dp, 落到代码里放在一个常量文件:
+下面这张表固定宽度档与页面布局 (以及常规窗口下的导航参考形态), 数值单位是 dp.  
+选乙之后外壳导航形态由库默认 `navigationSuiteType` 决定 (规则见 D1: 紧凑宽给 `ShortNavigationBarCompact` 底栏; 非紧凑宽时非紧凑高且非桌面半折给宽边栏, 紧凑高或桌面半折给底栏, 与 `1-requirements.md` R-1 验收口径一致), 外壳不按 `AppWidthClass` 分支摆栏;  
+`AppWidthClass` 与 `material3-window-size-class` 保留给 D4 的列数与宽度上限以及 D5 的设置页宽度上限用 (两者都不是按设备型号硬编码).
 
 | 当前窗口宽度 | 宽度档 | 导航形态 | Home, Others, Prop 列数 | 列表内容最大宽度 | 设置页宽度上限 |
 |---|---|---|---|---|---|
@@ -84,11 +98,11 @@
 | 1200 及以上 | Expanded | 导航边栏 | 3 | 内容区总宽 1280 | 840 |
 
 窗口宽度是当前窗口的宽度, 不是设备宽度: 分屏取分屏那一半, 自由窗口缩放到 600dp 以下就回到底栏, 折叠展开按新的宽度重取一次档, 全程不重启应用 (R-2).  
-横屏手机宽度可能落进 Medium, 此时用边栏与单列; 竖屏平板宽度落进 Expanded, 用边栏与多列; 1:1 折叠屏内屏 802dp 落在 Medium, 4:3 折叠屏内屏 1024dp 落在 Expanded.
+横屏手机宽度可能落进 Medium 但高度紧凑, 此时按库默认与 R-1 口径导航给底栏, 列表列数仍按 `AppWidthClass` 取 1 列; 高度非紧凑的竖屏平板或中等宽窗口落进 Medium 时导航给边栏与单列; 1:1 折叠屏内屏 802dp 落在 Medium, 4:3 折叠屏内屏 1024dp 落在 Expanded.
 
 ### D3 换档时页面状态保留 (高风险)
 
-当前 tab 下标靠 `rememberSaveable` (`ui/AppRoot.kt:82`), 每条返回栈与装饰器在 `ui/AppRoot.kt:91-115`, 页面滚动状态在 `ui/base/list/MyModelListScreen.kt:94` 与 `ui/settings/SettingsScreen.kt:154`, 检测状态在条目级 ViewModel 里; Activity 重建时这些机制已能保住状态 (FR-13 AC4).  
+当前 tab 下标靠 `rememberSaveable` (`ui/AppRoot.kt:85`), 每条返回栈与装饰器在 `ui/AppRoot.kt:94-118`, 页面滚动状态在 `ui/base/list/MyModelListScreen.kt:94` 与 `ui/settings/SettingsScreen.kt:154`, 检测状态在条目级 ViewModel 里; Activity 重建时这些机制已能保住状态 (FR-13 AC4).  
 每一条 tab 的 `NavBackStack` 与两个装饰器原样保留, 每条浏览记录仍各自独立, 切 tab 仍显示缓存且不重跑检测 (R-5).  
 外壳的难点是自由窗口拖动或折叠展开时宽度档在原进程内连续变化, 如果外壳分支包住 `NavDisplay` 的调用点, 换分支会销毁并重建页面, 滚动位置, 检测中的界面状态与焦点都会丢, R-3 就不过.
 
@@ -98,9 +112,10 @@
 - **乙 单一外壳布局里固定内容调用点**: 自己写一个布局组合, 始终在同一个子节点位置调用页面内容, 只按宽度档把栏放在上方, 下方或左侧, 自己算内容内边距.  
   好处: 内容调用点在源码里只有一处, 不存在移动或销毁, 状态保留最直接.  
   代价: 要自己重写 `Scaffold` 的测量, 放置与 insets 计算, 或把现有 `Scaffold` 包在一个固定布局里只换栏位; 代码量与后续维护面比甲大; 用户可见行为同甲; R-1, R-4, R-3 与预览都受影响; 回退到甲要删掉自写布局.
-- **推荐甲**. 直接原因: 现有 `Scaffold` 骨架已经稳定, `movableContentOf` 能在不重写布局测量的前提下保住 `NavDisplay` 实例. 根本原因: 状态丢失的风险来自内容组合树在分支之间被销毁, 把内容做成可移动实例直接消掉这个风险源, 而不必重新实现一套脚手架.  
-  若外壳选乙, `NavigationSuiteScaffold` 的内容插槽位置固定, 页面内容不随导航形态移动, 本节的状态保留方案主要服务甲的自建外壳; 选乙时只需核对库切换形态时内容与返回栈不重建.  
-  失败退路: 若实机在宽度切换或旋转时发现滚动或焦点状态仍丢, 退乙, 改走单调用点布局; 若连焦点都保不住, 在 `AppRoot` 记住当前 tab (`ui/AppRoot.kt:82`) 已足够, 列表位置由页面自己恢复, 但必须先复现并报告, 不在页面里塞额外状态.
+- **外壳选乙后的方案取舍与核对结论**: 上面 D3 的甲 (`movableContentOf`) 与乙 (自建单调用点布局) 都是自建外壳下的候选, 外壳选定乙后不再为了换档重写外壳布局.  
+  乙的 `NavigationSuiteScaffold` 内容插槽位置固定, 原型实测连续跨 600/840dp 扫宽时当前 tab 与列表滚动位置均保住; 后续 task 6 按 task 6 范围在检测运行与旋转下复核 R-3.  
+  task 8 接 D6a 库默认滚隐时仍保持同一个 `NavigationSuiteScaffold` 与其唯一 `content` 插槽, 不为底栏与边栏拆成多个不同位置的外壳分支.  
+  失败退路: 若 task 6 实机在检测运行或旋转时发现滚动或焦点状态仍丢, 先复现并报告, 不在页面里塞额外状态; 不得把 `NavDisplay` 拆进多个不同 `Scaffold` 分支 (甲原型早期双 `Scaffold` 分支已实测触发 `SaveableStateProvider` 重复 key 崩溃).
 
 ## 4. 大屏页面布局
 
@@ -116,7 +131,7 @@
   代价: 中等宽度 720dp 左右的内容区可能已经排成两列, 与 D2 表不一致, R-9 验收描述的是展开宽度多列, 但用户会在 1:1 折叠屏看到两列; 列数随窗口宽度连续变化, 实机矩阵核对更难写清; 改的文件与受影响验收同甲; 回退改回甲.
 - **推荐甲**. 直接原因: R-9 的验收与 R-6 的设备矩阵需要可预期的列数, 固定列数让每个设备上的结果可复述. 根本原因: 卡片内容有长标题与多行内容, 固定列的阅读顺序与宽度上限比自动列数更容易保证行长不过长与顺序稳定.  
   失败退路: 若网格与下拉刷新或滚动条冲突且短期内修不好, 先退回 `LazyColumn` 单列加居中宽度上限, 只满足卡片不整宽, R-9 的多列部分记为缺口并向负责人报告, 不把缺口藏进验收.
-- **顺序与状态**: 网格按行从左到右填, 与原检测清单顺序一致; `key` 与 `contentType` 保持原样, 卡片状态圆点与颜色语义不变; tab 选中态仍由 `ui/AppRoot.kt:82-87` 的 `currentTabIndex` 驱动, 不随列数变化; 卡片焦点以模型 `key` 为身份, 换列数后若焦点丢失, 在列表页用 `FocusRequester` 尝试回到同一个 key 的卡片 (待学习第 5 条核对网格焦点 API), 回不到就接受获取焦点位置重置, 不把焦点当成持久选中态.
+- **顺序与状态**: 网格按行从左到右填, 与原检测清单顺序一致; `key` 与 `contentType` 保持原样, 卡片状态圆点与颜色语义不变; tab 选中态仍由 `ui/AppRoot.kt:85,90` 的 `currentTabIndex` 驱动, 不随列数变化; 卡片焦点以模型 `key` 为身份, 换列数后若焦点丢失, 在列表页用 `FocusRequester` 尝试回到同一个 key 的卡片 (待学习第 5 条核对网格焦点 API), 回不到就接受获取焦点位置重置, 不把焦点当成持久选中态.
 - **设置页与卡片的宽度**: 卡片在列内仍 `fillMaxWidth()` (`ui/base/list/MyModelCard.kt:54`), 但单元格宽受列数限制; 标题与内容自动换行不截断; 设置页走 D5.
 
 ### D5 设置页与对话框宽度上限 (低风险)
@@ -129,31 +144,61 @@
 
 ### D6 栏状态与滚动联动 (高风险)
 
-四个界面统一由外壳的同一个嵌套滚动连接驱动: 三张列表页用 `LazyVerticalGrid`, 设置页用 `LazyColumn`, 都从内容区向上冒泡滚动事件; 连接只观察已消费的滚动量, 不拦截下拉刷新与普通滚动.  
-公开状态只有两个: 两条栏显示, 两条栏收起; 内部保留连续偏移量用于动画.
+四个界面共用外层官方顶栏滚动连接与底栏方向观察: 三张列表页用 `LazyVerticalGrid`, 设置页用 `LazyColumn`, 从内容区向上冒泡滚动事件; 观察方只判断方向不拦截下拉刷新与普通滚动.  
+顶栏位移由官方 `TopAppBarState` 连续管理; 底栏由库 `NavigationSuiteScaffoldState` 的显隐状态与默认过渡驱动 (R-7 已对齐官方默认).
 
-- **D6a 滚动驱动方式**:
-  - **甲 自建 `BarVisibilityState` 加 `NestedScrollConnection`**: 在 `ui/AppRoot.kt` 与新建的栏状态文件里实现, 顶栏用 `graphicsLayer` 按偏移上移, 底栏按偏移下移并把可见高度交给外壳算内边距.  
-    好处: 顶栏与底栏共用一份状态, 底栏比顶栏收得更快, 反向滚动与中断回放都在自己的状态里; 不依赖实验性的滚动行为 API; 能同时给设置页使用.  
-    代价: 改动外壳与四个页面的内边距契约, 用户看到栏随滚动滑入滑出; R-4, R-7 与四个界面全部受影响, 四个预览要补栏收起与回来的状态, 自由窗口与手势导航栏的实机核对也要重做; 代码需要处理下拉刷新和滚动的嵌套事件; 回退到乙要换掉驱动状态.
-  - **乙 Material 3 的 `TopAppBarScrollBehavior` 加底栏派生偏移**: 顶栏用库的滚动行为, 底栏偏移从顶栏状态按倍率派生.  
-    好处: 顶栏的滚动手势交给库, 自己少写一部分.  
-    代价: 底栏仍要自己算偏移与底部内边距, 两个机制容易出现节奏不同步; 库的滚动行为是否支持"底栏更快"与中断回放要核对; 改动与受影响验收同甲; 回退到甲要把顶栏状态改成自己的状态.
-  - **推荐甲**. 直接原因: "底栏收得更快"与"中断从中断处回放"是 R-7 的核心验收, 用一份可算的状态最直接. 根本原因: 库的滚动行为只服务顶栏, 底栏与底部留白没有对应组件, 分开驱动迟早要同步两套状态.
-  - 失败退路: 若自定义嵌套滚动连接与下拉刷新或网格滚动冲突, 退回乙, 顶栏改用库滚动行为, 底栏只从顶栏状态派生偏移; 若两种都做不到底栏比顶栏先收, 保留顶栏滚隐并把这个差距报告给负责人, 不把它写成已满足.
-  - 行为细则: 列表向下滚时顶栏滑出屏幕, 底栏向下收起且先到达完全收起状态; 反方向滚动时两条栏都回来; 滚动方向中途反转时偏移从当前位置往回走, 不先跳到端点; 切换 tab 后两条栏恢复到显示状态; 普通下拉刷新与滚动条手势不受影响; Home, Others, Prop, Settings 四个界面各看一次收起与回来 (R-7).
+说明: D6a 与 D6b 条目里的 "甲 / 乙" 是滚动行为候选方案的编号, 不是外壳甲 / 乙. 外壳已选乙 `NavigationSuiteScaffold`.
+
+- **D6a 滚动驱动方式 (顶栏官方 `TopAppBarScrollBehavior`, 底栏库默认 `hide()`/`show()`)**:
+  - 候选取舍简记: 纯自建 `BarVisibilityState` 倍率偏移与在库 `state` 外叠加 `snapTo` 反向方案都曾评估过, 前者维护自写曲线与倍率; 后者经负责人在真机试装实测发现**快速惯性滑动 (Fling) 下有概率底栏不隐藏** (本地布尔状态与库内部进度状态脱节). 因此两者都不选.  
+    选定方案完全用官方公开 API: **顶栏用官方 `TopAppBarScrollBehavior`, 底栏用 `NavigationSuiteScaffold` 自带的 `state` 默认 `hide()`/`show()`**, 滚隐节奏与中断衔接随官方库默认.
+  - **顶栏接法 (官方 `app-bars` 指南 `scroll` 节标准写法)**:
+    - 创建 `val topScroll = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())` (`enterAlways` 的非实验非弃用重载已核; 官方定义 "手指向上拉内容时收起, 下拉内容时展开", 与 R-7 方向一致).  
+    - 内层 `Scaffold` 的 `modifier` 挂 `Modifier.nestedScroll(topScroll.nestedScrollConnection)`, 顶栏 `AppShellTopBar` 把 `scrollBehavior = topScroll` 传给 `TopAppBar` (`TopAppBar` 自带 `scrollBehavior` 参数).  
+    - **为什么它解决慢拖与阈值问题**: 官方 `EnterAlwaysScrollBehavior` 内部不用固定像素阈值开关, 而是把滚动偏移连续累加进 `TopAppBarState` 的 `contentOffset` 与 `heightOffset` 直接推动顶栏, 松手时由官方 `snapAnimationSpec` 和 `flingAnimationSpec` 决定吸附到收起或展开; 顶栏高度与 `innerPadding` 由官方 `TopAppBar` 自己管理, 我们不再手写 `graphicsLayer` 移顶栏.  
+    - `canScroll` 参数是官方条件钩子 (默认 `{ true }`), 若实测下拉刷新时误收顶栏, 通过官方 `canScroll` 排除该场景, 不另写像素阈值.
+  - **底栏接法 (库默认 `state`, 只读库 `targetValue` 不维护本地布尔副本)**:
+    - 创建 `val navState = rememberNavigationSuiteScaffoldState(NavigationSuiteScaffoldValue.Visible)` 并传给 `NavigationSuiteScaffold(state = navState, ...)`; `val scope = rememberCoroutineScope()`.  
+    - **协程前提 (已核字节码, 必写进实现提醒)**: `navState.hide()`, `show()`, `snapTo()` 全是 **`suspend` 挂起函数**, 在非挂起的滚动回调里**必须包在 `scope.launch { ... }` 中调用**, 直接同步调用编译不过; 在 `LaunchedEffect` 内则可直接挂起调用.  
+    - 触发判断: 在同一嵌套滚动链上用轻量 `NestedScrollConnection` 只观察滚动方向 (不消费偏移, 返回 `Offset.Zero`): 底栏形态下, 向下滚信号到达时先判断 **`navState.targetValue != NavigationSuiteScaffoldValue.Hidden`** 再 `scope.launch { navState.hide() }`; 向上滚信号到达时先判断 **`navState.targetValue != NavigationSuiteScaffoldValue.Visible`** 再 `scope.launch { navState.show() }`.  
+      读库的 `targetValue` 属性 (接口已核存在) 而不是自己维护本地布尔变量, 避免本地状态与库内部进度脱节再次出现"该藏没藏". 方向信号用小幅同向累计防抖, 不写精确像素倍率.  **偏移正负号约定 (写进实现注释防再写反)**: Compose `Offset.y` 向下为正, 手指自下往上滑往后看时 `consumed.y < 0` 对应收起, 手指自上而下回看时 `consumed.y > 0` 对应回来.
+  - **形态与 tab 切换复位 (消除隐藏态串到边栏)**:
+    - 用 `LaunchedEffect(是否底栏形态)` 监测到**进入非底栏形态 (宽边栏)** 时, 执行 `navState.snapTo(NavigationSuiteScaffoldValue.Visible)` 并把官方顶栏 `topScroll.state.heightOffset` 复位为展开 (`0f`, 并在 task 8 核对 `contentOffset` 是否需一并归零), 防止底栏隐藏态被 `remember` 带进边栏导致边栏也滑出隐藏.  
+    - 切换 tab 时在 `LaunchedEffect(currentTabIndex)` 里同时复位两条栏显示: `navState.show()` 复位底栏, 并把公开的 `topScroll.state.heightOffset` 设为 `0f` (与进入边栏复位一致, `contentOffset` 是否需清零在 task 8 实机核, 只保证切 tab 顶栏回来; 这里用官方 `TopAppBarState` 公开可变属性, 不碰私有手段). 顶栏 `rememberTopAppBarState()` 在外壳常驻, 切 tab 不会自动重建, 所以必须显式复位.
+  - 行为细则与验收: 底栏形态手指上滑往后看时顶栏滑出且底栏收起, 反方向回来, **中断时的衔接与回放采用官方组件默认行为** (`FR-12` AC1 已同步此口径); 切 tab 后两条栏显示; 下拉刷新与滚动条手势不受影响; Home, Others, Prop, Settings 四页各实看一次并记录中断衔接观感 (R-7).
+  - 失败退路: 若官方顶栏 `enterAlways` 与内层 `Scaffold` 组合在真机上不触发 (例如外层库消费了滚动事件), 先核对 `Modifier.nestedScroll` 挂载位置是否在列表外层且事件能冒泡到它; 若库 `state` 底栏触发与顶栏节奏观感差太多, 把实机现象报负责人回第 12 节定夺, **不擅自改回 `snapTo` 做滚动反向** (已实测有 Fling 概率不隐藏的缺陷).
 - **D6b 边栏形态下的滚动行为**:
   - **甲 顶栏随滚动收起, 边栏固定 (已选)**: 紧凑与边栏两种形态的顶栏都遵守同一套滚动行为; 边栏始终贴起始侧并把四个 tab 固定在原地.  
     好处: 顶栏行为在两种宽度下一致, 用户滚到列表中间仍能直接切换 tab; 边栏宽度不变, 列表网格不会因为边栏移动而横向重排. 代价: 收起顶栏后边栏顶部到屏幕顶端之间会露出边栏自身背景, 属于可接受的外观变化; 用户可见的变化只限顶栏滑动; R-7 与 R-4 的验收按这一行为写; 预览要覆盖边栏加顶栏收起态; 回退到乙只需关掉边栏宽度的顶栏滚动接线.
   - **乙 顶栏与边栏都固定 (未采用)**: 只有紧凑宽度有滚动收起, 边栏形态两条栏都不动.  
     好处: 大屏最稳定, 没有边栏形态的动画要验证. 代价: FR-12 原文把滚动写成外壳的一般行为, 大屏不滚会让大屏用户少一屏列表空间; R-7 在边栏形态下的验收会少一条覆盖; 回退到甲要加回装配.
   - **丙 顶栏与边栏都随滚动收起 (未采用)**: 边栏向起始侧滑出屏幕, 给列表让出宽度.  
-    好处: 内容区最大化. 代价: 边栏宽度从 80dp 左右变成 0 会让网格列宽每帧重排, 容易掉帧; 滚动时四个 tab 不可见, 焦点与读屏定位变复杂; R-1, R-3, R-7 与 R-10 都要额外验证; 回退到甲要撤掉横向动画与宽度变化.
+    好处: 内容区最大化. 代价: 边栏宽度从固定值变成 0 会让网格列宽每帧重排, 容易掉帧; 滚动时四个 tab 不可见, 焦点与读屏定位变复杂; R-1, R-3, R-7 与 R-10 都要额外验证; 回退到甲要撤掉横向动画与宽度变化.
 - **采用 D6b 甲的理由**: 直接原因: 边栏是切换 tab 的常驻入口, 宽度变化重排的代价远大于多出的几十 dp 内容宽度. 根本原因: 底部导航会随滚动消失但侧边导航在桌面与平板上是固定的导航骨架, 不应和孩子一起滚走.
-- **内边距与底部留白 (R-4)**: 现在 `ui/AppRoot.kt:178` 用 `Modifier.padding(innerPadding)` 把整个内容区缩进; 这套写法改掉, 外壳把 `PaddingValues` 作为数据传给四个页面, 页面把它并进自己的 `contentPadding`.  
-  顶部内容内边距保持顶栏高度与状态栏 inset 之和, 滚下去后列表项可以从其下方滑过, 不在顶部留下固定空白; 底部内边距在底栏显示时是底栏高度加导航栏 inset, 底栏完全收起时只保留系统导航栏 inset, 最后一行能滚到导航栏上方且没有底栏留下的空白.  
-  底栏收起过程中只改底部内边距, 不改列表条目本身高度; 下拉刷新指示器要按顶部内边距下移, 否则会钻到顶栏后面.  
-  边栏形态里 `NavigationRail` 与右侧 `Scaffold` 并排: 边栏消费起始侧与垂直系统栏 inset, 内容侧只消费剩余 inset, 不能左右各补一次; 手势导航栏与三键导航栏各核对一次, 从右到左语言下边栏也在起始侧.
+- **内边距, 系统栏透明与底部留白契约 (R-4, 含负责人的 Edge-to-Edge 与挖孔要求)**:
+  - **要改掉的现状**: 当前外壳在内容槽里用 `Modifier.padding(innerPadding)` 布局级 padding 把滚动视口裁进安全区, 列表画不到系统栏后面.  
+  - **目标要求 (原地展开, 不使用代号)**: 列表内容要能在系统状态栏与系统导航栏 (`SystemBar`) 区域中显示; 顶栏或底栏随滚动收起后, 列表内容延伸进 `SystemBar` 区域显示并被 `SystemBar` 盖住一部分, 最大化利用窗口显示布局; 同时满足 `FR-12` "既不裁掉内容, 也不留下一段点不到的空白" (R-4).  
+  - **库 inset 消费与内容扩展的真实机制 (已从库字节码确认, 不再写成未知)**:
+    1. 所选 `navigationSuiteType` 重载内部同样调用 `NavigationSuiteScaffoldLayout` 测量摆放内容槽: 内容约束按 `窗口尺寸 - 导航组件尺寸 * 隐藏动画进度` 计算, 隐藏进度到 0 时内容槽扩满全窗口; 内容外层 Box 挂 `Modifier.navigationSuiteScaffoldConsumeWindowInsets` (该调用在新重载 lambda 的字节码偏移已核).  
+    2. 内层 `Scaffold` 自身的规则是 `contentWindowInsets.exclude(consumedWindowInsets)` (减去外层已经消费的 inset 后算 `innerPadding`), 由此三种状态下内层 `Scaffold` 给内容的 `innerPadding.bottom` 精确为:
+       - **(a) 底栏显示或过渡中**: 外层消费了底栏高度与系统底部 inset, 内容槽高度也已扣掉底栏实测高 -> 内层 `innerPadding.bottom` 为 **0** (内容槽本身就在底栏上方不重叠);  
+       - **(b) 底栏完全收起且库判定动画结束** (`currentValue == Hidden` 且 `!isAnimating`): 外层改消费无 inset (`NoWindowInsets`), 内容槽扩满 -> 内层 `innerPadding.bottom` 变为**系统底部导航栏 inset**;  
+       - **(c) 边栏形态**: 外层消费边栏起始侧 inset, 内容槽宽度扣掉边栏宽度 -> 内层左侧不重复出边栏 inset, `innerPadding.bottom` 为**系统底部导航栏 inset**.  
+    3. 视觉与内边距同步的注意点: `isAnimating` 读的是库内部 `Animatable` 的 `isRunning`, 而布局进度还有一层动画追随; 因此底部 `innerPadding.bottom` 从 (a) 的 0 切到 (b) 的系统 inset 可能**不是逐像素连续曲线, 而是在隐藏收尾时切换** -> 对滚到底的末项可能有跳变, 这是 task 8 必测项 (见下条退路).  
+  - **页面 `contentPadding` 接法与公式口径**:
+    1. 外壳把内层 `Scaffold` 的 `innerPadding` (`PaddingValues`) 作为数据传给四个页面 (三张列表页 `LazyVerticalGrid`, 设置页 `LazyColumn`), 与页面原有边距合并后传给滚动容器的 `contentPadding`; **滚动容器外层不再套 `Modifier.padding(innerPadding)`**.  
+    2. 顶部 `contentPadding.top` **固定取顶栏完全展开时的总高度 (顶部状态栏 inset + 顶栏展开高), 不取实时 `innerPadding.calculateTopPadding()`**: 已核官方 `TopAppBar` 带 `scrollBehavior` 时自身测量高度随 `heightOffset` 缩小 (收起后只剩顶部状态栏 inset), 实时 `innerPadding.top` 会逐帧变小. 外壳用一个 `remember` 变量记录展开态值 (仅当 `topScroll.state.heightOffset == 0f` 顶栏完全展开时更新为当时的 `innerPadding.calculateTopPadding()`), 顶栏收起过程中保持该记录值不变; 页面拿到后列表开头首行不被挡, 往下滚时这段固定开头内边距随内容滚走, 后续卡片自然滑进顶部 `SystemBar` 区域显示.  
+    3. 底部 `contentPadding.bottom` 取上面 (a)(b)(c) 的内层 `innerPadding` 底部值加页面原有底部边距, 就能自动在底栏显示时不留多余空白, 底栏收起和边栏态保留系统底部 inset (满足 R-4).  
+       若收尾切换时末项出现回弹或抖动, 退路是**保留底部系统 inset 来源不动**, 在底栏过渡期间固定页面底部 `contentPadding`, 等动画结束后再切换合并值; **严禁把内层 `Scaffold` 的 `contentWindowInsets` 整体收窄为空** (那会把 (b) 和 (c) 的底部系统导航栏 inset 抹成 0, 直接破坏 R-4 与 AC2).  
+    4. 下拉刷新指示器显式下移: `ui/base/list/MyModelListScreen.kt:105-111` 的 `PullToRefreshDefaults.Indicator` 当前只有 `Modifier.align(Alignment.TopCenter)`, 在 `align` 后追加非实验 `offset` (或顶部 `padding`) 加上同一个**固定的顶部展开内边距**记录值, 避免指示器钻进顶栏或状态栏后面. 手势导航与三键导航各实核一次.
+  - **系统栏与导航容器色 (按官方默认)**:
+    - 系统状态栏与系统导航栏本身已经透明 (`ui/MainActivity.kt:48-62` 的 `enableEdgeToEdge` 传 `TRANSPARENT` 且 `isNavigationBarContrastEnforced = false`, 系统 `navigationBars` 带 `SUPPRESS_SCRIM`), 维持现状.  
+    - 导航栏与边栏容器色跟随官方 `NavigationSuiteDefaults.colors` 与主题默认. 之前看着像 "栏不透明" 主要是列表视口被布局 `padding` 截断看不到内容滚到栏后. 若日后要把底栏本身调透明, 官方入口是 `navigationSuiteColors` 的底栏容器色参数, 本次不默改默认色.
+  - **挖孔与测试设备环境**:
+    - 挖孔避让按各测试手机系统实际上报的窗口 inset 处理: 测试机若保留系统模拟挖孔叠加层, 其 `statusBars` 与 `displayCutout` 顶部 inset 高度由该环境决定; 代码不硬编码任何挖孔像素值, 也不额外叠加 `displayCutout` padding 造成双补 (顶栏已含 `statusBars` inset).  
+    - 列表滚动后内容照常进入 `SystemBar` 区域显示, 不留永久死空白; 换用新测试手机时按该机真实上报的窗口 inset 实测记录, task 18 覆盖真挖孔与不同密度设备.
+  - **边栏间距与方向**:
+    - 边栏形态下内容槽已按库测量摆在边栏右侧, 卡片左缘与边栏右缘保持页面原有约 12dp 间距, 不多加一段系统左 inset; 从右到左语言下边栏在起始侧 (库负责), task 8 复核.
 
 ### D7 滚动条设置的关系 (低风险)
 
@@ -276,15 +321,18 @@
 
 ## 10. 兼容性, 测试与风险
 
-- **改动落在哪里**: `gradle/toml/android.toml` 与 `app/build.gradle.kts` 加 BOM 覆盖的宽度档条目; `ui/AppRoot.kt` 加外壳分支, 快捷键, 缩放包装;  
-  新建五个源文件: `ui/base/adaptive/AppWidthClass.kt` 放宽度档, `ui/base/adaptive/BarVisibilityState.kt` 放栏偏移状态,  
+- **改动落在哪里**: `gradle/toml/android.toml` 与 `app/build.gradle.kts` 的宽度档与 suite 条目已就位 (外壳已选定 `NavigationSuiteScaffold` 新 `navigationSuiteType` 默认); `ui/AppRoot.kt` 外壳已换为新默认组件入口, 后续按 D6a/D6b 接 `state` 滚隐与 `contentPadding` 并加快捷键与缩放包装;  
+  宽度档文件 `ui/base/adaptive/AppWidthClass.kt` 已建好 (含单测, 局部 `@OptIn` 已获同意); 后续新建四个源文件: `ui/base/adaptive/BarVisibilityState.kt` 放方向累积防抖与底栏触发信号逻辑,  
   `ui/base/adaptive/InteractionStates.kt` 放共用悬停焦点装饰, `ui/base/adaptive/ContentZoom.kt` 放缩放倍率逻辑,  
-  `ui/base/list/ModelClipboard.kt` 放复制文本帮助函数; `ui/base/list/MyModelListScreen.kt` 换网格与内边距接线;  
-  `ui/base/list/MyModelCard.kt` 加长按, 右键, 焦点/悬停, 菜单; `ui/settings/SettingsScreen.kt` 加宽度上限, 对话框宽度, Esc 与焦点/悬停;  
+  `ui/base/list/ModelClipboard.kt` 放复制文本帮助函数; `ui/base/list/MyModelListScreen.kt` 换网格与 `contentPadding`/下拉刷新指示器偏移接线;  
+  `ui/base/list/MyModelCard.kt` 加长按, 右键, 焦点/悬停, 菜单; `ui/settings/SettingsScreen.kt` 加宽度上限, 对话框宽度, `contentPadding` 与 Esc/焦点/悬停;  
   需要新增的文案加进对应资源目录的四份语言副本.  
   不动 `BaseListViewModel`, 检测链, Repository, `SettingsStore` 的设置项与存储键, 主题的颜色与排版取值, 四个 tab 的顺序, 设置页条目清单, `NavKeys`. 不新增持久化设置.
-- **依赖结论 (技术补充项)**: `material3-window-size-class` 与 `material3-adaptive-navigation-suite` 都由 `gradle/toml/android.toml:22` 的 BOM 管理, 走稳定发布线, 符合 [09-构建约定](../../agents-cn/09-构建约定.md):21-22 的版本分级; 若选乙再评估 `material3-adaptive`, 同样只取 BOM 覆盖的发布线. 不引入 Beta, Alpha 或 Canary; 若传递依赖的 `androidx.window` 需要单独写条目, 只在它属于 RC 或 Stable 时按 09 写进 `gradle/toml/android.toml`, 否则停下来问负责人.
-- **现有测试与预览**: 现有 JUnit 4 与 Robolectric 单测不碰界面, 期望值不改, 应保持全绿. 现有四个预览文件 (`ui/AppRoot.kt:184-202`, `ui/base/list/MyModelListScreen.kt:164-176`, `ui/base/list/MyModelCard.kt:134-143`, `ui/settings/SettingsScreen.kt:456-484`) 的浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补紧凑, 中等, 展开三档宽度与缩放前后的预览, 同页可看.
+- **依赖结论 (技术补充项)**: `material3-window-size-class` 与 `material3-adaptive-navigation-suite` 都由 `gradle/toml/android.toml:22` 的 BOM 管理, 走稳定发布线, 符合 [09-构建约定](../../agents-cn/09-构建约定.md):21-22 的版本分级;  
+  suite 传递带入的 `material3.adaptive` 与 `androidx.window` 已解析为稳定版, 不另加裸版本号条目. 不引入 Beta, Alpha 或 Canary.  
+  外壳与 D6a 用到的 `NavigationSuiteScaffold` (`navigationSuiteType` 重载), `NavigationSuiteItem`, `rememberNavigationSuiteScaffoldState`, `NavigationSuiteScaffoldDefaults.navigationSuiteType`, `currentWindowAdaptiveInfoV2()` 以及顶栏 `TopAppBarDefaults.enterAlwaysScrollBehavior` 与 `rememberTopAppBarState` 均已核为非实验非弃用; 弃用的旧 `currentWindowAdaptiveInfo()` 不使用.  
+  `Modifier.nestedScroll`, `TopAppBarScrollBehavior.nestedScrollConnection`, `TopAppBarState.heightOffset`/`contentOffset` 公开属性与 `Modifier.offset` 均为非实验 API (`heightOffset`/`contentOffset` 在接口中已核公开可写); 后续换其他 API 仍按 `07-代码规则` 先查实验注解.  
+- **现有测试与预览**: 现有 JUnit 4 单测不碰界面, 期望值不改, 应保持全绿; 宽度档单测已存在并通过. 现有四个预览文件 (`ui/AppRoot.kt:195-217`, `ui/base/list/MyModelListScreen.kt:164-176`, `ui/base/list/MyModelCard.kt:134-143`, `ui/settings/SettingsScreen.kt:456-484`) 的浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补缩放前后预览, 同页可看 (`AppRootShell` 三档预览已在试装版就位并通过 `assembleFossDebug` 编译).  
 - **构建与静态检查命令**: 按 [11-构建与验证](../../agents-cn/11-构建与验证.md):8-13 跑四条, 改每个单元后按 analyze-file, Kotlin LSP, Gradle 的次序; 依赖加完先按 [17-LSP 规划与编辑通道](../../agents-cn/17-LSP-规划与编辑通道.md):26-54 用 `kotlin-lsp-plan.js` 的 `completion` 核对新用到的库符号.
 
 ```bash
@@ -297,7 +345,7 @@
 - **风险与退路**:
   - 新用到的宽度档, 网格, 悬停焦点, 右键, 缩放事件 API 可能带实验注解, 按 [07-代码规则](../../agents-cn/07-代码规则.md):32-34 采用前要先报告负责人, 逐项核对在待学习清单.
   - 网格与下拉刷新, 滚动条, 焦点遍历叠加时的行为没有现成 UI 测试覆盖, 只能靠模拟器与真机矩阵核对; 网格先验证三件 (滚动条状态扩展, `animateItem`, 焦点滚到可见), 任意一件不通就按 D4 退路回单列并报告缺口.
-  - 自由窗口连续缩放会让栏与列数每帧变化, 状态保留靠 D3 的 `movableContentOf`; 若实机发现列表跳动或焦点丢失, 记录宽度与步骤后回 D3 退路, 不在页面层堆额外状态.
+  - 自由窗口连续缩放会让导航形态与列数变化, 状态保留靠 D3 的乙固定内容插槽; 若实机发现列表跳动或焦点丢失, 记录宽度与步骤后回 D3 退路, 不在页面层堆额外状态.
   - 底栏收起与手势导航栏叠加时底部内边距容易少算或多算 (R-4); 必须用手势导航与三键导航各看一次, 最大缩放与最高系统字号下再看一次设置页与对话框高度.
   - 无 UI 自动化测试, 验收证据要写清设备或窗口, 分辨率, 宽度档与形态, 只写"模拟器看过"不算通过.
 
@@ -321,14 +369,14 @@
 
 ## 12. 待负责人定
 
-1. 外壳路线: 按 D1 的对比原型计划, 甲 自建外壳与乙 官方 `NavigationSuiteScaffold` 各做一套对比原型后由负责人选定; 当前倾向乙; 选型前不开始 D4 及之后依赖外壳实现的 task; 甲若用到带实验注解的宽度档入口, 另按 07 报告后采用.
+1. 外壳路线已定乙 (`NavigationSuiteScaffold` 的 `navigationSuiteType` 新默认组件入口), 顶栏滚隐已定官方 `enterAlwaysScrollBehavior`, 底栏滚隐已定库默认 `hide()`/`show()`, R-1 与 R-7 均已按官方默认对齐. 若 task 8 实测官方 `enterAlways` 与库 `state` 触发不同步, 停下回这里请负责人定取舍 (不自加 `snapTo` 反向或自建外壳).
 
 ## 13. 待学习清单
 
-1. 在 `gradle/toml/android.toml` 加 BOM 覆盖的宽度档条目后, 用 `kotlin-lsp-plan.js` 的 `completion` 核对三档宽度入口与 `WindowSizeClass.widthSizeClass` 是否存在, 是否带实验注解, 是否会随窗口缩放更新; 同时核对它传递依赖的 window 构件版本与稳定档, 按 09 的版本政策处理.
-2. `NavigationRail` 与 `NavigationRailItem` 的图标加文字用法, `windowInsets` 默认值, 从右到左方向, 悬停与焦点状态, 以及矮窗口下四个条目是否溢出或需要纵向滚动.
-3. `Scaffold` 的 `innerPadding` 在顶栏或底栏高度缩到零时是否仍保留系统导航栏 inset; `Row` 里 `NavigationRail` 与右侧 `Scaffold` 并排时 insets 消费是否重复; 手势导航与三键导航各核对一次.
-4. `Modifier.nestedScroll` 与 Material 3 顶栏滚动行为的真实契约, 下拉刷新与列表滚动共存时自定义 `NestedScrollConnection` 的消费位置, 以及自定义偏移动画的中断回放手感.
+1. 宽度档条目与 `AppWidthClass` 已落地 (局部 `@OptIn` 实验 API 已获负责人同意); 后续若 `AppWidthClass` 改读 adaptive 窗口入口, 先核对 `currentWindowAdaptiveInfoV2()` 的非弃用签名再替换.  
+2. `NavigationSuiteItem` 在 `ShortNavigationBar` 与 `WideNavigationRail` 容器下的默认尺寸, 排列与 item 间距 (`NavigationSuiteItem` 自身没有 `windowInsets` 参数, 容器 inset 归容器与外层 helper 管), 从右到左起始侧摆放, 悬停与焦点状态以及矮窗横排底栏的可读性, 在 task 8 与 task 11/12 实机复核.  
+3. 核对固定的顶部 `contentPadding.top` 记录值与顶栏完全展开时的 `innerPadding.calculateTopPadding()` 相等, 以及它与底栏 (a)(b)(c) 三态下 `innerPadding.bottom` 实测值和末项是否回弹的实机表现.  
+4. `TopAppBarScrollBehavior.nestedScrollConnection` 与底栏方向观察 `NestedScrollConnection` 在同一列表滚动链上的执行顺序, 与下拉刷新共存时 `canScroll` 钩子的用法, 以及 `scope.launch` 调 `suspend` 的 `hide()/show()` 触发频率控制.  
 5. `LazyVerticalGrid` 的 `scrollIndicatorState` 扩展是否存在, `animateItem()` 在网格作用域是否可用, `key` 与 `contentType` 是否照旧, 网格方向键焦点遍历与滚到可见是否自动生效.
 6. `hoverable`, `collectIsHoveredAsState`, `onFocusChanged`, `focusable` 与 `focusGroup` 的可用性与实验注解; Material 3 的导航项, `ListItem` 与 `Selectable`/`Toggleable` 行是否已自带可见悬停与焦点态, 避免双层叠加.
 7. 鼠标与触控板次键在 Compose 指针事件里的字段与事件类型, `combinedClickable` 或手势检测的实验注解, `DropdownMenu` 的偏移定位, 关闭, Esc 与焦点行为; 若要用实验 API 先报告负责人.
@@ -337,4 +385,4 @@
 10. `AlertDialog` 的 modifier 在展开宽度下是否真的限制宽度, `usePlatformDefaultWidth = false` 与 `widthIn` 组合在模拟器上的表现, 最大缩放加横屏时选项列是否溢出.
 11. 官方测试矩阵所用的模拟器配置在当前 Android Studio 的可用名字 (1:1 内屏折叠屏, 4:3 内屏折叠屏, Pixel Fold, Medium Tablet, Desktop preview 是否需 Canary), 以及 Play Console 当前上传入口与提交页面.
 12. 快捷键 `Ctrl+Tab`, `Ctrl+R`, `Ctrl+,`, `Ctrl+C`, `Ctrl+0` 与方向键在外部键盘, Chromebook, 桌面窗口与模拟器上是否被系统截走; 若冲突, 按 D10 的替换键位核对并写进验收.
-13. `NavigationSuiteScaffold` 的默认布局类型在紧凑, 中等, 展开宽度的实际取值, 是否有固定 `layoutType` 的参数, 它的 `innerPadding` 与顶栏滚隐和底部留白如何配合; 在对比原型里先量一遍, 连同 `MaterialExpressiveTheme` 下的顶栏颜色与焦点态一起记进选型记录.
+13. task 8 真机核对顶栏官方 `enterAlways` 慢拖连续推动与松手吸附, 底栏纯库 `state.hide()/show()` 中断衔接观感与四页一致性, 以及 `targetValue` 判重后是否消除误触发或漏触发.
