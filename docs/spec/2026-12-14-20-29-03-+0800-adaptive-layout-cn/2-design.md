@@ -150,7 +150,7 @@
 说明: D6a 与 D6b 条目里的 "甲 / 乙" 是滚动行为候选方案的编号, 不是外壳甲 / 乙. 外壳已选乙 `NavigationSuiteScaffold`.
 
 - **D6a 滚动驱动方式 (顶栏官方 `TopAppBarScrollBehavior`, 底栏库默认 `hide()`/`show()`)**:
-  - 候选取舍简记: 纯自建 `BarVisibilityState` 倍率偏移与在库 `state` 外叠加 `snapTo` 反向方案都曾评估过, 前者维护自写曲线与倍率; 后者经负责人在真机试装实测发现**快速惯性滑动 (Fling) 下有概率底栏不隐藏** (本地布尔状态与库内部进度状态脱节). 因此两者都不选.  
+  - 候选取舍简记: 纯自建倍率偏移与在库 `state` 外叠加 `snapTo` 反向方案都曾评估过, 前者维护自写曲线与倍率; 后者经负责人在真机试装实测发现**快速惯性滑动 (Fling) 下有概率底栏不隐藏** (本地布尔状态与库内部进度状态脱节). 因此两者都不选.  
     选定方案完全用官方公开 API: **顶栏用官方 `TopAppBarScrollBehavior`, 底栏用 `NavigationSuiteScaffold` 自带的 `state` 默认 `hide()`/`show()`**, 滚隐节奏与中断衔接随官方库默认.
   - **顶栏接法 (官方 `app-bars` 指南 `scroll` 节标准写法)**:
     - 创建 `val topScroll = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())` (`enterAlways` 的非实验非弃用重载已核; 官方定义 "手指向上拉内容时收起, 下拉内容时展开", 与 R-7 方向一致).  
