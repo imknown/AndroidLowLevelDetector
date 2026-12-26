@@ -322,8 +322,8 @@
 ## 10. 兼容性, 测试与风险
 
 - **改动落在哪里**: `gradle/toml/android.toml` 与 `app/build.gradle.kts` 的宽度档与 suite 条目已就位 (外壳已选定 `NavigationSuiteScaffold` 新 `navigationSuiteType` 默认); `ui/AppRoot.kt` 外壳已换为新默认组件入口, 后续按 D6a/D6b 接 `state` 滚隐与 `contentPadding` 并加快捷键与缩放包装;  
-  宽度档文件 `ui/base/adaptive/AppWidthClass.kt` 已建好 (含单测, 局部 `@OptIn` 已获同意); 后续新建四个源文件: `ui/base/adaptive/BarVisibilityState.kt` 放方向累积防抖与底栏触发信号逻辑,  
-  `ui/base/adaptive/InteractionStates.kt` 放共用悬停焦点装饰, `ui/base/adaptive/ContentZoom.kt` 放缩放倍率逻辑,  
+  宽度档文件 `ui/base/adaptive/AppWidthClass.kt` 已建好 (含单测, 局部 `@OptIn` 已获同意); 放方向累积防抖与底栏触发信号逻辑的 `ui/base/adaptive/BarVisibilityState.kt` 也已建好 (含单测);  
+  后续新建三个源文件: `ui/base/adaptive/InteractionStates.kt` 放共用悬停焦点装饰, `ui/base/adaptive/ContentZoom.kt` 放缩放倍率逻辑,  
   `ui/base/list/ModelClipboard.kt` 放复制文本帮助函数; `ui/base/list/MyModelListScreen.kt` 换网格与 `contentPadding`/下拉刷新指示器偏移接线;  
   `ui/base/list/MyModelCard.kt` 加长按, 右键, 焦点/悬停, 菜单; `ui/settings/SettingsScreen.kt` 加宽度上限, 对话框宽度, `contentPadding` 与 Esc/焦点/悬停;  
   需要新增的文案加进对应资源目录的四份语言副本.  
