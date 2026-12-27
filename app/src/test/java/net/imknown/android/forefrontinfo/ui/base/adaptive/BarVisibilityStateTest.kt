@@ -1,6 +1,7 @@
 package net.imknown.android.forefrontinfo.ui.base.adaptive
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -92,8 +93,18 @@ class BarVisibilityStateTest {
         assertEquals(BarVisibilitySignal.Show, scrollInBottomBarForm(5f))
     }
 
-    @Test(expected = IllegalArgumentException::class)
-    fun `non positive threshold is rejected`() {
-        BarVisibilityState(thresholdPx = 0f)
+    @Test
+    fun `zero threshold is rejected`() {
+        assertThrows(IllegalArgumentException::class.java) { BarVisibilityState(thresholdPx = 0f) }
+    }
+
+    @Test
+    fun `negative threshold is rejected`() {
+        assertThrows(IllegalArgumentException::class.java) { BarVisibilityState(thresholdPx = -1f) }
+    }
+
+    @Test
+    fun `NaN threshold is rejected`() {
+        assertThrows(IllegalArgumentException::class.java) { BarVisibilityState(thresholdPx = Float.NaN) }
     }
 }

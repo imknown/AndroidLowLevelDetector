@@ -26,8 +26,7 @@ internal class BarVisibilityState(
     // Feeds one scroll delta. Nothing fires until the same-direction sum reaches thresholdPx (debounce).
     // When the direction flips, the sum is cleared first and this delta starts a new one.
     // A fired signal also clears the sum, so firing again in the same direction takes another full threshold.
-    // In the rail form there is no bottom bar (isBottomBarForm is false): neither direction signals,
-    // and the sum is cleared.
+    // A call in the rail form (isBottomBarForm is false) signals nothing in either direction and clears the sum.
     fun onScrollDelta(consumedY: Float, isBottomBarForm: Boolean): BarVisibilitySignal? {
         if (!isBottomBarForm) {
             accumulatedY = 0f
