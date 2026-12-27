@@ -5,7 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,6 +43,15 @@ import net.imknown.android.forefrontinfo.ui.theme.AppTheme
 // MainActivity provides the store's flow once at the setContent root.
 val LocalScrollBarMode: ProvidableCompositionLocal<StateFlow<ScrollBarMode>> =
     staticCompositionLocalOf { MutableStateFlow(ScrollBarMode.None) }
+
+// The shell hands the padding of its content slot (top bar, bottom bar, system bars) to the pages
+// as data, same form as LocalScrollBarMode above. A page folds it into its scroll container's
+// contentPadding, so the content scrolls behind the bars and the system bars instead of being
+// clipped to a padded viewport. The pages are built above the shell (the Navigation 3 entries are
+// composed before AppRootShell), so a CompositionLocal is the only road down into them.
+// The default is zero padding: previews and a host without the shell draw edge to edge.
+val LocalShellContentPadding: ProvidableCompositionLocal<PaddingValues> =
+    staticCompositionLocalOf { PaddingValues() }
 
 /**
  * Shared screen for the three list pages (Home/Others/Prop).
@@ -64,6 +77,9 @@ fun MyModelListScreen(
     // stays a pure-data component
     val scrollBarMode by LocalScrollBarMode.current.collectAsStateWithLifecycle()
 
+    // The shell's content slot padding, forwarded to the pure-data content composable
+    val shellContentPadding = LocalShellContentPadding.current
+
     MyModelListContent(
         // null only before the very first load lands (empty list while the spinner spins);
         // afterwards the ViewModel keeps the previous list during refreshes, so no flash of empty list,
@@ -73,6 +89,7 @@ fun MyModelListScreen(
         isRefreshing = isLoading, // first load and pull-to-refresh both spin (same as legacy)
         onRefresh = viewModel::refresh, // event up: gesture -> ViewModel refresh (a method reference is just a lambda)
         scrollBarMode = scrollBarMode,
+        shellContentPadding = shellContentPadding,
         modifier = modifier,
     )
 }
@@ -86,12 +103,18 @@ internal fun MyModelListContent(
     onRefresh: () -> Unit, // refresh callback (event goes up)
     scrollBarMode: ScrollBarMode, // the app-wide preference; decides whether the scroll indicator is drawn
     modifier: Modifier = Modifier,
+    shellContentPadding: PaddingValues = PaddingValues(), // the shell's content slot padding (top bar, bottom bar, system bars); zero = edge to edge
 ) {
     // Dashboard of the pull gesture: pull distance progress etc. A custom indicator requires
     // owning the state and passing it to both PullToRefreshBox and Indicator
     val pullToRefreshState = rememberPullToRefreshState()
 
     val listState = rememberLazyListState()
+
+    val layoutDirection = LocalLayoutDirection.current
+    // Design padding (12dp top and bottom) added on top of the shell padding: the bars and the
+    // system bars are avoided by the shell's values only, nothing is recomputed here
+    val verticalPadding = dimensionResource(R.dimen.item_divider_space_vertical)
 
     PullToRefreshBox(
         isRefreshing = isRefreshing, // state in: whether it spins is decided by the parameter, not by us
@@ -103,7 +126,12 @@ internal fun MyModelListContent(
             // Removing the whole indicator parameter falls back to the M3 default colors.
             // The expressive LoadingIndicator was tried and dropped by the owner (D7, second batch).
             PullToRefreshDefaults.Indicator(
-                modifier = Modifier.align(Alignment.TopCenter), // top-center inside the PullToRefreshBox
+                // Top-center, then pushed down by the shell's top padding (the top bar's fully
+                // expanded height, which the shell keeps constant while the bar collapses), so the
+                // indicator never slips behind the top bar or the status bar
+                modifier = Modifier
+                    .align(Alignment.TopCenter) // top-center inside the PullToRefreshBox
+                    .offset(y = shellContentPadding.calculateTopPadding()),
                 isRefreshing = isRefreshing,
                 state = pullToRefreshState,
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -126,9 +154,16 @@ internal fun MyModelListContent(
                         Modifier
                     }
                 ),
-            // Top/bottom 12dp is content design (not insets compensation);
-            // top bar / bottom bar / system bars are handled by Scaffold innerPadding
-            contentPadding = PaddingValues(vertical = dimensionResource(R.dimen.item_divider_space_vertical)),
+            // The list fills the content slot and avoids the bars and system bars purely through
+            // contentPadding: cards scroll into the area behind the bars, the first row stops below the top bar.
+            // The 12dp top and bottom are design padding (not inset compensation) added to the shell
+            // padding; the shell's start and end values are passed through as they are
+            contentPadding = PaddingValues(
+                start = shellContentPadding.calculateStartPadding(layoutDirection),
+                top = shellContentPadding.calculateTopPadding() + verticalPadding,
+                end = shellContentPadding.calculateEndPadding(layoutDirection),
+                bottom = shellContentPadding.calculateBottomPadding() + verticalPadding,
+            ),
             // Fixed spacing between items (legacy ItemDecoration bottom = spaceV)
             verticalArrangement = Arrangement.spacedBy(
                 dimensionResource(R.dimen.item_divider_space_vertical)
@@ -160,7 +195,8 @@ internal fun MyModelListContent(
 }
 
 // The screen function takes a ViewModel and cannot be previewed directly;
-// the preview targets the data-only MyModelListContent instead
+// the preview targets the data-only MyModelListContent instead.
+// No shell padding passed = both bars collapsed with no system bars, edge to edge
 @Preview(name = "Compact", widthDp = 360, heightDp = 640, showBackground = true)
 @Preview(name = "Compact Dark", widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Preview(name = "Medium", widthDp = 802, heightDp = 640, showBackground = true)

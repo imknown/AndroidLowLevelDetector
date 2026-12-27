@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -61,6 +64,7 @@ import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.base.ScrollBarMode
 import net.imknown.android.forefrontinfo.ui.base.ext.toast
 import net.imknown.android.forefrontinfo.ui.base.list.LocalScrollBarMode
+import net.imknown.android.forefrontinfo.ui.base.list.LocalShellContentPadding
 import net.imknown.android.forefrontinfo.ui.settings.repository.SettingsRepository
 import net.imknown.android.forefrontinfo.ui.theme.AppTheme
 
@@ -95,6 +99,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, modifier: Modifier = Modifier) 
     // the root) and the content stays pure-data
     val scrollBarMode by LocalScrollBarMode.current.collectAsStateWithLifecycle()
 
+    // The shell's content slot padding, forwarded to the pure-data content composable
+    val shellContentPadding = LocalShellContentPadding.current
+
     SettingsContent(
         themeValue = themeValue,
         scrollBarValue = scrollBarValue,
@@ -119,6 +126,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, modifier: Modifier = Modifier) 
                 context.toast(it)
             }
         },
+        shellContentPadding = shellContentPadding,
         modifier = modifier,
     )
 }
@@ -137,6 +145,7 @@ private fun SettingsContent(
     onOutdatedOrderChange: (Boolean) -> Unit,
     onVersionClick: () -> Unit,
     modifier: Modifier = Modifier,
+    shellContentPadding: PaddingValues = PaddingValues(), // the shell's content slot padding (top bar, bottom bar, system bars); zero = edge to edge
 ) {
     val context = LocalContext.current
 
@@ -153,6 +162,7 @@ private fun SettingsContent(
 
     val listState = rememberLazyListState()
     val indicatorState = listState.scrollIndicatorState
+    val layoutDirection = LocalLayoutDirection.current
 
     LazyColumn(
         state = listState,
@@ -166,11 +176,14 @@ private fun SettingsContent(
                     Modifier
                 }
             ),
-        // horizontal 12dp is part of the content design (not insets compensation); top bar / bottom bar / system bars are handled by Scaffold innerPadding
+        // horizontal 12dp is part of the content design (not insets compensation).
+        // The bars and system bars are avoided through the shell padding (the shell Scaffold's
+        // innerPadding), merged in here; the category headers carry their own top padding, so none is added on top
         contentPadding = PaddingValues(
-            start = groupHorizontalPadding,
-            end = groupHorizontalPadding,
-            bottom = groupSpacing,
+            start = shellContentPadding.calculateStartPadding(layoutDirection) + groupHorizontalPadding,
+            top = shellContentPadding.calculateTopPadding(),
+            end = shellContentPadding.calculateEndPadding(layoutDirection) + groupHorizontalPadding,
+            bottom = shellContentPadding.calculateBottomPadding() + groupSpacing,
         ),
     ) {
         item { SettingsCategoryHeader(R.string.interface_title) }
@@ -452,7 +465,8 @@ private fun SettingsCategoryHeader(@StringRes titleRes: Int) {
     )
 }
 
-// The screen function takes a ViewModel and cannot be previewed directly; the preview targets the data-only SettingsContent instead
+// The screen function takes a ViewModel and cannot be previewed directly; the preview targets the data-only SettingsContent instead.
+// No shell padding passed = both bars collapsed with no system bars, edge to edge
 @Preview(name = "Compact", widthDp = 360, heightDp = 640, showBackground = true)
 @Preview(name = "Compact Dark", widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Preview(name = "Medium", widthDp = 802, heightDp = 640, showBackground = true)
