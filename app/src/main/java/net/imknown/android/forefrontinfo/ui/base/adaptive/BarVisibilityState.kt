@@ -9,7 +9,7 @@ internal enum class BarVisibilitySignal {
 }
 
 // Pure logic for hiding the bottom bar on scroll: it only reads the scroll direction and emits a signal.
-// It does not depend on Compose and never touches the top bar offset (that belongs to TopAppBarScrollBehavior).
+// It does not depend on Compose and never touches the top bar offset (the shell's top bar slide owns it).
 // The sign convention matches Compose nested scroll: y grows downward. When the finger swipes up to read on,
 // consumed.y < 0 and the signal is Hide; when the finger swipes down to read back, consumed.y > 0 and it is Show.
 internal class BarVisibilityState(

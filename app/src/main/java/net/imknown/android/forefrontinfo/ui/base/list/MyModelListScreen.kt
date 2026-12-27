@@ -3,6 +3,7 @@ package net.imknown.android.forefrontinfo.ui.base.list
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -19,6 +20,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.getValue
@@ -53,6 +55,14 @@ val LocalScrollBarMode: ProvidableCompositionLocal<StateFlow<ScrollBarMode>> =
 val LocalShellContentPadding: ProvidableCompositionLocal<PaddingValues> =
     staticCompositionLocalOf { PaddingValues() }
 
+// Lets the shell scroll the list of the page on screen in step with the top bar's own animation
+// (the snap after the finger lifts). A page registers its LazyListState here while composed and
+// clears it on dispose. Passing this down as a parameter instead of another CompositionLocal keeps
+// one explicit owner and avoids adding a new lint baseline entry.
+class ShellListScrollLink {
+    var scrollState: ScrollableState? = null
+}
+
 /**
  * Shared screen for the three list pages (Home/Others/Prop).
  * Knows only [BaseListViewModel], never concrete pages.
@@ -61,6 +71,7 @@ val LocalShellContentPadding: ProvidableCompositionLocal<PaddingValues> =
 fun MyModelListScreen(
     viewModel: BaseListViewModel, // screen-level composable taking a ViewModel is the officially endorsed layer
     modifier: Modifier = Modifier,
+    scrollLink: ShellListScrollLink? = null, // shell snap animation scrolls this list along with the top bar
 ) {
     // 1) Subscribe: Flow -> Compose state; collection pauses automatically while STOPPED.
     //    Data and spinner are separate flows: a refresh keeps the previous list on screen.
@@ -91,6 +102,7 @@ fun MyModelListScreen(
         scrollBarMode = scrollBarMode,
         shellContentPadding = shellContentPadding,
         modifier = modifier,
+        scrollLink = scrollLink,
     )
 }
 
@@ -104,12 +116,20 @@ internal fun MyModelListContent(
     scrollBarMode: ScrollBarMode, // the app-wide preference; decides whether the scroll indicator is drawn
     modifier: Modifier = Modifier,
     shellContentPadding: PaddingValues = PaddingValues(), // the shell's content slot padding (top bar, bottom bar, system bars); zero = edge to edge
+    scrollLink: ShellListScrollLink? = null, // registers the list state for the shell's snap animation
 ) {
     // Dashboard of the pull gesture: pull distance progress etc. A custom indicator requires
     // owning the state and passing it to both PullToRefreshBox and Indicator
     val pullToRefreshState = rememberPullToRefreshState()
 
     val listState = rememberLazyListState()
+
+    DisposableEffect(scrollLink, listState) {
+        if (scrollLink != null) scrollLink.scrollState = listState
+        onDispose {
+            if (scrollLink?.scrollState === listState) scrollLink.scrollState = null
+        }
+    }
 
     val layoutDirection = LocalLayoutDirection.current
     // Design padding (12dp top and bottom) added on top of the shell padding: the bars and the

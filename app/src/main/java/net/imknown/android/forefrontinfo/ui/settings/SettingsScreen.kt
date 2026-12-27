@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +66,7 @@ import net.imknown.android.forefrontinfo.base.ScrollBarMode
 import net.imknown.android.forefrontinfo.ui.base.ext.toast
 import net.imknown.android.forefrontinfo.ui.base.list.LocalScrollBarMode
 import net.imknown.android.forefrontinfo.ui.base.list.LocalShellContentPadding
+import net.imknown.android.forefrontinfo.ui.base.list.ShellListScrollLink
 import net.imknown.android.forefrontinfo.ui.settings.repository.SettingsRepository
 import net.imknown.android.forefrontinfo.ui.theme.AppTheme
 
@@ -78,7 +80,11 @@ import net.imknown.android.forefrontinfo.ui.theme.AppTheme
  * (pure data, previewable).
  */
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    modifier: Modifier = Modifier,
+    scrollLink: ShellListScrollLink? = null, // shell snap animation scrolls this list along with the top bar
+) {
     val context = LocalContext.current
 
     // Current preference values: all four rows read the store (via the ViewModel's hot
@@ -128,6 +134,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, modifier: Modifier = Modifier) 
         },
         shellContentPadding = shellContentPadding,
         modifier = modifier,
+        scrollLink = scrollLink,
     )
 }
 
@@ -146,6 +153,7 @@ private fun SettingsContent(
     onVersionClick: () -> Unit,
     modifier: Modifier = Modifier,
     shellContentPadding: PaddingValues = PaddingValues(), // the shell's content slot padding (top bar, bottom bar, system bars); zero = edge to edge
+    scrollLink: ShellListScrollLink? = null, // registers the list state for the shell's snap animation
 ) {
     val context = LocalContext.current
 
@@ -162,6 +170,13 @@ private fun SettingsContent(
 
     val listState = rememberLazyListState()
     val indicatorState = listState.scrollIndicatorState
+
+    DisposableEffect(scrollLink, listState) {
+        if (scrollLink != null) scrollLink.scrollState = listState
+        onDispose {
+            if (scrollLink?.scrollState === listState) scrollLink.scrollState = null
+        }
+    }
     val layoutDirection = LocalLayoutDirection.current
 
     LazyColumn(

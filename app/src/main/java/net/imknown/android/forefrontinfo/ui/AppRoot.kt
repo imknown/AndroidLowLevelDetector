@@ -6,19 +6,22 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -27,11 +30,11 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,16 +42,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -60,14 +66,17 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.base.ScrollBarMode
 import net.imknown.android.forefrontinfo.ui.base.adaptive.BarVisibilitySignal
 import net.imknown.android.forefrontinfo.ui.base.adaptive.BarVisibilityState
+import net.imknown.android.forefrontinfo.ui.base.adaptive.TopBarSlide
 import net.imknown.android.forefrontinfo.ui.base.list.LocalShellContentPadding
 import net.imknown.android.forefrontinfo.ui.base.list.MyModelListContent
 import net.imknown.android.forefrontinfo.ui.base.list.MyModelListScreen
+import net.imknown.android.forefrontinfo.ui.base.list.ShellListScrollLink
 import net.imknown.android.forefrontinfo.ui.base.list.previewModels
 import net.imknown.android.forefrontinfo.ui.home.HomeViewModel
 import net.imknown.android.forefrontinfo.ui.navigation.HomeKey
@@ -98,11 +107,16 @@ private val topLevelTabs = persistentListOf(
 // a signal fires (D6a, "small same-direction accumulation")
 private val BottomBarScrollThreshold = 24.dp
 
-// Remembers the inner Scaffold's top padding as measured while the top bar was fully expanded.
-// A plain holder on purpose: the Scaffold content slot recomposes on every frame of a collapse
-// animation, and writing an observable state there would schedule an extra recomposition pass.
-private class ExpandedTopPadding {
-    var value: Dp? = null
+// Nearest-edge snap after the finger lifts, and the smooth return on a tab switch
+private const val TopBarSnapDurationMillis = 200
+private const val TopBarReturnDurationMillis = 260
+
+// Plain holder for the shell's top bar block measurements and the running slide animation handle
+private class TopBarSlideHolder {
+    var heightPx: Float = 0f
+    var animJob: Job? = null
+    // Previews only: applies the collapsed start once the block height is known
+    var previewCollapseApplied: Boolean = false
 }
 
 /**
@@ -138,6 +152,10 @@ fun AppRoot(modifier: Modifier = Modifier) {
         rememberViewModelStoreNavEntryDecorator(),
     )
 
+    // The page on screen registers its LazyListState here so the shell's top bar snap animation
+    // can scroll that list in step with the top bar block
+    val scrollLink = remember { ShellListScrollLink() }
+
     // Turn the keys in each stack into decorated, renderable entries, one pass per tab
     val decoratedEntries = topLevelTabs.map { tab ->
         rememberDecoratedNavEntries(
@@ -146,10 +164,10 @@ fun AppRoot(modifier: Modifier = Modifier) {
             // The four providers with identical content are deliberate: each back stack only
             // ever looks up its own key, so the other three registrations are never resolved
             entryProvider = entryProvider { // key -> UI mapping DSL
-                entry<HomeKey> { MyModelListScreen(metroViewModel<HomeViewModel>()) } // explicit type (reified generic): MyModelListScreen takes the abstract BaseListViewModel
-                entry<OthersKey> { MyModelListScreen(metroViewModel<OthersViewModel>()) } // explicit type (reified generic): the factory map only registers the concrete class (asking for the abstract BaseListViewModel crashes)
-                entry<PropKey> { MyModelListScreen(metroViewModel<PropViewModel>()) } // explicit type (reified generic): the factory map only registers the concrete class (asking for the abstract BaseListViewModel crashes)
-                entry<SettingsKey> { SettingsScreen(metroViewModel<SettingsViewModel>()) } // explicit type (reified generic): the factory map is looked up by KClass (SettingsScreen takes the concrete type)
+                entry<HomeKey> { MyModelListScreen(metroViewModel<HomeViewModel>(), scrollLink = scrollLink) } // explicit type (reified generic): MyModelListScreen takes the abstract BaseListViewModel
+                entry<OthersKey> { MyModelListScreen(metroViewModel<OthersViewModel>(), scrollLink = scrollLink) } // explicit type (reified generic): the factory map only registers the concrete class (asking for the abstract BaseListViewModel crashes)
+                entry<PropKey> { MyModelListScreen(metroViewModel<PropViewModel>(), scrollLink = scrollLink) } // explicit type (reified generic): the factory map only registers the concrete class (asking for the abstract BaseListViewModel crashes)
+                entry<SettingsKey> { SettingsScreen(metroViewModel<SettingsViewModel>(), scrollLink = scrollLink) } // explicit type (reified generic): the factory map is looked up by KClass (SettingsScreen takes the concrete type)
             }, // the ViewModel composable is called inside the entry content -> automatically scoped to that entry (the ViewModelStore decorator)
         )
     }
@@ -160,6 +178,7 @@ fun AppRoot(modifier: Modifier = Modifier) {
         currentTabIndex = selectedTabIndex, // state down: which tab is selected/rendered
         onTabSelect = { currentTabIndex = it }, // event up: click only changes state, rendering follows
         modifier = modifier,
+        scrollLink = scrollLink,
     ) {
         NavDisplay(
             entries = decoratedEntries[selectedTabIndex], // render only the entries of the currently selected tab stack
@@ -182,17 +201,32 @@ fun AppRoot(modifier: Modifier = Modifier) {
  * preview; this shell is the previewable part, same split as SettingsScreen/SettingsContent.
  * The content slot padding reaches the pages through LocalShellContentPadding (the entries are
  * built above the shell, so a CompositionLocal is the only road down into them).
+ *
+ * Top bar model (D6a): the whole top bar block stays at its fixed full height and translates by
+ * a graphicsLayer offset driven by what the list consumed; a release snaps to the nearest edge
+ * and the snap animation scrolls the list on screen by the same distance.
  */
 @Composable
 private fun AppRootShell(
     currentTabIndex: Int,
     onTabSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    // Hoisted with defaults so previews can start from the collapsed bars; production never passes them
-    topBarState: TopAppBarState = rememberTopAppBarState(),
+    // Hoisted with defaults so previews can start from the hidden bottom bar; production never passes it
     navState: NavigationSuiteScaffoldState = rememberNavigationSuiteScaffoldState(NavigationSuiteScaffoldValue.Visible),
+    // Link to the list on screen so the snap animation scrolls it together with the top bar
+    scrollLink: ShellListScrollLink? = null,
+    // Previews only: pushes the top bar out once its height is measured
+    initialTopBarCollapsed: Boolean = false,
     content: @Composable () -> Unit, // the current page; fills the slot and reads LocalShellContentPadding
 ) {
+    // Rigid top bar block translation driven by list scroll; negative means pushed out.
+    // Saveable so configuration changes (rotation, dark mode, locale etc.) restore the collapse
+    // state instead of expanding the top bar while the bottom bar stays hidden.
+    val headerSlideOffset = rememberSaveable { mutableFloatStateOf(0f) }
+    // Last measured block height, also saveable so remeasure after a config change can keep the
+    // collapse fraction (a fully hidden bar stays fully hidden when the height changes).
+    var savedTopBarHeight by rememberSaveable { mutableFloatStateOf(0f) }
+
     // Selected shell: library default navigationSuiteType picks M3 Expressive navigation components
     // (ShortNavigationBarCompact/Medium or WideNavigationRailCollapsed) and follows library updates.
     val suiteType = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())
@@ -200,16 +234,65 @@ private fun AppRootShell(
     val isBottomBarForm = suiteType == NavigationSuiteType.ShortNavigationBarCompact ||
         suiteType == NavigationSuiteType.ShortNavigationBarMedium
 
-    // Official enter-always: the bar collapses as the content is pulled up and expands as it is
-    // pulled down; snap and fling settle with the library's own specs (D6a)
-    val topScroll = TopAppBarDefaults.enterAlwaysScrollBehavior(topBarState)
+    val slideHolder = remember { TopBarSlideHolder() }
+    val scope = rememberCoroutineScope()
+
+    // List-header slide connection: the top bar block translates 1:1 by the scroll delta the
+    // nested scroll chain delivered; on release it snaps to the nearest edge and the snap
+    // animation scrolls the current list by the same amount so the two stay one piece; starting
+    // a scroll cancels the running snap or return animation
+    val headerSlideConnection = remember(slideHolder, headerSlideOffset, scrollLink, scope) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                slideHolder.animJob?.cancel()
+                slideHolder.animJob = null
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                val maxSlide = slideHolder.heightPx
+                if (maxSlide <= 0f) return Offset.Zero
+                val delta = TopBarSlide.dragDelta(consumed.y, available.y)
+                if (delta != 0f) {
+                    headerSlideOffset.floatValue = TopBarSlide.clampOffset(headerSlideOffset.floatValue, delta, maxSlide)
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                val maxSlide = slideHolder.heightPx
+                if (maxSlide <= 0f) return Velocity.Zero
+                val start = headerSlideOffset.floatValue
+                if (start >= 0f || start <= -maxSlide) return Velocity.Zero
+                val target = TopBarSlide.snapTarget(start, maxSlide)
+                val job = scope.launch {
+                    var lastApplied = start
+                    animate(
+                        initialValue = start,
+                        targetValue = target,
+                        animationSpec = tween(durationMillis = TopBarSnapDurationMillis),
+                    ) { value, _ ->
+                        val delta = value - lastApplied
+                        lastApplied = value
+                        headerSlideOffset.floatValue = value
+                        scrollLink?.scrollState?.dispatchRawDelta(-delta)
+                    }
+                }
+                slideHolder.animJob = job
+                return Velocity.Zero
+            }
+        }
+    }
 
     // Built once per density: the threshold is in pixels
     val density = LocalDensity.current
     val barVisibility = remember(density) {
         BarVisibilityState(with(density) { BottomBarScrollThreshold.toPx() })
     }
-    val scope = rememberCoroutineScope()
 
     // hide()/show()/snapTo() are suspend functions and the scroll callback is not a suspend
     // context, so they go through scope.launch
@@ -245,10 +328,23 @@ private fun AppRootShell(
         if (resetTabIndex == currentTabIndex) return@LaunchedEffect
         resetTabIndex = currentTabIndex
         barVisibility.onTabSwitch()
-        // The top bar state lives in the shell and is not rebuilt on a tab switch, so reset it by
-        // hand; both are public writable properties of the official state
-        topBarState.heightOffset = 0f
-        topBarState.contentOffset = 0f
+        slideHolder.animJob?.cancel()
+        slideHolder.animJob = null
+        // Tab switch keeps the smooth animation back to fully expanded (top bar only)
+        val startOffset = headerSlideOffset.floatValue
+        if (startOffset != 0f) {
+            val job = scope.launch {
+                animate(
+                    initialValue = startOffset,
+                    targetValue = 0f,
+                    animationSpec = tween(durationMillis = TopBarReturnDurationMillis),
+                ) { value, _ ->
+                    headerSlideOffset.floatValue = value
+                }
+            }
+            slideHolder.animJob = job
+            job.join()
+        }
         if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) navState.show()
     }
     var resetBottomBarForm by rememberSaveable { mutableStateOf(isBottomBarForm) }
@@ -258,15 +354,14 @@ private fun AppRootShell(
         // Drop a same-direction sum left over from the other form: it says nothing about this one
         // (onScrollDelta only clears while not in the bottom bar form)
         barVisibility.onScrollDelta(0f, isBottomBarForm = false)
+        slideHolder.animJob?.cancel()
+        slideHolder.animJob = null
+        headerSlideOffset.floatValue = 0f
         if (!isBottomBarForm) {
             // A hidden bottom bar must not carry over into the rail form, where it would slide the rail out too
-            topBarState.heightOffset = 0f
-            topBarState.contentOffset = 0f
             navState.snapTo(NavigationSuiteScaffoldValue.Visible)
         }
     }
-
-    val expandedTop = remember { ExpandedTopPadding() }
 
     NavigationSuiteScaffold(
         navigationSuiteType = suiteType,
@@ -285,25 +380,43 @@ private fun AppRootShell(
         },
     ) {
         Scaffold(
-            // The first connection is the official top bar's: it consumes the scroll first in
-            // pre-scroll to collapse itself. The second only watches the consumed scroll to drive the bottom bar
             modifier = Modifier
                 .fillMaxSize()
-                .nestedScroll(topScroll.nestedScrollConnection)
+                // In freeform the system CaptionBar sits at the top of the window; reserve that
+                // inset outside the sliding content and clip here, so neither the pushed-out top
+                // bar nor the list draws into the CaptionBar area (zero in fullscreen windows)
+                .windowInsetsPadding(WindowInsets.captionBar)
+                .clipToBounds()
+                .nestedScroll(headerSlideConnection)
                 .nestedScroll(bottomBarScrollConnection),
-            topBar = { AppShellTopBar(scrollBehavior = topScroll) },
+            topBar = {
+                AppShellTopBar(
+                    slideOffsetPx = { headerSlideOffset.floatValue },
+                    onMeasuredHeight = { height ->
+                        val newHeight = height.toFloat()
+                        slideHolder.heightPx = newHeight
+                        if (savedTopBarHeight != newHeight) {
+                            headerSlideOffset.floatValue = TopBarSlide.scaleOffsetForHeight(
+                                headerSlideOffset.floatValue,
+                                savedTopBarHeight,
+                                newHeight,
+                            )
+                            savedTopBarHeight = newHeight
+                        }
+                        if (initialTopBarCollapsed && !slideHolder.previewCollapseApplied) {
+                            slideHolder.previewCollapseApplied = true
+                            headerSlideOffset.floatValue = -newHeight
+                        }
+                    },
+                )
+            },
         ) { innerPadding ->
             val layoutDirection = LocalLayoutDirection.current
-            // With a scrollBehavior the top bar measures smaller as it collapses, so the live
-            // innerPadding.top shrinks frame by frame. The pages get a fixed value instead: the
-            // record while it exists, and the same value reconstructed from the height offset on a
-            // restore that brings back a collapsed bar.
-            val topBarHeightOffset = topBarState.heightOffset
+            // The top bar translates instead of shrinking, so its expanded height stays fixed
             val liveTop = innerPadding.calculateTopPadding()
-            if (topBarHeightOffset == 0f) expandedTop.value = liveTop
             val shellContentPadding = PaddingValues(
                 start = innerPadding.calculateStartPadding(layoutDirection),
-                top = expandedTop.value ?: (liveTop - topBarHeightOffset.dp),
+                top = liveTop,
                 end = innerPadding.calculateEndPadding(layoutDirection),
                 // Live on purpose: 0 above a shown or animating bottom bar, the system navigation
                 // bar inset once it is fully hidden or in the rail form (D6b, states a/b/c)
@@ -318,13 +431,19 @@ private fun AppRootShell(
 }
 
 @Composable
-private fun AppShellTopBar(scrollBehavior: TopAppBarScrollBehavior? = null) {
+private fun AppShellTopBar(
+    slideOffsetPx: () -> Float, // draw-only rigid translation, read during the draw phase
+    onMeasuredHeight: (Int) -> Unit, // measured block height including the status bar inset area
+    modifier: Modifier = Modifier,
+) {
     // the app name, as the legacy default title bar showed it; the debug variant renames the
     // app through its own source set, so no build-variant branching is needed here
     // legacy AppBarLayout: android:background="?attr/colorSurfaceContainer", same slot
     TopAppBar(
         title = { Text(stringResource(R.string.app_name)) },
-        scrollBehavior = scrollBehavior,
+        modifier = modifier
+            .graphicsLayer { translationY = slideOffsetPx() }
+            .onSizeChanged { size -> onMeasuredHeight(size.height) },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
@@ -348,19 +467,14 @@ private fun AppRootShellPreviewPage() {
 // a form change, so a collapsed state stays collapsed for the whole preview
 @Composable
 private fun AppRootShellPreviewContent(collapseTopBar: Boolean, hideNavigation: Boolean) {
-    // Previews have no system bars, so the top bar's collapse amount is its own expanded height
-    val collapsedHeightOffset = with(LocalDensity.current) { -TopAppBarDefaults.TopAppBarExpandedHeight.toPx() }
     AppTheme {
         AppRootShell(
             currentTabIndex = 0,
             onTabSelect = {},
-            topBarState = rememberTopAppBarState(
-                initialHeightOffsetLimit = collapsedHeightOffset,
-                initialHeightOffset = if (collapseTopBar) collapsedHeightOffset else 0f,
-            ),
             navState = rememberNavigationSuiteScaffoldState(
                 if (hideNavigation) NavigationSuiteScaffoldValue.Hidden else NavigationSuiteScaffoldValue.Visible,
             ),
+            initialTopBarCollapsed = collapseTopBar,
             content = { AppRootShellPreviewPage() },
         )
     }
