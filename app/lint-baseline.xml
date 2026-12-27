@@ -67,4 +67,15 @@
             column="1"/>
     </issue>
 
+    <issue
+        id="ComposeCompositionLocalUsage"
+        message="`CompositionLocal`s are implicit dependencies and creating new ones should be avoided.&#xA;&#xA;See https://slackhq.github.io/compose-lints/rules/#compositionlocals for more information."
+        errorLine1="// The shell hands the padding of its content slot (top bar, bottom bar, system bars) to the pages"
+        errorLine2="^">
+        <location
+            file="src/main/java/net/imknown/android/forefrontinfo/ui/base/list/MyModelListScreen.kt"
+            line="47"
+            column="1"/>
+    </issue>
+
 </issues>
