@@ -10,12 +10,9 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -42,7 +39,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -382,11 +378,6 @@ private fun AppRootShell(
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
-                // In freeform the system CaptionBar sits at the top of the window; reserve that
-                // inset outside the sliding content and clip here, so neither the pushed-out top
-                // bar nor the list draws into the CaptionBar area (zero in fullscreen windows)
-                .windowInsetsPadding(WindowInsets.captionBar)
-                .clipToBounds()
                 .nestedScroll(headerSlideConnection)
                 .nestedScroll(bottomBarScrollConnection),
             topBar = {

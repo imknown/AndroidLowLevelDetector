@@ -10,9 +10,14 @@ package net.imknown.android.forefrontinfo.ui.theme
  * This file's AppTheme actually uses remember (collect + cache) and SideEffect (see the system-bar correction in AppTheme below).
  */
 
+import android.app.Activity
+import android.graphics.Color
 import android.os.Build
+import android.view.WindowInsetsController
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.captionBar
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -27,8 +32,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 // import androidx.compose.ui.graphics.Color // only used by the commented-out ColorFamily / unspecified_scheme below; commented out alongside it
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -310,15 +317,8 @@ fun AppTheme(
     // The three-way mapping lives on AppThemeMode.isDark (shared with MainActivity), so the two can never drift apart
     val darkTheme = themeMode.isDark(isSystemInDarkTheme())
 
-    // System-bar icon appearance is not drawn by Compose: a SideEffect syncs the computed darkTheme to the window after each successful recomposition
-    val activity = LocalActivity.current // CompositionLocal can only be read during composition, so read it outside SideEffect
-    SideEffect {
-        if (activity != null) { // previews have no Activity, skip
-            val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
-            controller.isAppearanceLightStatusBars = !darkTheme // light theme -> dark icons
-            controller.isAppearanceLightNavigationBars = !darkTheme
-        }
-    }
+    val density = LocalDensity.current
+    val captionBarVisible = WindowInsets.captionBar.getTop(density) > 0
 
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
@@ -336,6 +336,29 @@ fun AppTheme(
         else -> lightScheme
     }
 
+    // System-bar icon appearance is not drawn by Compose: a SideEffect syncs the computed darkTheme to the window after each successful recomposition
+    val activity = LocalActivity.current // CompositionLocal can only be read during composition, so read it outside SideEffect
+    SideEffect {
+        if (activity != null) { // previews have no Activity, skip
+            val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+            controller.isAppearanceLightStatusBars = !darkTheme // light theme -> dark icons
+            controller.isAppearanceLightNavigationBars = !darkTheme
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                activity.window.insetsController?.setSystemBarsAppearance(
+                    if (!darkTheme) WindowInsetsController.APPEARANCE_LIGHT_CAPTION_BARS else 0,
+                    WindowInsetsController.APPEARANCE_LIGHT_CAPTION_BARS,
+                )
+            } else {
+                // Android 14 and earlier derive the freeform CaptionBar background and icon tint
+                // from the task status bar color. Give it an opaque theme surface color while the
+                // CaptionBar is visible, and restore the transparent edge-to-edge color otherwise.
+                val windowStatusBarColor =
+                    if (captionBarVisible) colorScheme.surfaceContainer.toArgb() else Color.TRANSPARENT
+                syncLegacyWindowStatusBarColor(activity, windowStatusBarColor)
+            }
+        }
+    }
+
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         typography = AppTypography,
@@ -345,5 +368,16 @@ fun AppTheme(
         ) {
             content()
         }
+    }
+}
+
+// On Android 14 and earlier, SystemUI derives the freeform CaptionBar background and icon tint
+// from TaskDescription.statusBarColor, which follows the window status bar color. Setting an
+// opaque theme surface color only while the CaptionBar is visible gives the bar readable icons
+// and a background that matches the app theme; transparent keeps fullscreen edge-to-edge.
+@Suppress("DEPRECATION")
+private fun syncLegacyWindowStatusBarColor(activity: Activity, color: Int) {
+    if (activity.window.statusBarColor != color) {
+        activity.window.statusBarColor = color
     }
 }
