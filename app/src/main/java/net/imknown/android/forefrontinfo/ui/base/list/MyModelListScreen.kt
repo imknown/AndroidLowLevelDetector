@@ -67,12 +67,24 @@ val LocalShellContentPadding: ProvidableCompositionLocal<PaddingValues> =
 // one explicit owner and avoids adding a new lint baseline entry.
 class ShellListScrollLink {
     var scrollState: ScrollableState? = null
-    // Set by the shell during a real mouse-wheel gesture. Pull-to-refresh pages take the
-    // pull-down delta from pointer events because the list's wheel handling can drop reverse
-    // wheel events at the top before nested scroll sees them.
-    var wheelPullDelta: ((deltaPx: Float) -> Unit)? = null
-    var releaseWheelPull: (() -> Unit)? = null
-    var cancelWheelPull: (() -> Unit)? = null
+    // Mouse wheel and primary-button drag both feed pull-to-refresh through these callbacks
+    // because the list's own scroll and drag handlers can drop a pull-down at the top.
+    var pullDelta: ((deltaPx: Float) -> Boolean)? = null
+    var releasePull: (() -> Unit)? = null
+    var cancelPull: (() -> Unit)? = null
+}
+
+// Mirrors PullToRefreshModifierNode's drag multiplier and tension curve so the pull indicator
+// follows the same positions for mouse input as for a finger drag.
+private const val PullToRefreshDragMultiplier = 0.5f
+
+private fun pullRefreshProgress(distancePulled: Float, thresholdPx: Float): Float {
+    val adjusted = distancePulled * PullToRefreshDragMultiplier
+    if (adjusted <= thresholdPx) return adjusted / thresholdPx
+    val progress = adjusted / thresholdPx
+    val linearTension = (progress - 1f).coerceIn(0f, 2f)
+    val tensionPercent = linearTension - linearTension * linearTension / 4f
+    return (thresholdPx + thresholdPx * tensionPercent) / thresholdPx
 }
 
 /**
@@ -143,37 +155,50 @@ internal fun MyModelListContent(
         }
     }
 
-    // The list's mouse-wheel logic can drop reverse wheel deltas at the top before nested scroll
-    // sees them and before any release; the shell forwards wheel pull pixels from pointer events.
+    // The list's own wheel and drag handlers can drop a pull-down at the top before
+    // PullToRefreshBox sees it; the shell forwards pull pixels from pointer events. Keep the
+    // same 0.5 drag multiplier, threshold and tension as PullToRefreshModifierNode so the
+    // indicator and release behave like a touch pull.
     val pullScope = rememberCoroutineScope()
-    val wheelPullPx = remember { mutableFloatStateOf(0f) }
+    val pullDistancePx = remember { mutableFloatStateOf(0f) }
     val isRefreshingState = rememberUpdatedState(isRefreshing)
     val onRefreshState = rememberUpdatedState(onRefresh)
-    val wheelPullThresholdPx = with(LocalDensity.current) {
-        // PullToRefreshModifierNode applies DragMultiplier = 0.5 before comparing to threshold.
-        PullToRefreshDefaults.PositionalThreshold.toPx() * 2f
+    val pullThresholdPx = with(LocalDensity.current) {
+        PullToRefreshDefaults.PositionalThreshold.toPx()
     }
-    DisposableEffect(scrollLink, wheelPullThresholdPx) {
-        val onWheelDelta: (Float) -> Unit = { deltaPx ->
+    val pullTriggerDistancePx = pullThresholdPx * 2f
+    DisposableEffect(scrollLink, pullThresholdPx) {
+        val onPullDelta: (Float) -> Boolean = { deltaPx ->
             if (isRefreshingState.value || listState.canScrollBackward) {
-                if (wheelPullPx.floatValue != 0f) {
-                    wheelPullPx.floatValue = 0f
+                if (pullDistancePx.floatValue != 0f) {
+                    pullDistancePx.floatValue = 0f
                     pullScope.launch {
                         if (!isRefreshingState.value) pullToRefreshState.animateToHidden()
                     }
                 }
+                false
+            } else if (deltaPx <= 0f && pullDistancePx.floatValue <= 0f) {
+                false
             } else {
-                wheelPullPx.floatValue += deltaPx
-                val fraction = (wheelPullPx.floatValue / wheelPullThresholdPx).coerceAtMost(1f)
+                val next = (pullDistancePx.floatValue + deltaPx).coerceAtLeast(0f)
+                pullDistancePx.floatValue = next
+                val fraction = pullRefreshProgress(next, pullThresholdPx)
                 pullScope.launch {
-                    if (!isRefreshingState.value) pullToRefreshState.snapTo(fraction)
+                    if (!isRefreshingState.value) {
+                        if (next == 0f) {
+                            pullToRefreshState.animateToHidden()
+                        } else {
+                            pullToRefreshState.snapTo(fraction)
+                        }
+                    }
                 }
+                true
             }
         }
         val releasePull: () -> Unit = {
-            val pulled = wheelPullPx.floatValue
-            wheelPullPx.floatValue = 0f
-            if (pulled > wheelPullThresholdPx && !isRefreshingState.value) {
+            val pulled = pullDistancePx.floatValue
+            pullDistancePx.floatValue = 0f
+            if (pulled > pullTriggerDistancePx && !isRefreshingState.value) {
                 onRefreshState.value()
             } else if (pulled > 0f || pullToRefreshState.distanceFraction > 0f) {
                 pullScope.launch {
@@ -182,7 +207,7 @@ internal fun MyModelListContent(
             }
         }
         val cancelPull: () -> Unit = {
-            wheelPullPx.floatValue = 0f
+            pullDistancePx.floatValue = 0f
             if (pullToRefreshState.distanceFraction > 0f) {
                 pullScope.launch {
                     if (!isRefreshingState.value) pullToRefreshState.animateToHidden()
@@ -191,15 +216,15 @@ internal fun MyModelListContent(
         }
         val link = scrollLink
         if (link != null) {
-            link.wheelPullDelta = onWheelDelta
-            link.releaseWheelPull = releasePull
-            link.cancelWheelPull = cancelPull
+            link.pullDelta = onPullDelta
+            link.releasePull = releasePull
+            link.cancelPull = cancelPull
         }
         onDispose {
             if (link != null) {
-                if (link.wheelPullDelta === onWheelDelta) link.wheelPullDelta = null
-                if (link.releaseWheelPull === releasePull) link.releaseWheelPull = null
-                if (link.cancelWheelPull === cancelPull) link.cancelWheelPull = null
+                if (link.pullDelta === onPullDelta) link.pullDelta = null
+                if (link.releasePull === releasePull) link.releasePull = null
+                if (link.cancelPull === cancelPull) link.cancelPull = null
             }
         }
     }

@@ -315,7 +315,7 @@ private fun AppRootShell(
             slideHolder.wheelIdleJob = scope.launch {
                 delay(TopBarWheelIdleMillis)
                 slideHolder.wheelGestureActive = false
-                scrollLink?.releaseWheelPull?.invoke()
+                scrollLink?.releasePull?.invoke()
                 snapTopBar()
             }
         }
@@ -364,7 +364,7 @@ private fun AppRootShell(
                     return Velocity.Zero
                 }
                 slideHolder.wheelGestureActive = false
-                scrollLink?.cancelWheelPull?.invoke()
+                scrollLink?.cancelPull?.invoke()
                 slideHolder.cancelWheelIdle()
                 snapTopBar()
                 return Velocity.Zero
@@ -440,30 +440,35 @@ private fun AppRootShell(
     ) {
         { dy ->
             if (dy != 0f) {
-                val consumed = scrollLink?.scrollState?.dispatchRawDelta(-dy) ?: 0f
-                val topBarDelta = when {
-                    consumed != 0f -> -consumed
-                    dy > 0f -> dy
-                    else -> 0f
-                }
-                if (topBarDelta != 0f) {
-                    val maxSlide = slideHolder.heightPx
-                    if (maxSlide > 0f) {
-                        headerSlideOffset.floatValue = TopBarSlide.clampOffset(
-                            headerSlideOffset.floatValue,
-                            topBarDelta,
-                            maxSlide,
-                        )
+                val pullHandled = dy < 0f && scrollLink?.pullDelta?.invoke(dy) == true
+                if (!pullHandled) {
+                    val consumed = scrollLink?.scrollState?.dispatchRawDelta(-dy) ?: 0f
+                    val remaining = if (dy > 0f) dy + consumed else 0f
+                    val pulled = remaining > 0f && scrollLink?.pullDelta?.invoke(remaining) == true
+                    val topBarDelta = when {
+                        consumed != 0f -> -consumed
+                        !pulled && dy > 0f -> dy
+                        else -> 0f
                     }
-                }
-                when (barVisibility.onScrollDelta(-consumed, isBottomBarForm)) {
-                    BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
-                        scope.launch { navState.hide() }
+                    if (topBarDelta != 0f) {
+                        val maxSlide = slideHolder.heightPx
+                        if (maxSlide > 0f) {
+                            headerSlideOffset.floatValue = TopBarSlide.clampOffset(
+                                headerSlideOffset.floatValue,
+                                topBarDelta,
+                                maxSlide,
+                            )
+                        }
                     }
-                    BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
-                        scope.launch { navState.show() }
+                    when (barVisibility.onScrollDelta(-consumed, isBottomBarForm)) {
+                        BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
+                            scope.launch { navState.hide() }
+                        }
+                        BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
+                            scope.launch { navState.show() }
+                        }
+                        BarVisibilitySignal.Reset, null -> Unit
                     }
-                    BarVisibilitySignal.Reset, null -> Unit
                 }
             }
         }
@@ -477,7 +482,7 @@ private fun AppRootShell(
         if (resetTabIndex == currentTabIndex) return@LaunchedEffect
         resetTabIndex = currentTabIndex
         slideHolder.wheelGestureActive = false
-        scrollLink?.cancelWheelPull?.invoke()
+        scrollLink?.cancelPull?.invoke()
         slideHolder.cancelWheelIdle()
         slideHolder.ignoreStaleScroll = true
         barVisibility.onTabSwitch()
@@ -510,7 +515,7 @@ private fun AppRootShell(
         // (onScrollDelta only clears while not in the bottom bar form)
         barVisibility.onScrollDelta(0f, isBottomBarForm = false)
         slideHolder.wheelGestureActive = false
-        scrollLink?.cancelWheelPull?.invoke()
+        scrollLink?.cancelPull?.invoke()
         slideHolder.cancelWheelIdle()
         slideHolder.cancelAnimation()
         headerSlideOffset.floatValue = 0f
@@ -574,15 +579,15 @@ private fun AppRootShell(
                                         // list's mouse-wheel logic drops it at the top in some
                                         // builds instead of forwarding to nested scroll, so feed
                                         // the pull directly from the pointer event.
-                                        scrollLink?.wheelPullDelta?.invoke(-scrollDeltaY * wheelScrollFactorPx)
+                                        scrollLink?.pullDelta?.invoke(-scrollDeltaY * wheelScrollFactorPx)
                                     } else if (scrollDeltaY > 0f) {
-                                        scrollLink?.cancelWheelPull?.invoke()
+                                        scrollLink?.cancelPull?.invoke()
                                     }
                                     scheduleWheelSnap()
                                 }
                                 PointerEventType.Press -> {
                                     slideHolder.wheelGestureActive = false
-                                    scrollLink?.cancelWheelPull?.invoke()
+                                    scrollLink?.cancelPull?.invoke()
                                     slideHolder.cancelWheelIdle()
                                     val mouseChange = event.changes.firstOrNull { it.type == PointerType.Mouse }
                                     val topBarBottom = headerSlideOffset.floatValue + slideHolder.heightPx
@@ -625,7 +630,10 @@ private fun AppRootShell(
                                 }
                                 PointerEventType.Release -> {
                                     if (mouseDown) {
-                                        if (mouseDragging) snapTopBar()
+                                        if (mouseDragging) {
+                                            scrollLink?.releasePull?.invoke()
+                                            snapTopBar()
+                                        }
                                         mouseDown = false
                                         mouseDragging = false
                                     }
