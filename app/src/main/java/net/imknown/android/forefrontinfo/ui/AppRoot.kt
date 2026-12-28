@@ -114,6 +114,9 @@ private class TopBarSlideHolder {
     // The tab-switch return animation is the only animation that must ignore leftover fling
     // events from the old page; UserInput still cancels it so the finger can take over.
     var tabReturnJob: Job? = null
+    // After a tab switch, non-UserInput scroll events still arriving belong to the outgoing
+    // page's fling while it detaches; ignore them for both bars until the next real user scroll.
+    var ignoreStaleScroll: Boolean = false
     val isTabReturnInProgress: Boolean get() = tabReturnJob?.isActive == true
     // Previews only: applies the collapsed start once the block height is known
     var previewCollapseApplied: Boolean = false
@@ -251,9 +254,11 @@ private fun AppRootShell(
     val headerSlideConnection = remember(slideHolder, headerSlideOffset, scrollLink, scope) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                // Only a finger drag should cancel a running animation; fling events from an old
-                // page still settling after a tab switch must not cancel the 260ms return.
+                // Only a finger drag should cancel a running animation and clear the old-page
+                // fling guard; fling events from an old page still settling after a tab switch
+                // must not cancel the 260ms return.
                 if (source == NestedScrollSource.UserInput) {
+                    slideHolder.ignoreStaleScroll = false
                     slideHolder.cancelAnimation()
                 }
                 return Offset.Zero
@@ -264,9 +269,10 @@ private fun AppRootShell(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                if (slideHolder.isTabReturnInProgress && source != NestedScrollSource.UserInput) {
+                if (slideHolder.ignoreStaleScroll && source != NestedScrollSource.UserInput) {
                     return Offset.Zero
                 }
+                slideHolder.ignoreStaleScroll = false
                 val maxSlide = slideHolder.heightPx
                 if (maxSlide <= 0f) return Offset.Zero
                 val delta = TopBarSlide.dragDelta(consumed.y, available.y)
@@ -277,11 +283,17 @@ private fun AppRootShell(
             }
 
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                if (slideHolder.ignoreStaleScroll || slideHolder.isTabReturnInProgress) {
+                    return Velocity.Zero
+                }
                 val maxSlide = slideHolder.heightPx
                 if (maxSlide <= 0f) return Velocity.Zero
                 val start = headerSlideOffset.floatValue
                 if (start >= 0f || start <= -maxSlide) return Velocity.Zero
                 val target = TopBarSlide.snapTarget(start, maxSlide)
+                // Only one snap/return animation may write the offset at a time.
+                slideHolder.animJob?.cancel()
+                slideHolder.animJob = null
                 val job = scope.launch {
                     var lastApplied = start
                     animate(
@@ -309,8 +321,15 @@ private fun AppRootShell(
 
     // hide()/show()/snapTo() are suspend functions and the scroll callback is not a suspend
     // context, so they go through scope.launch
-    val bottomBarScrollConnection = remember(barVisibility, navState, isBottomBarForm) {
+    val bottomBarScrollConnection = remember(barVisibility, navState, isBottomBarForm, slideHolder) {
         object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput) {
+                    slideHolder.ignoreStaleScroll = false
+                }
+                return Offset.Zero
+            }
+
             // Watches the direction only and never consumes an offset (returns Offset.Zero): the
             // top bar, pull-to-refresh and the lists keep their own deltas
             override fun onPostScroll(
@@ -318,6 +337,10 @@ private fun AppRootShell(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
+                if (slideHolder.ignoreStaleScroll && source != NestedScrollSource.UserInput) {
+                    return Offset.Zero
+                }
+                slideHolder.ignoreStaleScroll = false
                 when (barVisibility.onScrollDelta(consumed.y, isBottomBarForm)) {
                     BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
                         // De-duplicates against the library's targetValue; a local boolean copy would drift from it
@@ -340,6 +363,7 @@ private fun AppRootShell(
     LaunchedEffect(currentTabIndex) {
         if (resetTabIndex == currentTabIndex) return@LaunchedEffect
         resetTabIndex = currentTabIndex
+        slideHolder.ignoreStaleScroll = true
         barVisibility.onTabSwitch()
         slideHolder.cancelAnimation()
         // Tab switch keeps the smooth animation back to fully expanded (top bar only)

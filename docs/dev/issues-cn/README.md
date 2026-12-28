@@ -152,8 +152,8 @@
   [#33 Unknown 渲染红色](archived/07-UI与无障碍/33-Unknown渲染红色.md) ·  
   [#35 onBack 矛盾 (有意接受)](archived/07-UI与无障碍/35-onBack矛盾.md) ·  
   [#36 单选项缺语义 (radio 语义补齐)](archived/07-UI与无障碍/36-单选项缺a11y语义.md) ·  
-  [#41 图标 fillColor (tint 依赖留痕)](archived/07-UI与无障碍/41-图标fillColor硬编码.md) ·  
   [#38 工具栏不随滚动隐藏](archived/07-UI与无障碍/38-工具栏不随滚动隐藏.md) ·  
+  [#41 图标 fillColor (tint 依赖留痕)](archived/07-UI与无障碍/41-图标fillColor硬编码.md) ·  
   [#48 命名与实际对不上](archived/08-反模式与卫生/48-命名漂移.md)  
   · [#49 lint 死资源 (7 删 2 留)](archived/08-反模式与卫生/49-lint死资源.md) ·  
   [#53 Compose 开关 (扩展声明)](archived/09-构建与CI/53-Compose开关.md) ·  

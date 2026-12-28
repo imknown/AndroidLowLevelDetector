@@ -35,7 +35,7 @@
 4. Style API 跟进: 活 (现登记为 [#60](../../../dev/issues-cn/07-UI与无障碍/60-StyleAPI跟进.md); foundation 1.13 重构后从零立项).
 5. 设置存储现代化: 吸收进 AR-02 → 后成 issues-cn #08/#10 → settings-ssot 任务完成 (兄弟 spec).
 6. 自适应导航: 吸收进 R2 (现 [#39](../../../dev/issues-cn/07-UI与无障碍/39-无自适应布局.md)).
-7. 底栏随滚动隐藏: 吸收进 R1 / FR-12 (现 [#38](../../../dev/issues-cn/07-UI与无障碍/38-工具栏不随滚动隐藏.md)).
+7. 底栏随滚动隐藏: 吸收进 R1 / FR-12 (现 [#38](../../../dev/issues-cn/archived/07-UI与无障碍/38-工具栏不随滚动隐藏.md)).
 8. 测试基建: 吸收进 AR-16 / A6 (现 [#06](../../../dev/issues-cn/01-架构与分层/06-技术栈缺口.md) +  
    [#50](../../../dev/issues-cn/archived/09-构建与CI/50-CI只编译不测试.md)).
 
