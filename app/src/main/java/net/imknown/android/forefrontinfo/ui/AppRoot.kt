@@ -44,6 +44,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -63,6 +66,7 @@ import androidx.navigation3.ui.NavDisplay
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.base.ScrollBarMode
@@ -107,16 +111,24 @@ private val BottomBarScrollThreshold = 24.dp
 private const val TopBarSnapDurationMillis = 200
 private const val TopBarReturnDurationMillis = 260
 
+// Mouse wheel stops do not dispatch onPostFling when the list fling behavior is not triggered by
+// wheel, so wait for this quiet period after the last Scroll pointer event before snapping.
+private const val TopBarWheelIdleMillis = 180L
+
 // Plain holder for the shell's top bar block measurements and the running slide animation handle
 private class TopBarSlideHolder {
     var heightPx: Float = 0f
     var animJob: Job? = null
+    var wheelIdleJob: Job? = null
     // The tab-switch return animation is the only animation that must ignore leftover fling
-    // events from the old page; UserInput still cancels it so the finger can take over.
+    // events from the old page; UserInput still cancels it so the finger or wheel can take over.
     var tabReturnJob: Job? = null
     // After a tab switch, non-UserInput scroll events still arriving belong to the outgoing
     // page's fling while it detaches; ignore them for both bars until the next real user scroll.
     var ignoreStaleScroll: Boolean = false
+    // True after a Scroll pointer event and cleared on Press, so wheel-generated post-scroll
+    // deltas keep pushing the idle timeout out until the wheel really stops.
+    var wheelGestureActive: Boolean = false
     val isTabReturnInProgress: Boolean get() = tabReturnJob?.isActive == true
     // Previews only: applies the collapsed start once the block height is known
     var previewCollapseApplied: Boolean = false
@@ -126,6 +138,11 @@ private class TopBarSlideHolder {
         animJob = null
         tabReturnJob?.cancel()
         tabReturnJob = null
+    }
+
+    fun cancelWheelIdle() {
+        wheelIdleJob?.cancel()
+        wheelIdleJob = null
     }
 }
 
@@ -247,16 +264,64 @@ private fun AppRootShell(
     val slideHolder = remember { TopBarSlideHolder() }
     val scope = rememberCoroutineScope()
 
+    // Nearest-edge snap shared by finger release and the mouse-wheel idle timeout. Starting a
+    // new snap cancels any older snap; a tab return animation holds its own job and blocks
+    // snapping while active.
+    val snapTopBar: () -> Unit = remember(slideHolder, headerSlideOffset, scrollLink, scope) {
+        {
+            if (!slideHolder.ignoreStaleScroll && !slideHolder.isTabReturnInProgress) {
+                val maxSlide = slideHolder.heightPx
+                if (maxSlide > 0f) {
+                    val start = headerSlideOffset.floatValue
+                    if (start < 0f && start > -maxSlide) {
+                        val target = TopBarSlide.snapTarget(start, maxSlide)
+                        // Only one snap/return animation may write the offset at a time.
+                        slideHolder.animJob?.cancel()
+                        slideHolder.animJob = null
+                        val job = scope.launch {
+                            var lastApplied = start
+                            animate(
+                                initialValue = start,
+                                targetValue = target,
+                                animationSpec = tween(durationMillis = TopBarSnapDurationMillis),
+                            ) { value, _ ->
+                                val delta = value - lastApplied
+                                lastApplied = value
+                                headerSlideOffset.floatValue = value
+                                scrollLink?.scrollState?.dispatchRawDelta(-delta)
+                            }
+                        }
+                        slideHolder.animJob = job
+                    }
+                }
+            }
+        }
+    }
+
+    // Wheel scrolling arrives as UserInput but its stop callback skips onPostFling, so wait for a
+    // short quiet period after the last Scroll pointer event and snap then. Touch drags never arm
+    // this timer; a Press cancels a pending wheel snap before the finger takes over.
+    val scheduleWheelSnap: () -> Unit = remember(slideHolder, scope, snapTopBar) {
+        {
+            slideHolder.cancelWheelIdle()
+            slideHolder.wheelIdleJob = scope.launch {
+                delay(TopBarWheelIdleMillis)
+                slideHolder.wheelGestureActive = false
+                snapTopBar()
+            }
+        }
+    }
+
     // List-header slide connection: the top bar block translates 1:1 by the scroll delta the
     // nested scroll chain delivered; on release it snaps to the nearest edge and the snap
     // animation scrolls the current list by the same amount so the two stay one piece; starting
     // a scroll cancels the running snap or return animation
-    val headerSlideConnection = remember(slideHolder, headerSlideOffset, scrollLink, scope) {
+    val headerSlideConnection = remember(slideHolder, headerSlideOffset, scrollLink, snapTopBar, scheduleWheelSnap) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                // Only a finger drag should cancel a running animation and clear the old-page
-                // fling guard; fling events from an old page still settling after a tab switch
-                // must not cancel the 260ms return.
+                // Only a finger/wheel drag should cancel a running animation and clear the
+                // old-page fling guard; fling events from an old page still settling after a tab
+                // switch must not cancel the 260ms return.
                 if (source == NestedScrollSource.UserInput) {
                     slideHolder.ignoreStaleScroll = false
                     slideHolder.cancelAnimation()
@@ -278,6 +343,9 @@ private fun AppRootShell(
                 val delta = TopBarSlide.dragDelta(consumed.y, available.y)
                 if (delta != 0f) {
                     headerSlideOffset.floatValue = TopBarSlide.clampOffset(headerSlideOffset.floatValue, delta, maxSlide)
+                    if (slideHolder.wheelGestureActive && source == NestedScrollSource.UserInput) {
+                        scheduleWheelSnap()
+                    }
                 }
                 return Offset.Zero
             }
@@ -286,28 +354,9 @@ private fun AppRootShell(
                 if (slideHolder.ignoreStaleScroll || slideHolder.isTabReturnInProgress) {
                     return Velocity.Zero
                 }
-                val maxSlide = slideHolder.heightPx
-                if (maxSlide <= 0f) return Velocity.Zero
-                val start = headerSlideOffset.floatValue
-                if (start >= 0f || start <= -maxSlide) return Velocity.Zero
-                val target = TopBarSlide.snapTarget(start, maxSlide)
-                // Only one snap/return animation may write the offset at a time.
-                slideHolder.animJob?.cancel()
-                slideHolder.animJob = null
-                val job = scope.launch {
-                    var lastApplied = start
-                    animate(
-                        initialValue = start,
-                        targetValue = target,
-                        animationSpec = tween(durationMillis = TopBarSnapDurationMillis),
-                    ) { value, _ ->
-                        val delta = value - lastApplied
-                        lastApplied = value
-                        headerSlideOffset.floatValue = value
-                        scrollLink?.scrollState?.dispatchRawDelta(-delta)
-                    }
-                }
-                slideHolder.animJob = job
+                slideHolder.wheelGestureActive = false
+                slideHolder.cancelWheelIdle()
+                snapTopBar()
                 return Velocity.Zero
             }
         }
@@ -363,6 +412,8 @@ private fun AppRootShell(
     LaunchedEffect(currentTabIndex) {
         if (resetTabIndex == currentTabIndex) return@LaunchedEffect
         resetTabIndex = currentTabIndex
+        slideHolder.wheelGestureActive = false
+        slideHolder.cancelWheelIdle()
         slideHolder.ignoreStaleScroll = true
         barVisibility.onTabSwitch()
         slideHolder.cancelAnimation()
@@ -393,6 +444,8 @@ private fun AppRootShell(
         // Drop a same-direction sum left over from the other form: it says nothing about this one
         // (onScrollDelta only clears while not in the bottom bar form)
         barVisibility.onScrollDelta(0f, isBottomBarForm = false)
+        slideHolder.wheelGestureActive = false
+        slideHolder.cancelWheelIdle()
         slideHolder.cancelAnimation()
         headerSlideOffset.floatValue = 0f
         if (!isBottomBarForm) {
@@ -420,6 +473,28 @@ private fun AppRootShell(
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
+                .pointerInput(slideHolder, scheduleWheelSnap) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            when (event.type) {
+                                PointerEventType.Scroll -> {
+                                    // A real wheel gesture is user input: it clears the old-page
+                                    // guard, cancels any snap/return, and arms the idle snap.
+                                    slideHolder.ignoreStaleScroll = false
+                                    slideHolder.wheelGestureActive = true
+                                    slideHolder.cancelAnimation()
+                                    scheduleWheelSnap()
+                                }
+                                PointerEventType.Press -> {
+                                    slideHolder.wheelGestureActive = false
+                                    slideHolder.cancelWheelIdle()
+                                }
+                                else -> Unit
+                            }
+                        }
+                    }
+                }
                 .nestedScroll(headerSlideConnection)
                 .nestedScroll(bottomBarScrollConnection),
             topBar = {
