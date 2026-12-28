@@ -1,6 +1,8 @@
 package net.imknown.android.forefrontinfo.ui
 
 import android.content.res.Configuration
+import android.os.Build
+import android.view.ViewConfiguration
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -9,6 +11,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -46,10 +49,14 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.areAnyPressed
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,6 +71,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlin.math.abs
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -307,6 +315,7 @@ private fun AppRootShell(
             slideHolder.wheelIdleJob = scope.launch {
                 delay(TopBarWheelIdleMillis)
                 slideHolder.wheelGestureActive = false
+                scrollLink?.releaseWheelPull?.invoke()
                 snapTopBar()
             }
         }
@@ -355,6 +364,7 @@ private fun AppRootShell(
                     return Velocity.Zero
                 }
                 slideHolder.wheelGestureActive = false
+                scrollLink?.cancelWheelPull?.invoke()
                 slideHolder.cancelWheelIdle()
                 snapTopBar()
                 return Velocity.Zero
@@ -364,6 +374,17 @@ private fun AppRootShell(
 
     // Built once per density: the threshold is in pixels
     val density = LocalDensity.current
+    // Pixel distance one wheel unit scrolls; matches foundation's AndroidScrollConfig so the
+    // pull-to-refresh threshold and progress use the same pixels as touch.
+    val view = LocalView.current
+    val wheelScrollFactorPx = remember(view, density) {
+        val configuration = ViewConfiguration.get(view.context)
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.O) {
+            configuration.scaledVerticalScrollFactor
+        } else {
+            with(density) { 64.dp.toPx() }
+        }
+    }
     val barVisibility = remember(density) {
         BarVisibilityState(with(density) { BottomBarScrollThreshold.toPx() })
     }
@@ -405,6 +426,49 @@ private fun AppRootShell(
         }
     }
 
+    // Compose foundation deliberately excludes PointerType.Mouse from Scrollable's own drag
+    // detector (AbstractScrollableNode.CanDragCalculation), so a primary-button mouse drag is
+    // translated here into raw list scrolling plus the same top bar and bottom bar rules.
+    val onMouseDragDelta: (Float) -> Unit = remember(
+        slideHolder,
+        headerSlideOffset,
+        scrollLink,
+        barVisibility,
+        navState,
+        scope,
+        isBottomBarForm,
+    ) {
+        { dy ->
+            if (dy != 0f) {
+                val consumed = scrollLink?.scrollState?.dispatchRawDelta(-dy) ?: 0f
+                val topBarDelta = when {
+                    consumed != 0f -> -consumed
+                    dy > 0f -> dy
+                    else -> 0f
+                }
+                if (topBarDelta != 0f) {
+                    val maxSlide = slideHolder.heightPx
+                    if (maxSlide > 0f) {
+                        headerSlideOffset.floatValue = TopBarSlide.clampOffset(
+                            headerSlideOffset.floatValue,
+                            topBarDelta,
+                            maxSlide,
+                        )
+                    }
+                }
+                when (barVisibility.onScrollDelta(-consumed, isBottomBarForm)) {
+                    BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
+                        scope.launch { navState.hide() }
+                    }
+                    BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
+                        scope.launch { navState.show() }
+                    }
+                    BarVisibilitySignal.Reset, null -> Unit
+                }
+            }
+        }
+    }
+
     // Both resets run only on a real change. A restore (rotation, process death) composes this
     // shell from scratch with the tab index and the form already restored by rememberSaveable;
     // an unguarded LaunchedEffect would reset there too and undo the bar state it just brought back.
@@ -413,6 +477,7 @@ private fun AppRootShell(
         if (resetTabIndex == currentTabIndex) return@LaunchedEffect
         resetTabIndex = currentTabIndex
         slideHolder.wheelGestureActive = false
+        scrollLink?.cancelWheelPull?.invoke()
         slideHolder.cancelWheelIdle()
         slideHolder.ignoreStaleScroll = true
         barVisibility.onTabSwitch()
@@ -445,6 +510,7 @@ private fun AppRootShell(
         // (onScrollDelta only clears while not in the bottom bar form)
         barVisibility.onScrollDelta(0f, isBottomBarForm = false)
         slideHolder.wheelGestureActive = false
+        scrollLink?.cancelWheelPull?.invoke()
         slideHolder.cancelWheelIdle()
         slideHolder.cancelAnimation()
         headerSlideOffset.floatValue = 0f
@@ -473,10 +539,23 @@ private fun AppRootShell(
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(slideHolder, scheduleWheelSnap) {
+                .pointerInput(
+                    slideHolder,
+                    scheduleWheelSnap,
+                    onMouseDragDelta,
+                    snapTopBar,
+                    scrollLink,
+                    scope,
+                    wheelScrollFactorPx,
+                ) {
                     awaitPointerEventScope {
+                        var mouseDown = false
+                        var mouseDragging = false
+                        var mouseDownY = 0f
+                        var mouseLastY = 0f
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val primaryMouseButton = event.buttons.isPrimaryPressed || !event.buttons.areAnyPressed
                             when (event.type) {
                                 PointerEventType.Scroll -> {
                                     // A real wheel gesture is user input: it clears the old-page
@@ -484,11 +563,72 @@ private fun AppRootShell(
                                     slideHolder.ignoreStaleScroll = false
                                     slideHolder.wheelGestureActive = true
                                     slideHolder.cancelAnimation()
+                                    val scrollDeltaY = event.changes
+                                        .firstOrNull { it.type == PointerType.Mouse }
+                                        ?.scrollDelta?.y
+                                        ?: event.changes.firstOrNull { it.scrollDelta.y != 0f }
+                                            ?.scrollDelta?.y
+                                        ?: 0f
+                                    if (scrollDeltaY < 0f) {
+                                        // Negative wheel delta is the pull-down direction; the
+                                        // list's mouse-wheel logic drops it at the top in some
+                                        // builds instead of forwarding to nested scroll, so feed
+                                        // the pull directly from the pointer event.
+                                        scrollLink?.wheelPullDelta?.invoke(-scrollDeltaY * wheelScrollFactorPx)
+                                    } else if (scrollDeltaY > 0f) {
+                                        scrollLink?.cancelWheelPull?.invoke()
+                                    }
                                     scheduleWheelSnap()
                                 }
                                 PointerEventType.Press -> {
                                     slideHolder.wheelGestureActive = false
+                                    scrollLink?.cancelWheelPull?.invoke()
                                     slideHolder.cancelWheelIdle()
+                                    val mouseChange = event.changes.firstOrNull { it.type == PointerType.Mouse }
+                                    val topBarBottom = headerSlideOffset.floatValue + slideHolder.heightPx
+                                    if (
+                                        mouseChange != null &&
+                                        primaryMouseButton &&
+                                        mouseChange.position.y >= topBarBottom &&
+                                        scrollLink?.scrollState != null
+                                    ) {
+                                        mouseDown = true
+                                        mouseDragging = false
+                                        mouseDownY = mouseChange.position.y
+                                        mouseLastY = mouseDownY
+                                        slideHolder.ignoreStaleScroll = false
+                                        slideHolder.cancelAnimation()
+                                        scope.launch {
+                                            scrollLink?.scrollState?.scroll(MutatePriority.UserInput) {}
+                                        }
+                                    }
+                                }
+                                PointerEventType.Move -> {
+                                    val mouseChange = event.changes.firstOrNull { it.type == PointerType.Mouse }
+                                    if (mouseDown && mouseChange != null && primaryMouseButton && mouseChange.pressed) {
+                                        val y = mouseChange.position.y
+                                        if (!mouseDragging) {
+                                            if (abs(y - mouseDownY) > 0.5f) {
+                                                mouseDragging = true
+                                                mouseLastY = mouseDownY
+                                            }
+                                        }
+                                        if (mouseDragging) {
+                                            val dy = y - mouseLastY
+                                            mouseLastY = y
+                                            if (dy != 0f) {
+                                                onMouseDragDelta(dy)
+                                                mouseChange.consume()
+                                            }
+                                        }
+                                    }
+                                }
+                                PointerEventType.Release -> {
+                                    if (mouseDown) {
+                                        if (mouseDragging) snapTopBar()
+                                        mouseDown = false
+                                        mouseDragging = false
+                                    }
                                 }
                                 else -> Unit
                             }

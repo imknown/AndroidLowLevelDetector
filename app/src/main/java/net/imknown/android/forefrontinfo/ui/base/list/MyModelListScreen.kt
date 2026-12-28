@@ -24,9 +24,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,6 +40,7 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.base.ScrollBarMode
 import net.imknown.android.forefrontinfo.ui.theme.AppTheme
@@ -61,6 +67,12 @@ val LocalShellContentPadding: ProvidableCompositionLocal<PaddingValues> =
 // one explicit owner and avoids adding a new lint baseline entry.
 class ShellListScrollLink {
     var scrollState: ScrollableState? = null
+    // Set by the shell during a real mouse-wheel gesture. Pull-to-refresh pages take the
+    // pull-down delta from pointer events because the list's wheel handling can drop reverse
+    // wheel events at the top before nested scroll sees them.
+    var wheelPullDelta: ((deltaPx: Float) -> Unit)? = null
+    var releaseWheelPull: (() -> Unit)? = null
+    var cancelWheelPull: (() -> Unit)? = null
 }
 
 /**
@@ -128,6 +140,67 @@ internal fun MyModelListContent(
         if (scrollLink != null) scrollLink.scrollState = listState
         onDispose {
             if (scrollLink?.scrollState === listState) scrollLink.scrollState = null
+        }
+    }
+
+    // The list's mouse-wheel logic can drop reverse wheel deltas at the top before nested scroll
+    // sees them and before any release; the shell forwards wheel pull pixels from pointer events.
+    val pullScope = rememberCoroutineScope()
+    val wheelPullPx = remember { mutableFloatStateOf(0f) }
+    val isRefreshingState = rememberUpdatedState(isRefreshing)
+    val onRefreshState = rememberUpdatedState(onRefresh)
+    val wheelPullThresholdPx = with(LocalDensity.current) {
+        // PullToRefreshModifierNode applies DragMultiplier = 0.5 before comparing to threshold.
+        PullToRefreshDefaults.PositionalThreshold.toPx() * 2f
+    }
+    DisposableEffect(scrollLink, wheelPullThresholdPx) {
+        val onWheelDelta: (Float) -> Unit = { deltaPx ->
+            if (isRefreshingState.value || listState.canScrollBackward) {
+                if (wheelPullPx.floatValue != 0f) {
+                    wheelPullPx.floatValue = 0f
+                    pullScope.launch {
+                        if (!isRefreshingState.value) pullToRefreshState.animateToHidden()
+                    }
+                }
+            } else {
+                wheelPullPx.floatValue += deltaPx
+                val fraction = (wheelPullPx.floatValue / wheelPullThresholdPx).coerceAtMost(1f)
+                pullScope.launch {
+                    if (!isRefreshingState.value) pullToRefreshState.snapTo(fraction)
+                }
+            }
+        }
+        val releasePull: () -> Unit = {
+            val pulled = wheelPullPx.floatValue
+            wheelPullPx.floatValue = 0f
+            if (pulled > wheelPullThresholdPx && !isRefreshingState.value) {
+                onRefreshState.value()
+            } else if (pulled > 0f || pullToRefreshState.distanceFraction > 0f) {
+                pullScope.launch {
+                    if (!isRefreshingState.value) pullToRefreshState.animateToHidden()
+                }
+            }
+        }
+        val cancelPull: () -> Unit = {
+            wheelPullPx.floatValue = 0f
+            if (pullToRefreshState.distanceFraction > 0f) {
+                pullScope.launch {
+                    if (!isRefreshingState.value) pullToRefreshState.animateToHidden()
+                }
+            }
+        }
+        val link = scrollLink
+        if (link != null) {
+            link.wheelPullDelta = onWheelDelta
+            link.releaseWheelPull = releasePull
+            link.cancelWheelPull = cancelPull
+        }
+        onDispose {
+            if (link != null) {
+                if (link.wheelPullDelta === onWheelDelta) link.wheelPullDelta = null
+                if (link.releaseWheelPull === releasePull) link.releaseWheelPull = null
+                if (link.cancelWheelPull === cancelPull) link.cancelWheelPull = null
+            }
         }
     }
 
