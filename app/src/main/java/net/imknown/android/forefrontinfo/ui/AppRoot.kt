@@ -111,8 +111,19 @@ private const val TopBarReturnDurationMillis = 260
 private class TopBarSlideHolder {
     var heightPx: Float = 0f
     var animJob: Job? = null
+    // The tab-switch return animation is the only animation that must ignore leftover fling
+    // events from the old page; UserInput still cancels it so the finger can take over.
+    var tabReturnJob: Job? = null
+    val isTabReturnInProgress: Boolean get() = tabReturnJob?.isActive == true
     // Previews only: applies the collapsed start once the block height is known
     var previewCollapseApplied: Boolean = false
+
+    fun cancelAnimation() {
+        animJob?.cancel()
+        animJob = null
+        tabReturnJob?.cancel()
+        tabReturnJob = null
+    }
 }
 
 /**
@@ -240,8 +251,11 @@ private fun AppRootShell(
     val headerSlideConnection = remember(slideHolder, headerSlideOffset, scrollLink, scope) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                slideHolder.animJob?.cancel()
-                slideHolder.animJob = null
+                // Only a finger drag should cancel a running animation; fling events from an old
+                // page still settling after a tab switch must not cancel the 260ms return.
+                if (source == NestedScrollSource.UserInput) {
+                    slideHolder.cancelAnimation()
+                }
                 return Offset.Zero
             }
 
@@ -250,6 +264,9 @@ private fun AppRootShell(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
+                if (slideHolder.isTabReturnInProgress && source != NestedScrollSource.UserInput) {
+                    return Offset.Zero
+                }
                 val maxSlide = slideHolder.heightPx
                 if (maxSlide <= 0f) return Offset.Zero
                 val delta = TopBarSlide.dragDelta(consumed.y, available.y)
@@ -324,8 +341,7 @@ private fun AppRootShell(
         if (resetTabIndex == currentTabIndex) return@LaunchedEffect
         resetTabIndex = currentTabIndex
         barVisibility.onTabSwitch()
-        slideHolder.animJob?.cancel()
-        slideHolder.animJob = null
+        slideHolder.cancelAnimation()
         // Tab switch keeps the smooth animation back to fully expanded (top bar only)
         val startOffset = headerSlideOffset.floatValue
         if (startOffset != 0f) {
@@ -339,7 +355,10 @@ private fun AppRootShell(
                 }
             }
             slideHolder.animJob = job
+            slideHolder.tabReturnJob = job
             job.join()
+            if (slideHolder.animJob === job) slideHolder.animJob = null
+            if (slideHolder.tabReturnJob === job) slideHolder.tabReturnJob = null
         }
         if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) navState.show()
     }
@@ -350,8 +369,7 @@ private fun AppRootShell(
         // Drop a same-direction sum left over from the other form: it says nothing about this one
         // (onScrollDelta only clears while not in the bottom bar form)
         barVisibility.onScrollDelta(0f, isBottomBarForm = false)
-        slideHolder.animJob?.cancel()
-        slideHolder.animJob = null
+        slideHolder.cancelAnimation()
         headerSlideOffset.floatValue = 0f
         if (!isBottomBarForm) {
             // A hidden bottom bar must not carry over into the rail form, where it would slide the rail out too
