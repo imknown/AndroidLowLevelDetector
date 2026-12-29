@@ -343,6 +343,11 @@ fun AppTheme(
             val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
             controller.isAppearanceLightStatusBars = !darkTheme // light theme -> dark icons
             controller.isAppearanceLightNavigationBars = !darkTheme
+            // enableEdgeToEdge re-enables the navigation bar contrast scrim on configuration
+            // changes when SystemBarStyle.auto is used, so turn it off after every recomposition.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                activity.window.isNavigationBarContrastEnforced = false
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 activity.window.insetsController?.setSystemBarsAppearance(
                     if (!darkTheme) WindowInsetsController.APPEARANCE_LIGHT_CAPTION_BARS else 0,
