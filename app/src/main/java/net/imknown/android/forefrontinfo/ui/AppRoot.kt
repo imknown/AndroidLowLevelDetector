@@ -369,7 +369,6 @@ private fun AppRootShell(
         }
     }
 
-    // Pure direction logic with no threshold, matching the View-era HideBottomViewOnScrollBehavior
     val density = LocalDensity.current
     // Pixel distance one wheel unit scrolls; matches foundation's AndroidScrollConfig so the
     // pull-to-refresh threshold and progress use the same pixels as touch.
@@ -382,6 +381,7 @@ private fun AppRootShell(
             with(density) { 64.dp.toPx() }
         }
     }
+    // Pure direction logic with no threshold, matching the View-era HideBottomViewOnScrollBehavior
     val barVisibility = remember { BarVisibilityState() }
 
     // hide()/show()/snapTo() are suspend functions and the scroll callback is not a suspend
