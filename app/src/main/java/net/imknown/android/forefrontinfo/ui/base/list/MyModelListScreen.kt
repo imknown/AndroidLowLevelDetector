@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -72,7 +72,7 @@ val LocalShellContentPadding: ProvidableCompositionLocal<PaddingValues> =
     staticCompositionLocalOf { PaddingValues() }
 
 // Lets the shell scroll the list of the page on screen in step with the top bar's own animation
-// (the snap after the finger lifts). A page registers its scroll state (LazyGridState or
+// (the snap after the finger lifts). A page registers its scroll state (LazyStaggeredGridState or
 // LazyListState) here while composed and clears it on dispose. Passing this down as a parameter
 // instead of another CompositionLocal keeps one explicit owner and avoids adding a new lint
 // baseline entry.
@@ -157,7 +157,7 @@ internal fun MyModelListContent(
     // owning the state and passing it to both PullToRefreshBox and Indicator
     val pullToRefreshState = rememberPullToRefreshState()
 
-    val gridState = rememberLazyGridState()
+    val gridState = rememberLazyStaggeredGridState()
 
     DisposableEffect(scrollLink, gridState) {
         if (scrollLink != null) scrollLink.scrollState = gridState
@@ -248,8 +248,8 @@ internal fun MyModelListContent(
     val horizontalPadding = dimensionResource(R.dimen.item_divider_space_horizontal)
     val verticalPadding = dimensionResource(R.dimen.item_divider_space_vertical)
 
-    // D4: a card keeps focus by model key when the column count changes. The grid may move the
-    // focused card between lines and reset focus, so remember the focused key and the requester
+    // D4: a card keeps focus by model key when the column count changes. The waterfall may move
+    // the focused card between columns and reset focus, so remember the focused key and the requester
     // of every composed card, then ask that card for focus again once the new layout has settled.
     // The key and the previous column count are saveable because a width change recreates the
     // activity; if the card is no longer composed (scrolled away or disposed), the request is
@@ -300,12 +300,12 @@ internal fun MyModelListContent(
                 .fillMaxSize()
                 // Legacy base_list_fragment.xml used colorSurfaceContainer; the page keeps it so the cards
                 // (surfaceBright) stay the lighter layer, as in the system Expressive apps. The background
-                // sits on the outer box so the whole content slot keeps the page color around the capped grid.
+                // sits on the outer box so the whole content slot keeps the page color around the capped waterfall.
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
-            LazyVerticalGrid(
+            LazyVerticalStaggeredGrid(
                 // D2/D4: 1 column on Compact and Medium, 2 on Expanded below 1200dp, 3 from 1200dp up
-                columns = GridCells.Fixed(windowLayout.listColumnCount),
+                columns = StaggeredGridCells.Fixed(windowLayout.listColumnCount),
                 state = gridState,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -326,7 +326,7 @@ internal fun MyModelListContent(
                             Modifier
                         }
                     ),
-                // The grid fills its capped content slot and avoids the bars and system bars purely
+                // The waterfall fills its capped content slot and avoids the bars and system bars purely
                 // through contentPadding: cards scroll into the area behind the bars, the first row stops
                 // below the top bar. The shell's start and end values are passed through as they are.
                 contentPadding = PaddingValues(
@@ -335,9 +335,9 @@ internal fun MyModelListContent(
                     end = shellContentPadding.calculateEndPadding(layoutDirection) + horizontalPadding,
                     bottom = shellContentPadding.calculateBottomPadding() + verticalPadding,
                 ),
-                // Fixed spacing between items (legacy ItemDecoration bottom = spaceV, and the grid's
-                // horizontal gap matches the legacy left/right item decoration = spaceH)
-                verticalArrangement = Arrangement.spacedBy(verticalPadding),
+                // Fixed spacing between items (legacy ItemDecoration bottom = spaceV, and the
+                // waterfall's horizontal gap matches the legacy left/right item decoration = spaceH)
+                verticalItemSpacing = verticalPadding,
                 horizontalArrangement = Arrangement.spacedBy(horizontalPadding),
             ) {
                 items(
@@ -359,7 +359,7 @@ internal fun MyModelListContent(
                     MyModelCard(
                         model,
                         modifier = Modifier
-                            // LazyVerticalGrid counterpart of the legacy RecyclerView item animations
+                            // LazyVerticalStaggeredGrid counterpart of the legacy RecyclerView item animations
                             // (DiffUtil + DefaultItemAnimator): items below glide when something
                             // above moves, appears or changes height. The item's own height
                             // change is animated separately by animateContentSize in MyModelCard.

@@ -145,8 +145,8 @@ internal val previewModels = persistentListOf(
 @Composable
 private fun MyModelCardPreview() {
     AppTheme {
-        // A card always sits in a grid cell, so the standalone preview caps the card column at the
-        // same cell width the list grid gives it at this preview width: the D2 content cap split
+        // A card always sits in a waterfall cell, so the standalone preview caps the card at the
+        // same cell width the list waterfall gives it at this preview width: the D2 content cap split
         // across the current column count, with 12dp design padding on both edges and between cells.
         val layout = currentAppWindowLayout()
         val spacing = dimensionResource(R.dimen.item_divider_space_horizontal)
