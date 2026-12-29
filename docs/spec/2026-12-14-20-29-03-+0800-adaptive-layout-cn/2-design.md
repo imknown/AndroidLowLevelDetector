@@ -24,13 +24,13 @@
   `:547-690` 在固定内容槽里放内层 `Scaffold` 与 `AppShellTopBar()`, `:649-650` 挂顶栏与底栏两个滚动连接 (不额外预留或裁剪 `CaptionBar` 区域), `:550-648` 的 `pointerInput` 观察滚轮并补鼠标左键拖动, `:672-688` 把内层 `Scaffold` 的 `innerPadding` 经 `LocalShellContentPadding` 作为数据交给页面并进滚动容器的 `contentPadding`, 不再用 `Modifier.padding(innerPadding)` 截断内容槽 (D6a 与 D6b 已落地).  
   `AppWidthClass` 地基在 `ui/base/adaptive/AppWidthClass.kt` 与对应单测里, 顶栏偏移夹取, 拖动增量, 最近边吸附目标与配置变化时的块高换算纯逻辑在 `ui/base/adaptive/TopBarSlide.kt` 与对应单测里, 外壳不读取 `AppWidthClass` (留作 D4 列表列数与宽度上限及 D5 设置页上限取档); 两条栏的滚动收起与页面的 `contentPadding` 接线已按 D6a 与 D6b 落地 (原先 issue [#39](../../dev/issues-cn/07-UI与无障碍/39-无自适应布局.md):11-24 与 [#38](../../dev/issues-cn/archived/07-UI与无障碍/38-工具栏不随滚动隐藏.md):9-20 记录的缺口).  
   仓库没有 `Screen` 枚举或 `NavHost`, 导航用的是 Navigation 3 的四个 `NavKey` (`ui/navigation/NavKeys.kt:10-20`) 与 `rememberNavBackStack`.
-- **三张列表页**: `ui/base/list/MyModelListScreen.kt:52-53` 定义 `LocalScrollBarMode`, `:68-75` 定义 `ShellListScrollLink`, `:77-88` 是下拉指示器进度纯函数, `:95-131` 的 `MyModelListScreen` 收集 `models` 与 `isLoading`, 在 `:108` 调幂等的 `viewModel.init()`, `:113` 收集滚动条偏好.  
+- **三张列表页**: `ui/base/list/MyModelListScreen.kt:62-63` 定义 `LocalScrollBarMode`, `:79-86` 定义 `ShellListScrollLink`, `:88-99` 是下拉指示器进度纯函数, `:106-142` 的 `MyModelListScreen` 收集 `models` 与 `isLoading`, 在 `:119` 调幂等的 `viewModel.init()`, `:124` 收集滚动条偏好.  
   `:136-313` 的 `MyModelListContent` 在 `:147` 建下拉刷新状态, `:149` 建 `rememberLazyListState()`, `:151-156` 用 `DisposableEffect` 向 `scrollLink` 注册列表状态, `:158-230` 接管滚轮与鼠标拖拽下拉累计及指示器, `:237-313` 的 `PullToRefreshBox` 带自定义配色的 `PullToRefreshDefaults.Indicator` (`:246-257`), `:260` 取 `scrollIndicatorState`, `:261-312` 是单列 `LazyColumn`.  
   `:267` 页面底色取 `surfaceContainer`; `:268-274` 仅在 `scrollBarMode.drawsScrollBar` 时挂 `Modifier.nonInteractiveScrollbar`; `:279-284` 把外壳内边距与上下 12dp 并进 `contentPadding`, `:286-288` 条目间距 12dp; `:290-310` 用 `key = { it.key }`, `contentType = { it.type }` 与 `animateItem()`; `:306-308` 每张卡片左右内边距 12dp.  
   `base/MyApplication.kt:36-46` 的 `ScrollBarMode` 只有 `Normal` 让 `drawsScrollBar` 为真; 设置流在 `ui/settings/repository/SettingsStore.kt:72-76`, 初值在 `:117-136`, 写入口在 `:149-152`.
-- **卡片**: `ui/base/list/MyModelCard.kt:45-52` 的 `Card(onClick = {})` 只有波纹, 没有任何点击动作或长按动作; `:54` `fillMaxWidth()`, `:58` `animateContentSize()`, `:60` 阴影 0dp, `:63-65` 容器色 `surfaceBright`.  
+- **卡片**: `ui/base/list/MyModelCard.kt:50-57` 的 `Card(onClick = {})` 只有波纹, 没有任何点击动作或长按动作; `:59` `fillMaxWidth()`, `:63` `animateContentSize()`, `:65` 阴影 0dp, `:68-70` 容器色 `surfaceBright`.  
   `:67-69` 内边距取 `R.dimen.item_card_padding` (10dp, `ui/base/list/res/values/dimens.xml:3`); `:70-93` 标题在 `Box` 里 `fillMaxWidth()` (`:75`), 状态圆点 16sp 在 `:38` 定义, 在 `:83-92` 叠在 `TopEnd` 并带 `contentDescription`; `:96-100` 内容是 `bodyLarge` 配 `onSurfaceVariant`, 没有 `maxLines` 截断.  
-  `ui/base/list/MyModel.kt:17-29` 的 `MyModel` 只有 `title`, `detail`, `color`, `type` 与派生 `key`; 标题文本由 `ui/base/list/MyModelCard.kt:108-111` 的 `asText()` 解析资源.
+  `ui/base/list/MyModel.kt:17-29` 的 `MyModel` 只有 `title`, `detail`, `color`, `type` 与派生 `key`; 标题文本由 `ui/base/list/MyModelCard.kt:113-116` 的 `asText()` 解析资源.
 - **设置页**: `ui/settings/SettingsScreen.kt:83-139` 的 `SettingsScreen` 收集主题, 滚动条, 两个开关与版本信息; `:142-311` 的 `SettingsContent` 在 `:160-161` 用 `rememberSaveable` 存两个对话框开关, `:171` 建 `rememberLazyListState()`, `:174-179` 向 `scrollLink` 注册列表状态, `:182-203` 是单列 `LazyColumn`.  
   `:186` 页面底色 `surfaceContainer`, `:188-193` 滚动条接线同列表页, `:197-202` 把外壳内边距与左右, 底部内边距并进 `contentPadding`; `:204-278` 三组分类与分组, `:318-329` 的 `SettingsGroup` 用 `surfaceBright` 加 `shapes.medium` 并 `fillMaxWidth()`; 选择行与链接行是透明容器的 `ListItem` (`:332-348`, `:250-256`), 开关行是手写 `toggleable` 行 (`:406-445`), 最小高度 88dp (`:426`).  
   两个对话框在 `:280-310` 由 `:364-403` 的 `SettingsChoiceDialog` 呈现, 内部是 Material 3 的 `AlertDialog` (`:374`) 加单选项列 (`:377-398`), 取消按钮是 `TextButton` (`:399-401`); 当前没有宽度上限. 外链打开在 `:461-470`.
@@ -42,7 +42,7 @@
   `1-requirements.md:157-160` 的技术补充项已核对本机依赖版本清单 (BOM) 的缓存: 清单里有 `material3-window-size-class` 与 `material3-adaptive-navigation-suite`, 没有 `androidx.window`.  
   依赖写法受 [09-构建约定](../../agents-cn/09-构建约定.md):8-18 管: 只写进 `gradle/toml/` 对应文件, 模块脚本用访问器, 不写裸坐标, 正文不复述版本号.
 - **测试与预览**: `app/src/test` 与 `app/src/androidTest` 没有 Compose UI 测试 (调查 [05-待办与建议](../../survey/2026-11-29-adaptive-layout-cn/minimax-code-minimax-m3.1-flash-high/05-待办与建议.md):39 也写明 UI 自动化测试另立 issue); 现有单测是检测逻辑, mapper 与视图模型层的 JUnit 4 或 Robolectric (测试栈见 [16-测试栈与检测执行](../../agents-cn/16-测试栈与检测执行.md):9-30).  
-  预览共四个文件, 每个按紧凑 (360x640dp), 中等 (802x640dp), 展开 (1280x800dp) 三档宽度配浅色与深色成对预览: `ui/AppRoot.kt:744-769` 的外壳预览 (`AppRootShellPreview` 与两个栏收起态预览), `ui/base/list/MyModelListScreen.kt:318-334` 的 `MyModelListContentPreview`, `ui/base/list/MyModelCard.kt:134-147` 的 `MyModelCardPreview`, `ui/settings/SettingsScreen.kt:484-517` 的 `SettingsContentPreview`.  
+  预览共四个文件, 每个按紧凑 (360x640dp), 中等 (802x640dp), 展开 (1280x800dp) 三档宽度配浅色与深色成对预览: `ui/AppRoot.kt:744-769` 的外壳预览 (`AppRootShellPreview` 与两个栏收起态预览), `ui/base/list/MyModelListScreen.kt:393-409` 的 `MyModelListContentPreview`, `ui/base/list/MyModelCard.kt:139-175` 的 `MyModelCardPreview`, `ui/settings/SettingsScreen.kt:484-517` 的 `SettingsContentPreview`.  
   构建与检查命令在 [11-构建与验证](../../agents-cn/11-构建与验证.md):8-13.
 
 ## 3. 外壳与窗口分档
@@ -102,7 +102,7 @@
 
 ### D3 换档时页面状态保留 (高风险)
 
-当前 tab 下标靠 `rememberSaveable` (`ui/AppRoot.kt:168`), 每条返回栈与装饰器在 `ui/AppRoot.kt:177-185`, 页面滚动状态在 `ui/base/list/MyModelListScreen.kt:149` 与 `ui/settings/SettingsScreen.kt:171`, 检测状态在条目级 ViewModel 里; Activity 重建时这些机制已能保住状态 (FR-13 AC4).  
+当前 tab 下标靠 `rememberSaveable` (`ui/AppRoot.kt:168`), 每条返回栈与装饰器在 `ui/AppRoot.kt:177-185`, 页面滚动状态在 `ui/base/list/MyModelListScreen.kt:160` 与 `ui/settings/SettingsScreen.kt:171`, 检测状态在条目级 ViewModel 里; Activity 重建时这些机制已能保住状态 (FR-13 AC4).  
 每一条 tab 的 `NavBackStack` 与两个装饰器原样保留, 每条浏览记录仍各自独立, 切 tab 仍显示缓存且不重跑检测 (R-5).  
 外壳的难点是自由窗口拖动或折叠展开时宽度档在原进程内连续变化, 如果外壳分支包住 `NavDisplay` 的调用点, 换分支会销毁并重建页面, 滚动位置, 检测中的界面状态与焦点都会丢, R-3 就不过.
 
@@ -121,7 +121,7 @@
 
 ### D4 列表网格与宽度上限 (高风险)
 
-`Home`, `Others`, `Prop` 三页共用 `ui/base/list/MyModelListScreen.kt:136-313`, 所以网格只改一处; 卡片文本保持 `titleLarge` 与 `bodyLarge` 的默认换行, 不加 `maxLines` 或省略号 (FR-14 AC2).
+`Home`, `Others`, `Prop` 三页共用 `ui/base/list/MyModelListScreen.kt:147-388`, 所以网格只改一处; 卡片文本保持 `titleLarge` 与 `bodyLarge` 的默认换行, 不加 `maxLines` 或省略号 (FR-14 AC2).
 
 - **甲 固定列数**: 所有宽度都用 `LazyVerticalGrid`, 列数按 D2 表取 1, 1, 2, 3, 中等单列与展开内容区用外层居中容器加 `widthIn(max = ...)`; 卡片之间与四周统一 12dp 间距, 中等单列容器上限 640dp, 展开内容区上限 1280dp.  
   好处: 列数与验收表一一对应, 实机核对只要看 600, 840, 1200 三个宽度; 只用一个滚动容器类型, 宽度跨档时滚动状态仍是同一种 `LazyGridState`; 能保留 `key = { it.key }`, `contentType = { it.type }` 与逐项动画.  
@@ -132,7 +132,7 @@
 - **推荐甲**. 直接原因: R-9 的验收与 R-6 的设备矩阵需要可预期的列数, 固定列数让每个设备上的结果可复述. 根本原因: 卡片内容有长标题与多行内容, 固定列的阅读顺序与宽度上限比自动列数更容易保证行长不过长与顺序稳定.  
   失败退路: 若网格与下拉刷新或滚动条冲突且短期内修不好, 先退回 `LazyColumn` 单列加居中宽度上限, 只满足卡片不整宽, R-9 的多列部分记为缺口并向负责人报告, 不把缺口藏进验收.
 - **顺序与状态**: 网格按行从左到右填, 与原检测清单顺序一致; `key` 与 `contentType` 保持原样, 卡片状态圆点与颜色语义不变; tab 选中态仍由 `ui/AppRoot.kt:168,173` 的 `currentTabIndex` 驱动, 不随列数变化; 卡片焦点以模型 `key` 为身份, 换列数后若焦点丢失, 在列表页用 `FocusRequester` 尝试回到同一个 key 的卡片 (待学习第 5 条核对网格焦点 API), 回不到就接受获取焦点位置重置, 不把焦点当成持久选中态.
-- **设置页与卡片的宽度**: 卡片在列内仍 `fillMaxWidth()` (`ui/base/list/MyModelCard.kt:54`), 但单元格宽受列数限制; 标题与内容自动换行不截断; 设置页走 D5.
+- **设置页与卡片的宽度**: 卡片在列内仍 `fillMaxWidth()` (`ui/base/list/MyModelCard.kt:59`), 但单元格宽受列数限制; 标题与内容自动换行不截断; 设置页走 D5.
 
 ### D5 设置页与对话框宽度上限 (低风险)
 
@@ -157,7 +157,7 @@
     **推荐甲**. 直接原因: 整块 1:1 平移已在真机量过 (标题与卡片同移 71px, 间距不变), 在纯平移试装基础上增加 `onPostFling` 吸附与吸附帧列表联动 (试装已验证); 根本原因: Compose 官方顶栏把收起做成高度变化而不是整块位移, 官方 API 拿不到顶栏底边与列表顶边像一体的效果.  
   - **顶链接法与拖动**: `AppShellTopBar` 保持固定满高 (`scrollBehavior` 传 null), 用 `graphicsLayer { translationY = slideOffsetPx() }` 在绘制阶段读快照偏移 (不逐帧重组); 顶栏偏移与上次实测块高用 `rememberSaveable` 保存, 配置变化 (旋转, 深浅模式, locale 等) 重建后恢复, 新块高与旧块高不同时按旧块高比例换算 (`TopBarSlide.scaleOffsetForHeight`: 展开仍为 0, 完全推出换算为新 `-maxSlide`, 半程保持同一比例); `onSizeChanged` 实测外块整高 (含状态栏 inset 底色) 写入外壳持有对象, 偏移夹在 `[-heightPx, 0f]`, 未量到高度 (`<= 0f`) 时不推; 内层 `Scaffold` 的 modifier 只通过 `Modifier.nestedScroll` 挂顶栏与底栏两个连接, 不加布局 padding 或裁剪, `CaptionBar` 与状态栏一样由系统盖在窗口顶部, 应用不额外预留或裁剪, 顶栏滑出与列表滚动可以进入其下方; `onPostScroll` 的增量规则为 `consumed.y != 0f` 时取 `consumed.y`, 否则在 `available.y > 0f` 时取 `available.y`, 再夹进 `[-heightPx, 0f]`; `consumed` 是嵌套滚动链上累计已消费量 (含列表与下拉刷新等内层连接的消费额), 未被列表与下拉刷新消费完的正向下拉剩余量才落到 `available.y > 0f` 分支; `onPreScroll` 仅在 `source == NestedScrollSource.UserInput` (手指开始拖动) 时清除旧列表惯性忽略标记, 取消正在跑的吸附或切 tab 返回动画并清掉切 tab 返回标记, 其余来源 (旧列表惯性等) 不取消; 切 tab 时立刻置位旧列表惯性忽略标记 (`ignoreStaleScroll`), 该标记期间顶栏与底栏两个滚动连接都忽略非 `UserInput` 的 `onPreScroll` 与 `onPostScroll`, 顶栏 `onPostFling` 直接返回不启动吸附, 直到下一次 `UserInput` 拖动才清除; 切 tab 返回动画进行期间 (`tabReturnJob` 仍活跃) 同样忽略非 `UserInput` 的 `onPostScroll` 与 `onPostFling`, 防止旧列表惯性改写偏移, 打断 260ms 返回动画或收起新 tab 底栏; 列表滚轮经 foundation `MouseWheelScrollingLogic` 同样以 `UserInput` 派发 `onPostScroll`, 但 `onScrollStopped` 在 `shouldBeTriggeredByMouseWheel` 为 false 时提前返回而不调用 `onPostFling`, 且列表在顶部反向滚轮时 `canConsumeDelta` 为假会丢弃事件而不派发嵌套滚动, 所以外壳在 `Scaffold` 的 modifier 上挂只观察不消费的 `pointerInput`, 监听 `PointerEventType.Scroll`: 每次滚轮事件清除旧惯性标记, 取消当前动画, 置滚轮手势标记并重排 180ms 空闲定时器, 滚轮期间的 `onPostScroll` 增量也重置定时器; 反向滚轮 (`scrollDelta.y < 0`) 按 `ViewConfiguration.scaledVerticalScrollFactor` 换算像素交给 `ShellListScrollLink.pullDelta`, 页面仅在列表顶部且未刷新时累计并返回 true, 其他情况清空并返回 false; 正向滚轮, 手指按下, 切 tab, 形态切换或 `onPostFling` 走 `cancelPull` 取消累计并收起指示器; 定时器到点且未按下手指时先走 `releasePull`: 累计超过阈值调用 `onRefresh`, 否则 `animateToHidden`, 再走同一个最近边吸附; 手指拖动不会挂这个定时器. foundation 默认把 `PointerType.Mouse` 排除在 `Scrollable` 拖动之外 (`CanDragCalculation`), 同一 `pointerInput` 补主键鼠标拖拽: 按下点在顶栏底部以下且列表存在时记录纵坐标, 纵向移动超过 0.5px 后按 dy 先尝试抵消已有下拉或让列表 `dispatchRawDelta(-dy)` 消费, 向下拖动时剩余 `remaining = dy + consumed` 大于 0 再交给 `pullDelta` 进入下拉刷新, 列表能全部消费时与普通滚动一致; 普通列表滚动同步推顶栏偏移并按方向立即触发底栏; 松手先走 `releasePull`, 超过阈值触发 `onRefresh`, 不到阈值 `animateToHidden`, 再走同一个最近边吸附; 下拉期间按与 `PullToRefreshModifierNode` 相同的 0.5 拖动倍率与张力曲线计算 `pullRefreshProgress` 后 `snapTo`, 阈值 `PullToRefreshDefaults.PositionalThreshold * 2`, 与手指拖动触发下拉刷新一致; 合成 `input mouse swipe` 的 `buttons` 为 0 时也按主键可用处理.  
   - **松手最近边吸附与带动列表**: `NestedScrollConnection.onPostFling` 在惯性结束后被调用 (无惯性的慢拖松手也会经 foundation `Scrollable.kt` 的 `onDragStopped` 与 `onScrollStopped` 无条件派发 `dispatchPostFling`); 偏移在 `(-heightPx, 0f)` 中间态时按最近一边取目标: 偏移满足 `-offset >= heightPx / 2f` (推出达到一半或更多) 去 `-heightPx` 完全推出, 否则 (不足一半) 回 `0f` 展开; 在 `onPostFling` 里先取消上一个 `animJob` 并置空 (保证只有一个吸附或返回动画写偏移), 再用 `scope.launch` 启动 `animate(..., tween(200))` 并立即返回 `Velocity.Zero` (不在挂起回调里等动画播完, 避免阻塞上游 `onPostFling` 链), 每帧同时改 `headerSlideOffset` 并把当前页列表用 `ScrollableState.dispatchRawDelta(-delta)` 滚同样的距离; 列表到边界时顶栏仍走完目标, 列表能滚多少滚多少; 拖到一半换方向再松手按最后偏移与半程比较; 滚轮停顿 180ms 后的空闲吸附复用同一个 `snapTopBar` 逻辑.  
-  - **当前页列表滚动状态怎么给外壳**: `ShellListScrollLink` 类定义在 `ui/base/list/MyModelListScreen.kt:68-75`, 有 `scrollState: ScrollableState?` (task 9 换 `LazyGridState` 后仍实现 `ScrollableState`, 不用改类型) 与滚轮及鼠标拖拽下拉共用的 `pullDelta`, `releasePull`, `cancelPull` 三个回调; `AppRoot` 建一个实例并作为参数传给四个页面与 `AppRootShell`, 参数默认 `null` 以免预览全改; `MyModelListContent` 用两个 `DisposableEffect` 分别注册 `scrollState` (`:151-156`) 与下拉回调 (`:170-230`), `SettingsContent` 只在 `:174-179` 注册 `scrollState`; 不新增 CompositionLocal (避免在 lint 基线里多出 `ComposeCompositionLocalUsage` 条目).  
+  - **当前页列表滚动状态怎么给外壳**: `ShellListScrollLink` 类定义在 `ui/base/list/MyModelListScreen.kt:79-86`, 有 `scrollState: ScrollableState?` (task 9 换 `LazyGridState` 后仍实现 `ScrollableState`, 不用改类型) 与滚轮及鼠标拖拽下拉共用的 `pullDelta`, `releasePull`, `cancelPull` 三个回调; `AppRoot` 建一个实例并作为参数传给四个页面与 `AppRootShell`, 参数默认 `null` 以免预览全改; `MyModelListContent` 用两个 `DisposableEffect` 分别注册 `scrollState` (`:162-167`) 与下拉回调 (`:181-241`), `SettingsContent` 只在 `:174-179` 注册 `scrollState`; 不新增 CompositionLocal (避免在 lint 基线里多出 `ComposeCompositionLocalUsage` 条目).  
   - **底栏接法 (库默认 `state`, 只读库 `targetValue` 不维护本地布尔副本)**:
     - 创建 `val navState = rememberNavigationSuiteScaffoldState(NavigationSuiteScaffoldValue.Visible)` 并传给 `NavigationSuiteScaffold(state = navState, ...)`; `val scope = rememberCoroutineScope()`.  
     - **协程前提 (已核字节码, 必写进实现提醒)**: `navState.hide()`, `show()`, `snapTo()` 全是 **`suspend` 挂起函数**, 在非挂起的滚动回调里**必须包在 `scope.launch { ... }` 中调用**, 直接同步调用编译不过; 在 `LaunchedEffect` 内则可直接挂起调用.  
@@ -191,7 +191,7 @@
     2. 顶部 `contentPadding.top` **固定取顶栏完全展开时的总高度 (顶部状态栏 inset + 顶栏展开高)**: 顶栏改为整块平移后自身测量高度不变 (`scrollBehavior` 传 null), 内层 `Scaffold` 的 `innerPadding.calculateTopPadding()` 始终是展开态值, 外壳直接把这个值交给页面; 顶栏推出时列表靠自身滚动同步上移进入顶部 `SystemBar` 区域, 首行不被挡且往下滚时开头内边距随内容滚走.  
     3. 底部 `contentPadding.bottom` 取上面 (a)(b)(c) 的内层 `innerPadding` 底部值加页面原有底部边距, 就能自动在底栏显示时不留多余空白, 底栏收起和边栏态保留系统底部 inset (满足 R-4).  
        若收尾切换时末项出现回弹或抖动, 退路是**保留底部系统 inset 来源不动**, 在底栏过渡期间固定页面底部 `contentPadding`, 等动画结束后再切换合并值; **严禁把内层 `Scaffold` 的 `contentWindowInsets` 整体收窄为空** (那会把 (b) 和 (c) 的底部系统导航栏 inset 抹成 0, 直接破坏 R-4 与 AC2).  
-    4. 下拉刷新指示器显式下移: `ui/base/list/MyModelListScreen.kt:246-257` 的 `PullToRefreshDefaults.Indicator` 在 `Modifier.align(Alignment.TopCenter)` 之后用非实验的 `Modifier.offset` 加上同一个**固定的顶部展开内边距**值, 指示器不钻进顶栏或状态栏后面. 手势导航与三键导航各实核一次.
+    4. 下拉刷新指示器显式下移: `ui/base/list/MyModelListScreen.kt:283-294` 的 `PullToRefreshDefaults.Indicator` 在 `Modifier.align(Alignment.TopCenter)` 之后用非实验的 `Modifier.offset` 加上同一个**固定的顶部展开内边距**值, 指示器不钻进顶栏或状态栏后面. 手势导航与三键导航各实核一次.
   - **系统栏与导航容器色 (按官方默认)**:
     - 系统状态栏与系统导航栏本身已经透明 (`ui/MainActivity.kt:48-62` 的 `enableEdgeToEdge` 传 `TRANSPARENT` 且 `isNavigationBarContrastEnforced = false`, 系统 `navigationBars` 带 `SUPPRESS_SCRIM`), 维持现状.  
     - 导航栏与边栏容器色跟随官方 `NavigationSuiteDefaults.colors` 与主题默认. 之前看着像 "栏不透明" 主要是列表视口被布局 `padding` 截断看不到内容滚到栏后. 若日后要把底栏本身调透明, 官方入口是 `navigationSuiteColors` 的底栏容器色参数, 本次不默改默认色.
@@ -203,14 +203,14 @@
 
 ### D7 滚动条设置的关系 (低风险)
 
-无方案取舍: `LocalScrollBarMode` (`ui/base/list/MyModelListScreen.kt:52-53`), `SettingsStore` 的两个滚动条流 (`ui/settings/repository/SettingsStore.kt:72-76`) 与 `ScrollBarMode.drawsScrollBar` (`base/MyApplication.kt:36-46`) 原样保留, 不新增设置项; 仓库今天的滚动条是 Material 3 的 `Modifier.nonInteractiveScrollbar` (`ui/base/list/MyModelListScreen.kt:268-274`, `ui/settings/SettingsScreen.kt:188-193`), 没有单独的 `AppScrollBar` 类型.  
+无方案取舍: `LocalScrollBarMode` (`ui/base/list/MyModelListScreen.kt:62-63`), `SettingsStore` 的两个滚动条流 (`ui/settings/repository/SettingsStore.kt:72-76`) 与 `ScrollBarMode.drawsScrollBar` (`base/MyApplication.kt:36-46`) 原样保留, 不新增设置项; 仓库今天的滚动条是 Material 3 的 `Modifier.nonInteractiveScrollbar` (`ui/base/list/MyModelListScreen.kt:322-328`, `ui/settings/SettingsScreen.kt:188-193`), 没有单独的 `AppScrollBar` 类型.  
 理由: 现有 None 与 Normal 两档已接线, 网格化以后只需把 `Modifier.nonInteractiveScrollbar(...)` 从 `LazyColumn` 移到 `LazyVerticalGrid` 的状态上 (待学习第 5 条核对网格状态扩展); 滚动条挂在列表自身, 栏收起不影响它, 缩放也不改变它的宽度与档位. 若网格状态没有现成的滚动条扩展, 保留 `LazyColumn` 的滚动条接线只做单列回退, 并把 R-9 多列记为缺口向负责人报告.
 
 ## 6. 键鼠, 焦点与快捷键
 
 ### D8 悬停态与焦点指示 (高风险)
 
-- **甲 依赖组件默认状态**: 先不写统一装饰, 只在实机核对 `Card(onClick)` (`ui/base/list/MyModelCard.kt:45-52`), `ListItem(onClick)` (`ui/settings/SettingsScreen.kt:332-348`), 手写开关行 (`ui/settings/SettingsScreen.kt:406-445`) 与导航项的默认焦点/悬停态, 缺哪补哪.  
+- **甲 依赖组件默认状态**: 先不写统一装饰, 只在实机核对 `Card(onClick)` (`ui/base/list/MyModelCard.kt:50-57`), `ListItem(onClick)` (`ui/settings/SettingsScreen.kt:332-348`), 手写开关行 (`ui/settings/SettingsScreen.kt:406-445`) 与导航项的默认焦点/悬停态, 缺哪补哪.  
   好处: 代码最少, 视觉与库一致. 代价: 调查说仓库里没有 `hoverable`, Material 3 的默认涟漪不画悬停态 (`docs/survey/2026-11-29-adaptive-layout-cn/minimax-code-minimax-m3.1-flash-high/06-Tier2-逐条对照.md:43` 属于假设档), 很可能 R-10 的悬停验收直接不满足; 补丁散在各页, 回头难统一; 回退不改任何现有样式.
 - **乙 统一悬停与焦点装饰**: 新建一个共用的 modifier 与交互源, 给卡片, 设置页选择行, 链接行, 开关行套同一套状态层: 悬停时叠一层 `onSurface` 的 8% 状态层; 获得焦点时按组件形状画 2dp 的 `primary` 描边, 并保持原有点击波纹. 导航底栏与边栏项先核对 Material 3 自带的状态层, 若已有则不重复叠.  
   好处: 四个界面的悬停与焦点反馈一致, 浅色深色都能看见, 读屏与键盘用户能看出当前在哪; 悬停态是 Tier 2 明确判据 (R-10). 代价: 改动 `ui/base/list/MyModelCard.kt`, `ui/settings/SettingsScreen.kt` 的交互行与根级样式文件; 用户会看到鼠标划过卡片或设置行有浅色底, 焦点处有一圈描边; R-10 与四个预览受影响; 需要避免和库自带状态层叠成双层, 焦点描边在卡片圆角与设置分组圆角内要裁好; 回退删掉共用 modifier 即可.
@@ -254,7 +254,7 @@
 ### D11 右键与触屏触发及菜单形态 (高风险)
 
 - **触屏触发方式**:
-  - **甲 长按卡片 (已选)**: 在 `ui/base/list/MyModelCard.kt` 的卡片交互上补长按事件, 长按约 500ms 打开菜单; 单击保持现有波纹语义, 不改变 `Card(onClick = {})` (`ui/base/list/MyModelCard.kt:45-52`) 的已知读屏说明.  
+  - **甲 长按卡片 (已选)**: 在 `ui/base/list/MyModelCard.kt` 的卡片交互上补长按事件, 长按约 500ms 打开菜单; 单击保持现有波纹语义, 不改变 `Card(onClick = {})` (`ui/base/list/MyModelCard.kt:50-57`) 的已知读屏说明.  
     好处: 与鼠标右键的上下文菜单语义一致, 卡片上不用加额外控件; 所有输入方式落在同一个卡片组件里.  
     代价: 改动 `ui/base/list/MyModelCard.kt` 的点击与手势接线, 用户会看到长按弹出菜单;  
     长按没有可见提示, 新用户不一定发现; 滚动列表中的长按要在手指移动后取消; TalkBack 对长按的播报要核对;  
@@ -274,7 +274,7 @@
 
 ### D12 复制文本格式与剪贴板 (低风险)
 
-无方案取舍: 复制内容是这张卡片显示的两个文本, 标题由 `asText()` 解析 (`ui/base/list/MyModelCard.kt:108-111`), 内容是 `model.detail`; 两者用单个换行连接, 标题总在前, 内容为空时只留标题, 不写 "Title:" 或 "Content:" 标签, 不做 JSON / TOML (NG1).  
+无方案取舍: 复制内容是这张卡片显示的两个文本, 标题由 `asText()` 解析 (`ui/base/list/MyModelCard.kt:113-116`), 内容是 `model.detail`; 两者用单个换行连接, 标题总在前, 内容为空时只留标题, 不写 "Title:" 或 "Content:" 标签, 不做 JSON / TOML (NG1).  
 理由: R-12 已经把内容定为每张卡片显示的 Title 与 Content; 不加标签能直接粘贴到对话或笔记里使用, 多行内容里的换行原样保留.  
 剪贴板用平台 `ClipboardManager.setPrimaryClip(ClipData.newPlainText(label, text))`, label 取应用名; 若改用 Compose 剪贴板入口, 先按待学习第 8 条核对当前依赖的 API 与弃用状态; 复制后关闭菜单, Android 13 及以上由系统显示剪贴板预览, 不自造 toast; 不设置敏感内容标记, 不做分享 Intent.
 
@@ -285,7 +285,7 @@
 - **甲 改根级字体缩放 (推荐)**: 在 `ui/AppRoot.kt` 或它上层的根组合里用 `rememberSaveable` 记缩放倍率  
   (默认 1.0, 范围 0.8 到 2.0, 每档 0.1), 倍率计算与夹取放新建的 `ui/base/adaptive/ContentZoom.kt`,  
   用 `CompositionLocalProvider(LocalDensity provides Density(density, baseFontScale * zoom))` 包住外壳与四个页面.  
-  好处: 一处改动让所有 `sp` 文本, 组件默认文字与 16sp 状态圆点 (`ui/base/list/MyModelCard.kt:38`) 一起缩放, 不改各页面的 `Text` 与 `MaterialTheme` 取值; 不写 SharedPreferences, 不加 FR-17 设置项. 代价: 改动 `ui/AppRoot.kt` 的根包装, 指针事件与快捷键入口; 用户看到的是所有界面文字变大或变小, 圆点跟着变大; 系统 `fontScale` 会乘上这个倍率, 系统已调大字号时再放大可能让对话框或设置行很高; 弹窗是否正确继承 `LocalDensity` 要核对; R-13 与 FR-14 AC2 的验收受影响; 回退到乙要删掉包装并改主题字阶.
+  好处: 一处改动让所有 `sp` 文本, 组件默认文字与 16sp 状态圆点 (`ui/base/list/MyModelCard.kt:43`) 一起缩放, 不改各页面的 `Text` 与 `MaterialTheme` 取值; 不写 SharedPreferences, 不加 FR-17 设置项. 代价: 改动 `ui/AppRoot.kt` 的根包装, 指针事件与快捷键入口; 用户看到的是所有界面文字变大或变小, 圆点跟着变大; 系统 `fontScale` 会乘上这个倍率, 系统已调大字号时再放大可能让对话框或设置行很高; 弹窗是否正确继承 `LocalDensity` 要核对; R-13 与 FR-14 AC2 的验收受影响; 回退到乙要删掉包装并改主题字阶.
 - **乙 缩放排版对象**: 按缩放倍率重建 `Typography` 各槽位再传给 `MaterialExpressiveTheme`, 圆点与 `sp` 转 `dp` 的尺寸不变.  
   好处: 只影响文字, 不会改变圆点大小, 缩放作用面显式. 代价: 要覆盖库默认的所有字阶槽位而不只是 `AppTypography` 的两个 (`ui/theme/Type.kt:22-32`), 每个 `Text` 与 `ListItem` 默认样式都要靠主题字阶, 漏一个槽位就会出现大小不一; 每次滚轮档位都要重建整套 `Typography`; 用户可见的是文字缩放而圆点不缩放; R-13 与预览同样受影响; 回退到甲要删掉字阶缩放.
 - **推荐甲**. 直接原因: 应用没有文本输入与图片, 需要缩放的就是文字和随字号走的圆点, 改根级 `fontScale` 一次覆盖全部组件与弹窗. 根本原因: 排版槽位分散在主题默认值与 `AppTypography` 里, 逐个槽位复制放大等于把库的字阶表抄进本仓库, 还会漏槽位.
@@ -333,7 +333,7 @@
   suite 传递带入的 `material3.adaptive` 与 `androidx.window` 已解析为稳定版, 不另加裸版本号条目. 不引入 Beta, Alpha 或 Canary.  
   外壳与 D6a 用到的 `NavigationSuiteScaffold` (`navigationSuiteType` 重载), `NavigationSuiteItem`, `rememberNavigationSuiteScaffoldState`, `NavigationSuiteScaffoldDefaults.navigationSuiteType`, `currentWindowAdaptiveInfoV2()` 均已核为非实验非弃用; 弃用的旧 `currentWindowAdaptiveInfo()` 不使用.  
   `Modifier.nestedScroll`, `NestedScrollConnection.onPostFling`, `Modifier.graphicsLayer`, `Modifier.onSizeChanged`, `animate` 与 `tween`, `Modifier.offset` 均为非实验 API; `ScrollableState.dispatchRawDelta` 已按 foundation 1.13.1 源码核对为公开接口且无实验注解, 实现前再用 `javap` 复核; 后续换其他 API 仍按 `07-代码规则` 先查实验注解.  
-- **现有测试与预览**: 现有 JUnit 4 单测不碰界面, 期望值不改, 应保持全绿; 宽度档单测已存在并通过. 现有四个预览文件 (`ui/AppRoot.kt:744-769`, `ui/base/list/MyModelListScreen.kt:318-334`, `ui/base/list/MyModelCard.kt:134-147`, `ui/settings/SettingsScreen.kt:484-517`) 的三档浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补缩放前后预览, 同页可看 (四个预览文件的三档预览均已就位并通过 `assembleFossDebug` 编译).  
+- **现有测试与预览**: 现有 JUnit 4 单测不碰界面, 期望值不改, 应保持全绿; 宽度档单测已存在并通过. 现有四个预览文件 (`ui/AppRoot.kt:744-769`, `ui/base/list/MyModelListScreen.kt:393-409`, `ui/base/list/MyModelCard.kt:139-175`, `ui/settings/SettingsScreen.kt:484-517`) 的三档浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补缩放前后预览, 同页可看 (四个预览文件的三档预览均已就位并通过 `assembleFossDebug` 编译).  
 - **构建与静态检查命令**: 按 [11-构建与验证](../../agents-cn/11-构建与验证.md):8-13 跑四条, 改每个单元后按 analyze-file, Kotlin LSP, Gradle 的次序; 依赖加完先按 [17-LSP 规划与编辑通道](../../agents-cn/17-LSP-规划与编辑通道.md):26-54 用 `kotlin-lsp-plan.js` 的 `completion` 核对新用到的库符号. task 8.1 按负责人长期许可跳过 analyze-file 与 Kotlin LSP 两档, 提交正文写明 `analyze-file and Kotlin LSP skipped per owner standing approval`, Gradle 四件套照跑.
 
 ```bash

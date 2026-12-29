@@ -5,15 +5,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -25,16 +27,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.isFinite
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
@@ -43,6 +52,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.base.ScrollBarMode
+import net.imknown.android.forefrontinfo.ui.base.adaptive.currentAppWindowLayout
 import net.imknown.android.forefrontinfo.ui.theme.AppTheme
 
 // The scroll bar mode reaches this screen as a per-flow CompositionLocal (same form as
@@ -62,9 +72,10 @@ val LocalShellContentPadding: ProvidableCompositionLocal<PaddingValues> =
     staticCompositionLocalOf { PaddingValues() }
 
 // Lets the shell scroll the list of the page on screen in step with the top bar's own animation
-// (the snap after the finger lifts). A page registers its LazyListState here while composed and
-// clears it on dispose. Passing this down as a parameter instead of another CompositionLocal keeps
-// one explicit owner and avoids adding a new lint baseline entry.
+// (the snap after the finger lifts). A page registers its scroll state (LazyGridState or
+// LazyListState) here while composed and clears it on dispose. Passing this down as a parameter
+// instead of another CompositionLocal keeps one explicit owner and avoids adding a new lint
+// baseline entry.
 class ShellListScrollLink {
     var scrollState: ScrollableState? = null
     // Mouse wheel and primary-button drag both feed pull-to-refresh through these callbacks
@@ -146,12 +157,12 @@ internal fun MyModelListContent(
     // owning the state and passing it to both PullToRefreshBox and Indicator
     val pullToRefreshState = rememberPullToRefreshState()
 
-    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
 
-    DisposableEffect(scrollLink, listState) {
-        if (scrollLink != null) scrollLink.scrollState = listState
+    DisposableEffect(scrollLink, gridState) {
+        if (scrollLink != null) scrollLink.scrollState = gridState
         onDispose {
-            if (scrollLink?.scrollState === listState) scrollLink.scrollState = null
+            if (scrollLink?.scrollState === gridState) scrollLink.scrollState = null
         }
     }
 
@@ -169,7 +180,7 @@ internal fun MyModelListContent(
     val pullTriggerDistancePx = pullThresholdPx * 2f
     DisposableEffect(scrollLink, pullThresholdPx) {
         val onPullDelta: (Float) -> Boolean = { deltaPx ->
-            if (isRefreshingState.value || listState.canScrollBackward) {
+            if (isRefreshingState.value || gridState.canScrollBackward) {
                 if (pullDistancePx.floatValue != 0f) {
                     pullDistancePx.floatValue = 0f
                     pullScope.launch {
@@ -230,9 +241,35 @@ internal fun MyModelListContent(
     }
 
     val layoutDirection = LocalLayoutDirection.current
-    // Design padding (12dp top and bottom) added on top of the shell padding: the bars and the
-    // system bars are avoided by the shell's values only, nothing is recomputed here
+    val windowLayout = currentAppWindowLayout()
+    // Design padding (12dp on all four sides) added on top of the shell padding: the bars and the
+    // system bars are avoided by the shell's values only, nothing is recomputed here. The same
+    // 12dp also sets the gaps between rows and columns, so the cards keep a uniform spacing.
+    val horizontalPadding = dimensionResource(R.dimen.item_divider_space_horizontal)
     val verticalPadding = dimensionResource(R.dimen.item_divider_space_vertical)
+
+    // D4: a card keeps focus by model key when the column count changes. The grid may move the
+    // focused card between lines and reset focus, so remember the focused key and the requester
+    // of every composed card, then ask that card for focus again once the new layout has settled.
+    // The key and the previous column count are saveable because a width change recreates the
+    // activity; if the card is no longer composed (scrolled away or disposed), the request is
+    // skipped and focus stays where the system put it.
+    val focusedModelKey = rememberSaveable { mutableStateOf<String?>(null) }
+    val cardFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
+    val focusLossScope = rememberCoroutineScope()
+    val columnCount = windowLayout.listColumnCount
+    val previousColumnCount = rememberSaveable { mutableStateOf(columnCount) }
+    LaunchedEffect(columnCount) {
+        if (previousColumnCount.value != columnCount) {
+            previousColumnCount.value = columnCount
+            val focusedKey = focusedModelKey.value
+            if (focusedKey != null) {
+                // Wait for the frame that applies the new columns and resets the focus owner
+                withFrameNanos { }
+                cardFocusRequesters[focusedKey]?.requestFocus()
+            }
+        }
+    }
 
     PullToRefreshBox(
         isRefreshing = isRefreshing, // state in: whether it spins is decided by the parameter, not by us
@@ -257,56 +294,94 @@ internal fun MyModelListContent(
             )
         },
     ) {
-        val indicatorState = listState.scrollIndicatorState
-        LazyColumn(
-            state = listState,
+        val indicatorState = gridState.scrollIndicatorState
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 // Legacy base_list_fragment.xml used colorSurfaceContainer; the page keeps it so the cards
-                // (surfaceBright) stay the lighter layer, as in the system Expressive apps
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .then(
-                    if (scrollBarMode.drawsScrollBar && indicatorState != null) {
-                        Modifier.nonInteractiveScrollbar(indicatorState, Orientation.Vertical)
-                    } else {
-                        Modifier
-                    }
-                ),
-            // The list fills the content slot and avoids the bars and system bars purely through
-            // contentPadding: cards scroll into the area behind the bars, the first row stops below the top bar.
-            // The 12dp top and bottom are design padding (not inset compensation) added to the shell
-            // padding; the shell's start and end values are passed through as they are
-            contentPadding = PaddingValues(
-                start = shellContentPadding.calculateStartPadding(layoutDirection),
-                top = shellContentPadding.calculateTopPadding() + verticalPadding,
-                end = shellContentPadding.calculateEndPadding(layoutDirection),
-                bottom = shellContentPadding.calculateBottomPadding() + verticalPadding,
-            ),
-            // Fixed spacing between items (legacy ItemDecoration bottom = spaceV)
-            verticalArrangement = Arrangement.spacedBy(
-                dimensionResource(R.dimen.item_divider_space_vertical)
-            ),
+                // (surfaceBright) stay the lighter layer, as in the system Expressive apps. The background
+                // sits on the outer box so the whole content slot keeps the page color around the capped grid.
+                .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
-            items(
-                items = models,
-                // Same key as legacy DiffUtil.areItemsTheSame; without it animations and scroll state break
-                key = { it.key },
-                // Same hint as legacy RecyclerView viewType
-                contentType = { it.type },
-            ) { model ->
-                MyModelCard(
-                    model,
-                    modifier = Modifier
-                        // LazyColumn counterpart of the legacy RecyclerView item animations
-                        // (DiffUtil + DefaultItemAnimator): items below glide when something
-                        // above moves, appears or changes height. The item's own height
-                        // change is animated separately by animateContentSize in MyModelCard.
-                        .animateItem()
-                        // Legacy MyItemDecoration left/right = spaceH
-                        .padding(
-                            horizontal = dimensionResource(R.dimen.item_divider_space_horizontal)
-                        ),
-                )
+            LazyVerticalGrid(
+                // D2/D4: 1 column on Compact and Medium, 2 on Expanded below 1200dp, 3 from 1200dp up
+                columns = GridCells.Fixed(windowLayout.listColumnCount),
+                state = gridState,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    // Medium single column caps at 640dp, Expanded content area caps at 1280dp, both
+                    // centered; Compact has no cap and fills the slot width
+                    .then(
+                        if (windowLayout.listMaxWidth.isFinite) {
+                            Modifier.widthIn(max = windowLayout.listMaxWidth)
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .fillMaxSize()
+                    .then(
+                        if (scrollBarMode.drawsScrollBar && indicatorState != null) {
+                            Modifier.nonInteractiveScrollbar(indicatorState, Orientation.Vertical)
+                        } else {
+                            Modifier
+                        }
+                    ),
+                // The grid fills its capped content slot and avoids the bars and system bars purely
+                // through contentPadding: cards scroll into the area behind the bars, the first row stops
+                // below the top bar. The shell's start and end values are passed through as they are.
+                contentPadding = PaddingValues(
+                    start = shellContentPadding.calculateStartPadding(layoutDirection) + horizontalPadding,
+                    top = shellContentPadding.calculateTopPadding() + verticalPadding,
+                    end = shellContentPadding.calculateEndPadding(layoutDirection) + horizontalPadding,
+                    bottom = shellContentPadding.calculateBottomPadding() + verticalPadding,
+                ),
+                // Fixed spacing between items (legacy ItemDecoration bottom = spaceV, and the grid's
+                // horizontal gap matches the legacy left/right item decoration = spaceH)
+                verticalArrangement = Arrangement.spacedBy(verticalPadding),
+                horizontalArrangement = Arrangement.spacedBy(horizontalPadding),
+            ) {
+                items(
+                    items = models,
+                    // Same key as legacy DiffUtil.areItemsTheSame; without it animations and scroll state break
+                    key = { it.key },
+                    // Same hint as legacy RecyclerView viewType
+                    contentType = { it.type },
+                ) { model ->
+                    val focusRequester = remember { FocusRequester() }
+                    DisposableEffect(model.key, focusRequester) {
+                        cardFocusRequesters[model.key] = focusRequester
+                        onDispose {
+                            if (cardFocusRequesters[model.key] === focusRequester) {
+                                cardFocusRequesters.remove(model.key)
+                            }
+                        }
+                    }
+                    MyModelCard(
+                        model,
+                        modifier = Modifier
+                            // LazyVerticalGrid counterpart of the legacy RecyclerView item animations
+                            // (DiffUtil + DefaultItemAnimator): items below glide when something
+                            // above moves, appears or changes height. The item's own height
+                            // change is animated separately by animateContentSize in MyModelCard.
+                            .animateItem()
+                            .focusRequester(focusRequester)
+                            .onFocusChanged { focusState ->
+                                if (focusState.isFocused) {
+                                    focusedModelKey.value = model.key
+                                } else if (focusedModelKey.value == model.key) {
+                                    // Wait one frame: a card-to-card move replaces the key first,
+                                    // while focus leaving the list drops it. Activity teardown has
+                                    // no next frame, so the saved key survives for recreation.
+                                    focusLossScope.launch {
+                                        withFrameNanos { }
+                                        if (focusedModelKey.value == model.key) {
+                                            focusedModelKey.value = null
+                                        }
+                                    }
+                                }
+                            },
+                    )
+                }
             }
         }
     }

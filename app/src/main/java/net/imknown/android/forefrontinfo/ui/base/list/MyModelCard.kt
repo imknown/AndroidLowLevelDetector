@@ -6,9 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -20,15 +22,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isFinite
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.persistentListOf
 import net.imknown.android.forefrontinfo.R
+import net.imknown.android.forefrontinfo.ui.base.adaptive.currentAppWindowLayout
 import net.imknown.android.forefrontinfo.ui.theme.AppTheme
 import net.imknown.android.forefrontinfo.ui.theme.LocalExtendedColors
 import net.imknown.android.forefrontinfo.ui.theme.StatusColor
@@ -140,8 +145,31 @@ internal val previewModels = persistentListOf(
 @Composable
 private fun MyModelCardPreview() {
     AppTheme {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            previewModels.forEach { MyModelCard(it) }
+        // A card always sits in a grid cell, so the standalone preview caps the card column at the
+        // same cell width the list grid gives it at this preview width: the D2 content cap split
+        // across the current column count, with 12dp design padding on both edges and between cells.
+        val layout = currentAppWindowLayout()
+        val spacing = dimensionResource(R.dimen.item_divider_space_horizontal)
+        val containerWidth = with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.width.toDp()
+        }
+        val contentWidth = if (layout.listMaxWidth.isFinite) {
+            minOf(containerWidth, layout.listMaxWidth)
+        } else {
+            containerWidth
+        }
+        val cardMaxWidth = ((contentWidth - spacing * (layout.listColumnCount + 1)) / layout.listColumnCount)
+            .coerceAtLeast(0.dp)
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                modifier = Modifier.widthIn(max = cardMaxWidth),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                previewModels.forEach { MyModelCard(it) }
+            }
         }
     }
 }
