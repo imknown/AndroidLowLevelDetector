@@ -111,9 +111,6 @@ private val topLevelTabs = persistentListOf(
     TopLevelTab(SettingsKey, R.drawable.ic_settings_24dp, R.string.title_settings),
 )
 
-// Debounce for hiding the bottom bar: the same-direction scroll has to add up to this much before
-// a signal fires (D6a, "small same-direction accumulation")
-private val BottomBarScrollThreshold = 24.dp
 
 // Nearest-edge snap after the finger lifts, and the smooth return on a tab switch
 private const val TopBarSnapDurationMillis = 200
@@ -372,7 +369,7 @@ private fun AppRootShell(
         }
     }
 
-    // Built once per density: the threshold is in pixels
+    // Pure direction logic with no threshold, matching the View-era HideBottomViewOnScrollBehavior
     val density = LocalDensity.current
     // Pixel distance one wheel unit scrolls; matches foundation's AndroidScrollConfig so the
     // pull-to-refresh threshold and progress use the same pixels as touch.
@@ -385,9 +382,7 @@ private fun AppRootShell(
             with(density) { 64.dp.toPx() }
         }
     }
-    val barVisibility = remember(density) {
-        BarVisibilityState(with(density) { BottomBarScrollThreshold.toPx() })
-    }
+    val barVisibility = remember { BarVisibilityState() }
 
     // hide()/show()/snapTo() are suspend functions and the scroll callback is not a suspend
     // context, so they go through scope.launch
@@ -401,7 +396,9 @@ private fun AppRootShell(
             }
 
             // Watches the direction only and never consumes an offset (returns Offset.Zero): the
-            // top bar, pull-to-refresh and the lists keep their own deltas
+            // top bar, pull-to-refresh and the lists keep their own deltas. On a short page the
+            // list may have no room left to scroll after the bar hides; an unconsumed downward
+            // drag at the top still counts as a show gesture so the bar can always come back.
             override fun onPostScroll(
                 consumed: Offset,
                 available: Offset,
@@ -411,7 +408,12 @@ private fun AppRootShell(
                     return Offset.Zero
                 }
                 slideHolder.ignoreStaleScroll = false
-                when (barVisibility.onScrollDelta(consumed.y, isBottomBarForm)) {
+                val deltaY = when {
+                    consumed.y != 0f -> consumed.y
+                    source == NestedScrollSource.UserInput && available.y > 0f -> available.y
+                    else -> 0f
+                }
+                when (barVisibility.onScrollDelta(deltaY, isBottomBarForm)) {
                     BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
                         // De-duplicates against the library's targetValue; a local boolean copy would drift from it
                         scope.launch { navState.hide() }
@@ -419,7 +421,7 @@ private fun AppRootShell(
                     BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
                         scope.launch { navState.show() }
                     }
-                    BarVisibilitySignal.Reset, null -> Unit
+                    null -> Unit
                 }
                 return Offset.Zero
             }
@@ -460,14 +462,19 @@ private fun AppRootShell(
                             )
                         }
                     }
-                    when (barVisibility.onScrollDelta(-consumed, isBottomBarForm)) {
+                    val barDeltaY = when {
+                        consumed != 0f -> -consumed
+                        dy > 0f -> remaining
+                        else -> 0f
+                    }
+                    when (barVisibility.onScrollDelta(barDeltaY, isBottomBarForm)) {
                         BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
                             scope.launch { navState.hide() }
                         }
                         BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
                             scope.launch { navState.show() }
                         }
-                        BarVisibilitySignal.Reset, null -> Unit
+                        null -> Unit
                     }
                 }
             }
@@ -485,7 +492,6 @@ private fun AppRootShell(
         scrollLink?.cancelPull?.invoke()
         slideHolder.cancelWheelIdle()
         slideHolder.ignoreStaleScroll = true
-        barVisibility.onTabSwitch()
         slideHolder.cancelAnimation()
         // Tab switch keeps the smooth animation back to fully expanded (top bar only)
         val startOffset = headerSlideOffset.floatValue
@@ -511,9 +517,6 @@ private fun AppRootShell(
     LaunchedEffect(isBottomBarForm) {
         if (resetBottomBarForm == isBottomBarForm) return@LaunchedEffect
         resetBottomBarForm = isBottomBarForm
-        // Drop a same-direction sum left over from the other form: it says nothing about this one
-        // (onScrollDelta only clears while not in the bottom bar form)
-        barVisibility.onScrollDelta(0f, isBottomBarForm = false)
         slideHolder.wheelGestureActive = false
         scrollLink?.cancelPull?.invoke()
         slideHolder.cancelWheelIdle()

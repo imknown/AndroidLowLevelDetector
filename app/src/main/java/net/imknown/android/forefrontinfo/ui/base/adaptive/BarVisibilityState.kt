@@ -1,56 +1,23 @@
 package net.imknown.android.forefrontinfo.ui.base.adaptive
 
-// Signal that drives the bottom bar visibility. Hide and Show come from the scroll direction,
-// Reset from a tab switch.
+// Signal that drives the bottom bar visibility. Hide and Show come from the scroll direction.
 internal enum class BarVisibilitySignal {
     Hide,
     Show,
-    Reset,
 }
 
 // Pure logic for hiding the bottom bar on scroll: it only reads the scroll direction and emits a signal.
 // It does not depend on Compose and never touches the top bar offset (the shell's top bar slide owns it).
 // The sign convention matches Compose nested scroll: y grows downward. When the finger swipes up to read on,
 // consumed.y < 0 and the signal is Hide; when the finger swipes down to read back, consumed.y > 0 and it is Show.
-internal class BarVisibilityState(
-    // Amount of same-direction scroll to accumulate before a signal fires. Nested scroll reports pixels,
-    // so this is pixels too; the caller converts from dp with the current density.
-    private val thresholdPx: Float,
-) {
-    init {
-        require(thresholdPx > 0f) { "thresholdPx must be positive, was $thresholdPx" }
-    }
+// There is no distance threshold: any scroll in the new direction reacts at once, matching the View-era
+// HideBottomViewOnScrollBehavior.
+internal class BarVisibilityState {
 
-    private var accumulatedY = 0f
-
-    // Feeds one scroll delta. Nothing fires until the same-direction sum reaches thresholdPx (debounce).
-    // When the direction flips, the sum is cleared first and this delta starts a new one.
-    // A fired signal also clears the sum, so firing again in the same direction takes another full threshold.
-    // A call in the rail form (isBottomBarForm is false) signals nothing in either direction and clears the sum.
+    // Feeds one scroll delta. A nonzero delta signals at once according to its direction.
+    // A call in the rail form (isBottomBarForm is false) signals nothing in either direction.
     fun onScrollDelta(consumedY: Float, isBottomBarForm: Boolean): BarVisibilitySignal? {
-        if (!isBottomBarForm) {
-            accumulatedY = 0f
-            return null
-        }
-        if (consumedY == 0f) return null
-        if (accumulatedY != 0f && (accumulatedY > 0f) != (consumedY > 0f)) {
-            accumulatedY = 0f
-        }
-        accumulatedY += consumedY
-        val signal = when {
-            accumulatedY <= -thresholdPx -> BarVisibilitySignal.Hide
-            accumulatedY >= thresholdPx -> BarVisibilitySignal.Show
-            else -> null
-        }
-        if (signal != null) {
-            accumulatedY = 0f
-        }
-        return signal
-    }
-
-    // Tab switch: emits Reset so both bars come back, and clears the sum.
-    fun onTabSwitch(): BarVisibilitySignal {
-        accumulatedY = 0f
-        return BarVisibilitySignal.Reset
+        if (!isBottomBarForm || consumedY == 0f || consumedY.isNaN()) return null
+        return if (consumedY < 0f) BarVisibilitySignal.Hide else BarVisibilitySignal.Show
     }
 }
