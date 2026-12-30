@@ -412,6 +412,9 @@ private fun AppRootShell(
     val minimumFlingVelocityPx = remember(view) {
         ViewConfiguration.get(view.context).scaledMinimumFlingVelocity.toFloat()
     }
+    val maximumFlingVelocityPx = remember(view) {
+        ViewConfiguration.get(view.context).scaledMaximumFlingVelocity.toFloat()
+    }
     val mouseFlingDecay = remember { exponentialDecay<Float>(frictionMultiplier = 1f, absVelocityThreshold = 1f) }
     // Pure direction logic with no threshold, matching the View-era HideBottomViewOnScrollBehavior
     val barVisibility = remember { BarVisibilityState() }
@@ -680,6 +683,7 @@ private fun AppRootShell(
                     scope,
                     wheelScrollFactorPx,
                     minimumFlingVelocityPx,
+                    maximumFlingVelocityPx,
                 ) {
                     awaitPointerEventScope {
                         var mouseDown = false
@@ -715,6 +719,7 @@ private fun AppRootShell(
                                     scheduleWheelSnap()
                                 }
                                 PointerEventType.Press -> {
+                                    slideHolder.cancelMouseFling()
                                     slideHolder.wheelGestureActive = false
                                     scrollLink?.cancelPull?.invoke()
                                     slideHolder.cancelWheelIdle()
@@ -767,7 +772,9 @@ private fun AppRootShell(
                                             mouseChange?.let {
                                                 velocityTracker.addPosition(it.uptimeMillis, it.position)
                                             }
-                                            val flingVelocity = -velocityTracker.calculateVelocity().y
+                                            val flingVelocity = -velocityTracker.calculateVelocity(
+                                                Velocity(maximumFlingVelocityPx, maximumFlingVelocityPx),
+                                            ).y
                                             scrollLink?.releasePull?.invoke()
                                             val state = scrollLink?.scrollState
                                             val canFling = state != null &&
