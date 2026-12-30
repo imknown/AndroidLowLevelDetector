@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -43,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -374,6 +375,14 @@ private fun AppRootShell(
 
     val density = LocalDensity.current
     val navigationBarBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
+    // View-era list bottom padding: the full bottom bar height (items plus the system bottom inset)
+    // stays in the list while the bar only translates in and out on scroll.
+    var bottomBarItemHeightPx by remember { mutableIntStateOf(0) }
+    var shellHeightPx by remember { mutableIntStateOf(0) }
+    val bottomBarHeightDp = with(density) {
+        (bottomBarItemHeightPx + navigationBarBottomPx).toDp()
+    }
+    val shellHeightDp = with(density) { shellHeightPx.toDp() }
     // Pixel distance one wheel unit scrolls; matches foundation's AndroidScrollConfig so the
     // pull-to-refresh threshold and progress use the same pixels as touch.
     val view = LocalView.current
@@ -390,7 +399,7 @@ private fun AppRootShell(
 
     // hide()/show()/snapTo() are suspend functions and the scroll callback is not a suspend
     // context, so they go through scope.launch
-    val bottomBarScrollConnection = remember(barVisibility, navState, isBottomBarForm, slideHolder, scrollLink, navigationBarBottomPx) {
+    val bottomBarScrollConnection = remember(barVisibility, navState, isBottomBarForm, slideHolder) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source == NestedScrollSource.UserInput) {
@@ -420,19 +429,7 @@ private fun AppRootShell(
                 when (barVisibility.onScrollDelta(deltaY, isBottomBarForm)) {
                     BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
                         // De-duplicates against the library's targetValue; a local boolean copy would drift from it
-                        scope.launch {
-                            navState.hide()
-                            val state = scrollLink?.scrollState
-                            if (state != null && !state.canScrollForward) {
-                                // The scaffold expands the content slot while the bar hides, then adds the
-                                // system navigation bar inset after the animation. Continue to the new
-                                // bottom if a fling had already stopped at the old maximum.
-                                repeat(5) {
-                                    withFrameNanos { }
-                                    if (state.dispatchRawDelta(navigationBarBottomPx) > 0f) return@launch
-                                }
-                            }
-                        }
+                        scope.launch { navState.hide() }
                     }
                     BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
                         scope.launch { navState.show() }
@@ -546,7 +543,9 @@ private fun AppRootShell(
 
     NavigationSuiteScaffold(
         navigationSuiteType = suiteType,
-        modifier = modifier,
+        modifier = modifier.onSizeChanged { size ->
+            if (size.height > 0) shellHeightPx = size.height
+        },
         state = navState,
         navigationItems = {
             topLevelTabs.forEachIndexed { index, tab ->
@@ -555,6 +554,9 @@ private fun AppRootShell(
                     onClick = { onTabSelect(index) },
                     icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
                     label = { Text(stringResource(tab.labelRes)) },
+                    modifier = Modifier.onSizeChanged { size ->
+                        if (isBottomBarForm && size.height > 0) bottomBarItemHeightPx = size.height
+                    },
                     navigationSuiteType = suiteType,
                 )
             }
@@ -562,7 +564,17 @@ private fun AppRootShell(
     ) {
         Scaffold(
             modifier = Modifier
-                .fillMaxSize()
+                .then(
+                    if (isBottomBarForm && shellHeightPx > 0) {
+                        // View-era behavior: the bottom bar only translates in and out; the content
+                        // keeps the full window height and owns a fixed bottom padding for the bar.
+                        Modifier
+                            .requiredHeight(shellHeightDp)
+                            .fillMaxWidth()
+                    } else {
+                        Modifier.fillMaxSize()
+                    },
+                )
                 .pointerInput(
                     slideHolder,
                     scheduleWheelSnap,
@@ -693,9 +705,13 @@ private fun AppRootShell(
                 start = innerPadding.calculateStartPadding(layoutDirection),
                 top = liveTop,
                 end = innerPadding.calculateEndPadding(layoutDirection),
-                // Live on purpose: 0 above a shown or animating bottom bar, the system navigation
-                // bar inset once it is fully hidden or in the rail form (D6b, states a/b/c)
-                bottom = innerPadding.calculateBottomPadding(),
+                // View-era bottom padding: in the bottom bar form the full NavigationBar height
+                // stays fixed regardless of show/hide; the rail form keeps the system bottom inset.
+                bottom = if (isBottomBarForm) {
+                    bottomBarHeightDp
+                } else {
+                    innerPadding.calculateBottomPadding()
+                },
             )
             CompositionLocalProvider(
                 LocalShellContentPadding provides shellContentPadding,
@@ -768,8 +784,8 @@ private fun AppRootShellPreview() {
     AppRootShellPreviewContent(collapseTopBar = false, hideNavigation = false)
 }
 
-// Bars collapsed (D6b): on the compact width both bars are hidden and the list runs to the top
-// and bottom edges; in the rail form the top bar is collapsed while the rail stays
+// Bars collapsed (D6b): on the compact width both bars are hidden while the list keeps the
+// fixed View-era NavigationBar bottom padding; in the rail form the top bar is collapsed while the rail stays
 @Preview(name = "Compact Bars Collapsed", widthDp = 360, heightDp = 640, showBackground = true)
 @Preview(name = "Compact Bars Collapsed Dark", widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
