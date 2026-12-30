@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -372,6 +373,7 @@ private fun AppRootShell(
     }
 
     val density = LocalDensity.current
+    val navigationBarBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
     // Pixel distance one wheel unit scrolls; matches foundation's AndroidScrollConfig so the
     // pull-to-refresh threshold and progress use the same pixels as touch.
     val view = LocalView.current
@@ -388,7 +390,7 @@ private fun AppRootShell(
 
     // hide()/show()/snapTo() are suspend functions and the scroll callback is not a suspend
     // context, so they go through scope.launch
-    val bottomBarScrollConnection = remember(barVisibility, navState, isBottomBarForm, slideHolder) {
+    val bottomBarScrollConnection = remember(barVisibility, navState, isBottomBarForm, slideHolder, scrollLink, navigationBarBottomPx) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source == NestedScrollSource.UserInput) {
@@ -418,7 +420,19 @@ private fun AppRootShell(
                 when (barVisibility.onScrollDelta(deltaY, isBottomBarForm)) {
                     BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
                         // De-duplicates against the library's targetValue; a local boolean copy would drift from it
-                        scope.launch { navState.hide() }
+                        scope.launch {
+                            navState.hide()
+                            val state = scrollLink?.scrollState
+                            if (state != null && !state.canScrollForward) {
+                                // The scaffold expands the content slot while the bar hides, then adds the
+                                // system navigation bar inset after the animation. Continue to the new
+                                // bottom if a fling had already stopped at the old maximum.
+                                repeat(5) {
+                                    withFrameNanos { }
+                                    if (state.dispatchRawDelta(navigationBarBottomPx) > 0f) return@launch
+                                }
+                            }
+                        }
                     }
                     BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
                         scope.launch { navState.show() }
@@ -675,23 +689,13 @@ private fun AppRootShell(
             val layoutDirection = LocalLayoutDirection.current
             // The top bar translates instead of shrinking, so its expanded height stays fixed
             val liveTop = innerPadding.calculateTopPadding()
-            val liveBottom = innerPadding.calculateBottomPadding()
-            // While a bottom bar is animating away, the scaffold still reports 0 bottom inset.
-            // Use the final navigation bar inset as soon as hide() is requested, so an active
-            // fling already sees the full scroll range and does not stop one inset short.
-            val bottom = if (isBottomBarForm && navState.targetValue == NavigationSuiteScaffoldValue.Hidden) {
-                val navigationBarBottom = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
-                maxOf(liveBottom, navigationBarBottom)
-            } else {
-                liveBottom
-            }
             val shellContentPadding = PaddingValues(
                 start = innerPadding.calculateStartPadding(layoutDirection),
                 top = liveTop,
                 end = innerPadding.calculateEndPadding(layoutDirection),
-                // Live on purpose: 0 above a shown bottom bar, the system navigation bar inset
-                // once hiding starts, is fully hidden, or in the rail form (D6b, states a/b/c)
-                bottom = bottom,
+                // Live on purpose: 0 above a shown or animating bottom bar, the system navigation
+                // bar inset once it is fully hidden or in the rail form (D6b, states a/b/c)
+                bottom = innerPadding.calculateBottomPadding(),
             )
             CompositionLocalProvider(
                 LocalShellContentPadding provides shellContentPadding,
