@@ -13,9 +13,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -673,13 +675,23 @@ private fun AppRootShell(
             val layoutDirection = LocalLayoutDirection.current
             // The top bar translates instead of shrinking, so its expanded height stays fixed
             val liveTop = innerPadding.calculateTopPadding()
+            val liveBottom = innerPadding.calculateBottomPadding()
+            // While a bottom bar is animating away, the scaffold still reports 0 bottom inset.
+            // Use the final navigation bar inset as soon as hide() is requested, so an active
+            // fling already sees the full scroll range and does not stop one inset short.
+            val bottom = if (isBottomBarForm && navState.targetValue == NavigationSuiteScaffoldValue.Hidden) {
+                val navigationBarBottom = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
+                maxOf(liveBottom, navigationBarBottom)
+            } else {
+                liveBottom
+            }
             val shellContentPadding = PaddingValues(
                 start = innerPadding.calculateStartPadding(layoutDirection),
                 top = liveTop,
                 end = innerPadding.calculateEndPadding(layoutDirection),
-                // Live on purpose: 0 above a shown or animating bottom bar, the system navigation
-                // bar inset once it is fully hidden or in the rail form (D6b, states a/b/c)
-                bottom = innerPadding.calculateBottomPadding(),
+                // Live on purpose: 0 above a shown bottom bar, the system navigation bar inset
+                // once hiding starts, is fully hidden, or in the rail form (D6b, states a/b/c)
+                bottom = bottom,
             )
             CompositionLocalProvider(
                 LocalShellContentPadding provides shellContentPadding,
