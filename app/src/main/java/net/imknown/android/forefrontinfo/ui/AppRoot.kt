@@ -8,10 +8,13 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -59,6 +62,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.areAnyPressed
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -79,6 +83,7 @@ import androidx.navigation3.ui.NavDisplay
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlin.math.abs
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -143,8 +148,16 @@ private class TopBarSlideHolder {
     val isTabReturnInProgress: Boolean get() = tabReturnJob?.isActive == true
     // Previews only: applies the collapsed start once the block height is known
     var previewCollapseApplied: Boolean = false
+    // Mouse-drag inertia; cancelled by a new mouse press, wheel, finger scroll or tab/form reset
+    var mouseFlingJob: Job? = null
+
+    fun cancelMouseFling() {
+        mouseFlingJob?.cancel()
+        mouseFlingJob = null
+    }
 
     fun cancelAnimation() {
+        cancelMouseFling()
         animJob?.cancel()
         animJob = null
         tabReturnJob?.cancel()
@@ -396,6 +409,10 @@ private fun AppRootShell(
             with(density) { 64.dp.toPx() }
         }
     }
+    val minimumFlingVelocityPx = remember(view) {
+        ViewConfiguration.get(view.context).scaledMinimumFlingVelocity.toFloat()
+    }
+    val mouseFlingDecay = remember { exponentialDecay<Float>(frictionMultiplier = 1f, absVelocityThreshold = 1f) }
     // Pure direction logic with no threshold, matching the View-era HideBottomViewOnScrollBehavior
     val barVisibility = remember { BarVisibilityState() }
 
@@ -443,6 +460,39 @@ private fun AppRootShell(
         }
     }
 
+    // A consumed mouse scroll moves the top bar and drives the bottom bar direction just like
+    // finger nested-scroll callbacks do. `consumed` is positive for scrolling forward (content up).
+    val onMouseScrollConsumed: (Float) -> Unit = remember(
+        slideHolder,
+        headerSlideOffset,
+        barVisibility,
+        navState,
+        scope,
+        isBottomBarForm,
+    ) {
+        { consumed ->
+            if (consumed != 0f) {
+                val maxSlide = slideHolder.heightPx
+                if (maxSlide > 0f) {
+                    headerSlideOffset.floatValue = TopBarSlide.clampOffset(
+                        headerSlideOffset.floatValue,
+                        -consumed,
+                        maxSlide,
+                    )
+                }
+                when (barVisibility.onScrollDelta(-consumed, isBottomBarForm)) {
+                    BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
+                        scope.launch { navState.hide() }
+                    }
+                    BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
+                        scope.launch { navState.show() }
+                    }
+                    null -> Unit
+                }
+            }
+        }
+    }
+
     // Compose foundation deliberately excludes PointerType.Mouse from Scrollable's own drag
     // detector (AbstractScrollableNode.CanDragCalculation), so a primary-button mouse drag is
     // translated here into raw list scrolling plus the same top bar and bottom bar rules.
@@ -454,45 +504,84 @@ private fun AppRootShell(
         navState,
         scope,
         isBottomBarForm,
+        onMouseScrollConsumed,
     ) {
         { dy ->
             if (dy != 0f) {
                 val pullHandled = dy < 0f && scrollLink?.pullDelta?.invoke(dy) == true
                 if (!pullHandled) {
                     val consumed = scrollLink?.scrollState?.dispatchRawDelta(-dy) ?: 0f
+                    if (consumed != 0f) {
+                        onMouseScrollConsumed(consumed)
+                    }
                     val remaining = if (dy > 0f) dy + consumed else 0f
                     val pulled = remaining > 0f && scrollLink?.pullDelta?.invoke(remaining) == true
-                    val topBarDelta = when {
-                        consumed != 0f -> -consumed
-                        !pulled && dy > 0f -> dy
-                        else -> 0f
-                    }
-                    if (topBarDelta != 0f) {
-                        val maxSlide = slideHolder.heightPx
-                        if (maxSlide > 0f) {
-                            headerSlideOffset.floatValue = TopBarSlide.clampOffset(
-                                headerSlideOffset.floatValue,
-                                topBarDelta,
-                                maxSlide,
-                            )
+                    if (consumed == 0f) {
+                        if (!pulled && dy > 0f) {
+                            val maxSlide = slideHolder.heightPx
+                            if (maxSlide > 0f) {
+                                headerSlideOffset.floatValue = TopBarSlide.clampOffset(
+                                    headerSlideOffset.floatValue,
+                                    dy,
+                                    maxSlide,
+                                )
+                            }
                         }
-                    }
-                    val barDeltaY = when {
-                        consumed != 0f -> -consumed
-                        dy > 0f -> remaining
-                        else -> 0f
-                    }
-                    when (barVisibility.onScrollDelta(barDeltaY, isBottomBarForm)) {
-                        BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
-                            scope.launch { navState.hide() }
+                        val barDeltaY = if (dy > 0f) remaining else 0f
+                        when (barVisibility.onScrollDelta(barDeltaY, isBottomBarForm)) {
+                            BarVisibilitySignal.Hide -> if (navState.targetValue != NavigationSuiteScaffoldValue.Hidden) {
+                                scope.launch { navState.hide() }
+                            }
+                            BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
+                                scope.launch { navState.show() }
+                            }
+                            null -> Unit
                         }
-                        BarVisibilitySignal.Show -> if (navState.targetValue != NavigationSuiteScaffoldValue.Visible) {
-                            scope.launch { navState.show() }
-                        }
-                        null -> Unit
                     }
                 }
             }
+        }
+    }
+
+    // Mouse releases have no Scrollable fling because the drag never entered foundation's
+    // scrollable pipeline; run the same decayed scroll from the tracked release velocity.
+    val startMouseFling: (ScrollableState, Float) -> Unit = remember(
+        slideHolder,
+        scrollLink,
+        scope,
+        onMouseScrollConsumed,
+        mouseFlingDecay,
+        snapTopBar,
+    ) {
+        { state, initialVelocity ->
+            slideHolder.cancelMouseFling()
+            val job = scope.launch {
+                val currentJob = coroutineContext[Job]
+                var hitBoundary = false
+                var lastValue = 0f
+                try {
+                    Animatable(0f).animateDecay(
+                        initialVelocity = initialVelocity,
+                        animationSpec = mouseFlingDecay,
+                    ) {
+                        val delta = value - lastValue
+                        lastValue = value
+                        val consumed = state.dispatchRawDelta(delta)
+                        if (consumed != 0f) onMouseScrollConsumed(consumed)
+                        if (abs(consumed) < abs(delta) - 0.5f) {
+                            hitBoundary = true
+                            currentJob?.cancel()
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    if (!hitBoundary) throw e
+                }
+                if (slideHolder.mouseFlingJob === currentJob) {
+                    slideHolder.mouseFlingJob = null
+                    snapTopBar()
+                }
+            }
+            slideHolder.mouseFlingJob = job
         }
     }
 
@@ -583,17 +672,21 @@ private fun AppRootShell(
                 .pointerInput(
                     slideHolder,
                     scheduleWheelSnap,
+                    onMouseScrollConsumed,
                     onMouseDragDelta,
+                    startMouseFling,
                     snapTopBar,
                     scrollLink,
                     scope,
                     wheelScrollFactorPx,
+                    minimumFlingVelocityPx,
                 ) {
                     awaitPointerEventScope {
                         var mouseDown = false
                         var mouseDragging = false
                         var mouseDownY = 0f
                         var mouseLastY = 0f
+                        var velocityTracker = VelocityTracker()
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             val primaryMouseButton = event.buttons.isPrimaryPressed || !event.buttons.areAnyPressed
@@ -637,6 +730,8 @@ private fun AppRootShell(
                                         mouseDragging = false
                                         mouseDownY = mouseChange.position.y
                                         mouseLastY = mouseDownY
+                                        velocityTracker.resetTracking()
+                                        velocityTracker.addPosition(mouseChange.uptimeMillis, mouseChange.position)
                                         slideHolder.ignoreStaleScroll = false
                                         slideHolder.cancelAnimation()
                                         scope.launch {
@@ -647,6 +742,7 @@ private fun AppRootShell(
                                 PointerEventType.Move -> {
                                     val mouseChange = event.changes.firstOrNull { it.type == PointerType.Mouse }
                                     if (mouseDown && mouseChange != null && primaryMouseButton && mouseChange.pressed) {
+                                        velocityTracker.addPosition(mouseChange.uptimeMillis, mouseChange.position)
                                         val y = mouseChange.position.y
                                         if (!mouseDragging) {
                                             if (abs(y - mouseDownY) > 0.5f) {
@@ -667,11 +763,29 @@ private fun AppRootShell(
                                 PointerEventType.Release -> {
                                     if (mouseDown) {
                                         if (mouseDragging) {
+                                            val mouseChange = event.changes.firstOrNull { it.type == PointerType.Mouse }
+                                            mouseChange?.let {
+                                                velocityTracker.addPosition(it.uptimeMillis, it.position)
+                                            }
+                                            val flingVelocity = -velocityTracker.calculateVelocity().y
                                             scrollLink?.releasePull?.invoke()
-                                            snapTopBar()
+                                            val state = scrollLink?.scrollState
+                                            val canFling = state != null &&
+                                                abs(flingVelocity) >= minimumFlingVelocityPx &&
+                                                if (flingVelocity > 0f) {
+                                                    state.canScrollForward
+                                                } else {
+                                                    state.canScrollBackward
+                                                }
+                                            if (canFling) {
+                                                startMouseFling(state, flingVelocity)
+                                            } else {
+                                                snapTopBar()
+                                            }
                                         }
                                         mouseDown = false
                                         mouseDragging = false
+                                        velocityTracker.resetTracking()
                                     }
                                 }
                                 else -> Unit
