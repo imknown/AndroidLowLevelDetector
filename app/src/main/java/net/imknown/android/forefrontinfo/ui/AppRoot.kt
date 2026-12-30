@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -45,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -568,7 +570,10 @@ private fun AppRootShell(
                     if (isBottomBarForm && shellHeightPx > 0) {
                         // View-era behavior: the bottom bar only translates in and out; the content
                         // keeps the full window height and owns a fixed bottom padding for the bar.
+                        // wrapContentHeight(unbounded = true) keeps the overflowing child top-aligned
+                        // instead of letting requiredHeight center it inside the shrinking content slot.
                         Modifier
+                            .wrapContentHeight(align = Alignment.Top, unbounded = true)
                             .requiredHeight(shellHeightDp)
                             .fillMaxWidth()
                     } else {
