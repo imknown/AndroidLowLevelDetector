@@ -148,7 +148,7 @@ private class TopBarSlideHolder {
     val isTabReturnInProgress: Boolean get() = tabReturnJob?.isActive == true
     // Previews only: applies the collapsed start once the block height is known
     var previewCollapseApplied: Boolean = false
-    // Mouse-drag inertia; cancelled by a new mouse press, wheel, finger scroll or tab/form reset
+    // Mouse-drag inertia; cancelled by any new press, wheel, finger scroll or tab/form reset
     var mouseFlingJob: Job? = null
 
     fun cancelMouseFling() {
