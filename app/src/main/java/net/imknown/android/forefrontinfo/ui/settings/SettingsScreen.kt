@@ -26,12 +26,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -380,6 +382,9 @@ private fun rememberPersistentStringArray(@ArrayRes id: Int): PersistentList<Str
     return remember(id, configuration) { resources.getStringArray(id).toPersistentList() }
 }
 
+// D5: matches Material 3 AlertDialog's DialogMaxWidth; the shared choice dialogs never exceed this on wide windows.
+private val CHOICE_DIALOG_MAX_WIDTH = 560.dp
+
 @Composable
 private fun SettingsChoiceDialog(
     title: String, // resolved to a string by the caller
@@ -391,36 +396,64 @@ private fun SettingsChoiceDialog(
 ) {
     // Pair each label with its value once per input change, not on every recomposition of the dialog
     val options = remember(labels, values) { labels.zip(values) }
-    AlertDialog(
+    // D5: a custom BasicAlertDialog shell instead of AlertDialog. AlertDialog pads every slot by 24dp, so a row
+    // inside its text slot draws its ripple 24dp away from the dialog edges. Here only the content is padded and
+    // each option row spans the full dialog width, so its ripple reaches the left and right edges and is clipped
+    // by the Surface shape. The colors, shape and type scale mirror AlertDialogDefaults and its text slot.
+    BasicAlertDialog(
         onDismissRequest = onDismiss, // tap outside or system back = dismiss
-        modifier = Modifier.widthIn(max = 560.dp), // D5: keep the choice dialog from spanning the whole wide window
-        title = { Text(title) }, // slot parameter: the value is @Composable, content is up to you
-        text = {
-            Column(
-                modifier = Modifier.selectableGroup(), // makes TalkBack announce the rows as a radio group ("1 of 3" position info)
-            ) {
-                options.forEach { [label, value] -> // (label, value) pairs; Kotlin 2.4 positional destructuring uses brackets
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics(mergeDescendants = true) {} // title and selected state announce as one focus, same as the switch rows
-                            .selectable( // selectable, not clickable: it carries the selected state for TalkBack
-                                selected = value == selected,
-                                role = Role.RadioButton,
-                            ) { onSelect(value) } // whole row selectable (not just the radio)
-                            .padding(vertical = 12.dp), // vertical breathing room for tap targets
-                        verticalAlignment = Alignment.CenterVertically, // radio and text vertically centered
-                    ) {
-                        RadioButton(selected = value == selected, onClick = null) // display only, clicks handled by the row
-                        Text(text = label, modifier = Modifier.padding(start = 12.dp))
+        modifier = Modifier.widthIn(max = CHOICE_DIALOG_MAX_WIDTH),
+    ) {
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+        ) {
+            Column {
+                Text(
+                    text = title,
+                    modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 16.dp),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = AlertDialogDefaults.titleContentColor,
+                )
+                Column(
+                    modifier = Modifier
+                        .selectableGroup() // makes TalkBack announce the rows as a radio group ("1 of 3" position info)
+                        .padding(bottom = 24.dp), // gap between the option list and the cancel button
+                ) {
+                    options.forEach { [label, value] -> // (label, value) pairs; Kotlin 2.4 positional destructuring uses brackets
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics(mergeDescendants = true) {} // title and selected state announce as one focus, same as the switch rows
+                                .selectable( // selectable, not clickable: it carries the selected state for TalkBack
+                                    selected = value == selected,
+                                    role = Role.RadioButton,
+                                ) { onSelect(value) } // whole row selectable (not just the radio)
+                                .padding(horizontal = 24.dp, vertical = 12.dp), // 24dp aligns the radio with the title; the ripple reaches the edges
+                            verticalAlignment = Alignment.CenterVertically, // radio and text vertically centered
+                        ) {
+                            RadioButton(selected = value == selected, onClick = null) // display only, clicks handled by the row
+                            Text(
+                                text = label,
+                                modifier = Modifier.padding(start = 12.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = AlertDialogDefaults.textContentColor,
+                            )
+                        }
                     }
                 }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp, bottom = 24.dp), // cancel button stays 24dp from the dialog edges
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+                }
             }
-        },
-        confirmButton = { // the slot requires non-null: a "cancel" fallback (selection applies immediately, no confirm)
-            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
-        },
-    )
+        }
+    }
 }
 
 @Composable
