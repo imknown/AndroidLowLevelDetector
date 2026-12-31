@@ -7,6 +7,7 @@ import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
@@ -56,6 +58,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isFinite
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.PersistentList
@@ -63,6 +66,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.base.ScrollBarMode
+import net.imknown.android.forefrontinfo.ui.base.adaptive.currentAppWindowLayout
 import net.imknown.android.forefrontinfo.ui.base.ext.toast
 import net.imknown.android.forefrontinfo.ui.base.list.LocalScrollBarMode
 import net.imknown.android.forefrontinfo.ui.base.list.LocalShellContentPadding
@@ -179,99 +183,115 @@ private fun SettingsContent(
     }
     val layoutDirection = LocalLayoutDirection.current
 
-    LazyColumn(
-        state = listState,
+    val windowLayout = currentAppWindowLayout()
+
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer) // page background = same as the first three list pages
-            .then(
-                if (scrollBarMode.drawsScrollBar && indicatorState != null) {
-                    Modifier.nonInteractiveScrollbar(indicatorState, Orientation.Vertical)
-                } else {
-                    Modifier
-                }
-            ),
-        // horizontal 12dp is part of the content design (not insets compensation).
-        // The bars and system bars are avoided through the shell padding (the shell Scaffold's
-        // innerPadding), merged in here; the category headers carry their own top padding, so none is added on top
-        contentPadding = PaddingValues(
-            start = shellContentPadding.calculateStartPadding(layoutDirection) + groupHorizontalPadding,
-            top = shellContentPadding.calculateTopPadding(),
-            end = shellContentPadding.calculateEndPadding(layoutDirection) + groupHorizontalPadding,
-            bottom = shellContentPadding.calculateBottomPadding() + groupSpacing,
-        ),
+            .background(MaterialTheme.colorScheme.surfaceContainer), // page background = same as the first three list pages
     ) {
-        item { SettingsCategoryHeader(R.string.interface_title) }
-        item {
-            SettingsGroup(
-                modifier = Modifier.padding(bottom = groupSpacing)
-            ) {
-                SettingsChoiceRow(
-                    title = R.string.interface_themes_title,
-                    summary = R.string.interface_themes_summary,
-                    onClick = { showThemeDialog = true },
-                )
-                HorizontalDivider(color = dividerColor, thickness = dividerThickness)
-                SettingsChoiceRow(
-                    title = R.string.interface_scroll_bar_title,
-                    summary = R.string.interface_scroll_bar_summary,
-                    onClick = { showScrollBarDialog = true },
-                )
-            }
-        }
-        item { SettingsCategoryHeader(R.string.function_title) }
-        item {
-            SettingsGroup(
-                modifier = Modifier.padding(bottom = groupSpacing)
-            ) {
-                SettingsSwitchRow(
-                    title = R.string.function_allow_network_data_title,
-                    summary = R.string.function_allow_network_data_summary,
-                    checked = allowNetwork,
-                    onCheckedChange = onAllowNetworkChange,
-                )
-                HorizontalDivider(color = dividerColor, thickness = dividerThickness)
-                SettingsSwitchRow(
-                    title = R.string.function_outdated_target_order_by_package_name_first_title,
-                    summary = R.string.function_outdated_target_order_by_package_name_first_summary,
-                    checked = outdatedOrderFirst,
-                    onCheckedChange = onOutdatedOrderChange,
-                )
-            }
-        }
-        item { SettingsCategoryHeader(R.string.about_title) }
-        item {
-            SettingsGroup {
-                settingsLinks.forEachIndexed { index, link ->
-                    if (index > 0) {
-                        HorizontalDivider(color = dividerColor, thickness = dividerThickness)
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                // D5: Medium and Expanded cap the settings column at 840dp and center it; Compact has no cap
+                .then(
+                    if (windowLayout.settingsMaxWidth.isFinite) {
+                        Modifier.widthIn(max = windowLayout.settingsMaxWidth)
+                    } else {
+                        Modifier
                     }
-                    val uri = stringResource(link.uri) // resolved during composition: click callbacks are not a composable context
+                )
+                .fillMaxSize()
+                .then(
+                    if (scrollBarMode.drawsScrollBar && indicatorState != null) {
+                        Modifier.nonInteractiveScrollbar(indicatorState, Orientation.Vertical)
+                    } else {
+                        Modifier
+                    }
+                ),
+            // horizontal 12dp is part of the content design (not insets compensation).
+            // The bars and system bars are avoided through the shell padding (the shell Scaffold's
+            // innerPadding), merged in here; the category headers carry their own top padding, so none is added on top
+            contentPadding = PaddingValues(
+                start = shellContentPadding.calculateStartPadding(layoutDirection) + groupHorizontalPadding,
+                top = shellContentPadding.calculateTopPadding(),
+                end = shellContentPadding.calculateEndPadding(layoutDirection) + groupHorizontalPadding,
+                bottom = shellContentPadding.calculateBottomPadding() + groupSpacing,
+            ),
+        ) {
+            item { SettingsCategoryHeader(R.string.interface_title) }
+            item {
+                SettingsGroup(
+                    modifier = Modifier.padding(bottom = groupSpacing)
+                ) {
+                    SettingsChoiceRow(
+                        title = R.string.interface_themes_title,
+                        summary = R.string.interface_themes_summary,
+                        onClick = { showThemeDialog = true },
+                    )
+                    HorizontalDivider(color = dividerColor, thickness = dividerThickness)
+                    SettingsChoiceRow(
+                        title = R.string.interface_scroll_bar_title,
+                        summary = R.string.interface_scroll_bar_summary,
+                        onClick = { showScrollBarDialog = true },
+                    )
+                }
+            }
+            item { SettingsCategoryHeader(R.string.function_title) }
+            item {
+                SettingsGroup(
+                    modifier = Modifier.padding(bottom = groupSpacing)
+                ) {
+                    SettingsSwitchRow(
+                        title = R.string.function_allow_network_data_title,
+                        summary = R.string.function_allow_network_data_summary,
+                        checked = allowNetwork,
+                        onCheckedChange = onAllowNetworkChange,
+                    )
+                    HorizontalDivider(color = dividerColor, thickness = dividerThickness)
+                    SettingsSwitchRow(
+                        title = R.string.function_outdated_target_order_by_package_name_first_title,
+                        summary = R.string.function_outdated_target_order_by_package_name_first_summary,
+                        checked = outdatedOrderFirst,
+                        onCheckedChange = onOutdatedOrderChange,
+                    )
+                }
+            }
+            item { SettingsCategoryHeader(R.string.about_title) }
+            item {
+                SettingsGroup {
+                    settingsLinks.forEachIndexed { index, link ->
+                        if (index > 0) {
+                            HorizontalDivider(color = dividerColor, thickness = dividerThickness)
+                        }
+                        val uri = stringResource(link.uri) // resolved during composition: click callbacks are not a composable context
+                        ListItem(
+                            onClick = { openInExternal(context, uri) },
+                            supportingContent = { Text(stringResource(link.summary)) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        ) {
+                            Text(stringResource(link.title))
+                        }
+                    }
+                    HorizontalDivider(color = dividerColor, thickness = dividerThickness)
                     ListItem(
-                        onClick = { openInExternal(context, uri) },
-                        supportingContent = { Text(stringResource(link.summary)) },
+                        onClick = onVersionClick,
+                        supportingContent = {
+                            version?.let { v ->
+                                Text(
+                                    stringResource(
+                                        v.id,
+                                        v.versionName, v.versionCode, v.assetLldVersion,
+                                        v.distributor, v.installer, v.firstInstallTime, v.lastUpdateTime,
+                                    )
+                                )
+                            }
+                        },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     ) {
-                        Text(stringResource(link.title))
+                        Text(stringResource(R.string.about_version_title))
                     }
-                }
-                HorizontalDivider(color = dividerColor, thickness = dividerThickness)
-                ListItem(
-                    onClick = onVersionClick,
-                    supportingContent = {
-                        version?.let { v ->
-                            Text(
-                                stringResource(
-                                    v.id,
-                                    v.versionName, v.versionCode, v.assetLldVersion,
-                                    v.distributor, v.installer, v.firstInstallTime, v.lastUpdateTime,
-                                )
-                            )
-                        }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                ) {
-                    Text(stringResource(R.string.about_version_title))
                 }
             }
         }
@@ -373,6 +393,7 @@ private fun SettingsChoiceDialog(
     val options = remember(labels, values) { labels.zip(values) }
     AlertDialog(
         onDismissRequest = onDismiss, // tap outside or system back = dismiss
+        modifier = Modifier.widthIn(max = 560.dp), // D5: keep the choice dialog from spanning the whole wide window
         title = { Text(title) }, // slot parameter: the value is @Composable, content is up to you
         text = {
             Column(
