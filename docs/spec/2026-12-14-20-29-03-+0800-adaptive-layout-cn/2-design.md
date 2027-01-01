@@ -208,6 +208,7 @@
   好处: 代码最少, 视觉与库一致. 代价: task 11 已核对 material3 1.5.0, `MaterialTheme` 默认 `LocalIndication = ripple()`, ripple 自带 8% 悬停状态层与 10% 焦点状态层 (`StateTokens.HoverStateLayerOpacity = 0.08f`, `FocusStateLayerOpacity = 0.1f`), 但焦点层只是 10% 透明度叠加, 达不到 R-10 要的清晰 2dp `primary` 描边; 补丁散在各页, 回头难统一; 回退不改任何现有样式.
 - **乙 统一焦点装饰加库悬停层 (已采用, 按 task 11 实机核对走失败退路收窄)**: 新建共用的 modifier 与交互源, 悬停层由 Material 3 ripple 提供, 共用 modifier 只在获得焦点时按组件当前形状画 2dp `primary` 描边, 保持原有点击波纹, 不另画第二层 8% 悬停层.  
   套到卡片, 设置页选择行, 链接行, 版本行与开关行: 卡片的描边跟 `CardDefaults.shape`, 设置 `ListItem` 行的描边跟其焦点形状 `ListItemDefaults.shapes().focusedShape`, 开关行用 `MaterialTheme.shapes.medium` 并在 `toggleable` 前用同一形状裁剪状态层与波纹.  
+  设置选择对话框的选项行也套描边, 按整宽矩形 `RectangleShape` 画并靠对话框 `Surface` 圆角裁边; 取消按钮维持库默认焦点状态层.  
   导航底栏与边栏项已核对 `ShortNavigationBarItem` 与 `WideNavigationRailItem` 的 `IndicatorRipple` 自带状态层, 不重复叠.  
   好处: 四个界面的悬停与焦点反馈一致, 浅色深色都能看见, 读屏与键盘用户能看出当前在哪; 悬停态是 Tier 2 明确判据 (R-10). 代价: 改动 `ui/base/list/MyModelCard.kt`, `ui/settings/SettingsScreen.kt` 的交互行并新建 `ui/base/adaptive/InteractionStates.kt`; 用户会看到鼠标划过卡片或设置行有浅色底, 焦点处有一圈描边; R-10 与四个预览受影响; 焦点描边在卡片圆角与设置分组圆角内要裁好; 回退删掉共用 modifier 即可.
 - **推荐乙**. 直接原因: R-10 要求悬停态与清晰的焦点指示, 库 ripple 已提供 8% 悬停层与 10% 焦点层, 共用装饰只补 2dp `primary` 焦点描边, 既拿到需求又不叠成双层. 根本原因: 卡片和设置行都是自己拼的交互面, 库只给点击语义, 焦点描边要在应用层补齐.

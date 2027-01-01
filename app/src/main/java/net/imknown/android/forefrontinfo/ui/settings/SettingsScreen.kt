@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -441,13 +442,17 @@ private fun SettingsChoiceDialog(
                         .padding(bottom = 24.dp), // gap between the option list and the cancel button
                 ) {
                     options.forEach { [label, value] -> // (label, value) pairs; Kotlin 2.4 positional destructuring uses brackets
+                        val interactionSource = remember { MutableInteractionSource() }
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                // Option rows are full-width rectangles clipped by the dialog Surface shape.
+                                .interactionStates(interactionSource, RectangleShape)
                                 .semantics(mergeDescendants = true) {} // title and selected state announce as one focus, same as the switch rows
                                 .selectable( // selectable, not clickable: it carries the selected state for TalkBack
                                     selected = value == selected,
                                     role = Role.RadioButton,
+                                    interactionSource = interactionSource,
                                 ) { onSelect(value) } // whole row selectable (not just the radio)
                                 .padding(horizontal = 24.dp, vertical = 12.dp), // 24dp aligns the radio with the title; the ripple reaches the edges
                             verticalAlignment = Alignment.CenterVertically, // radio and text vertically centered
