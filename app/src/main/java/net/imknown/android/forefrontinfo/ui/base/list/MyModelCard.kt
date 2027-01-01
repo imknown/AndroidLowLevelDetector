@@ -1,5 +1,8 @@
 package net.imknown.android.forefrontinfo.ui.base.list
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -15,24 +18,42 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isFinite
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import kotlinx.collections.immutable.persistentListOf
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.ui.base.adaptive.currentAppWindowLayout
@@ -52,68 +73,169 @@ fun MyModelCard(
 ) {
     val shape = CardDefaults.shape
     val interactionSource = remember { MutableInteractionSource() }
-    Card(
-        // Legacy MaterialCardView was clickable + focusable with no click listener = ripple-only
-        // feedback; the onClick overload is the Compose way to get that ripple back.
-        // Known accepted caveat (owner call 2026-09-22): the empty onClick also makes
-        // TalkBack announce "double-tap to activate" while nothing happens. Ripple is kept on
-        // purpose; row expansion stays out of scope, and clickable=false / clearAndSetSemantics {}
-        // is the way to drop the semantics later if the trade-off is revisited.
-        onClick = {},
-        interactionSource = interactionSource,
-        shape = shape,
+    val titleText = model.title.asText()
+    val context = LocalContext.current
+    val clipboardLabel = stringResource(R.string.app_name)
+    val copyLabel = stringResource(R.string.action_copy)
+    val copyText = ModelClipboard.formatText(titleText, model.detail)
+    // Copy menu anchored to the card: a mouse right button or trackpad secondary button press opens
+    // it at the pointer position in card coordinates, and a touch long press opens it at the down
+    // position. The menu has the copy item only.
+    var menuExpanded by remember { mutableStateOf(false) }
+    var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
+    var restoreFocusAfterMenu by remember { mutableStateOf(false) }
+    val cardFocusRequester = remember { FocusRequester() }
+    val openMenuAt: (DpOffset) -> Unit = { offset ->
+        menuOffset = offset
+        menuExpanded = true
+    }
+    // The menu popup is a separate focusable window: while it is open the main window loses focus
+    // and Compose clears the card's focus. Once the menu is dismissed and the window has focus
+    // back, focus returns to the card (Esc or an outside tap closes the menu back onto the card).
+    val view = LocalView.current
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(menuExpanded, windowFocused) {
+        if (!menuExpanded && restoreFocusAfterMenu && windowFocused) {
+            restoreFocusAfterMenu = false
+            if (!cardFocusRequester.requestFocus()) {
+                // In touch mode the popup window took the View focus and a plain requestFocus is
+                // rejected; requestFocusFromTouch hands the View focus back so the card can take it.
+                view.requestFocusFromTouch()
+                cardFocusRequester.requestFocus()
+            }
+        }
+    }
+    // Whole card is the popup anchor: the Box wraps the Card with the same bounds.
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            // D8: 2dp primary outline on focus; hover state layer comes from the Card ripple.
-            .interactionStates(interactionSource, shape)
-            // Animates the card's own height when its content changes (e.g. detail text gains a
-            // line). Legacy RecyclerView's DefaultItemAnimator animated these changes; LazyColumn
-            // animates only item placement, so the size change must be animated here.
-            .animateContentSize(),
-        // Legacy Widget.Material3.CardView.Filled has no shadow; Compose Card defaults to 1dp, so zero it out.
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        // surfaceBright sits one step above surfaceContainer in both schemes, so the card reads as the
-        // lighter layer under either theme; that pair is what the system Expressive apps use
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceBright,
-        ),
+            .focusRequester(cardFocusRequester),
     ) {
-        Column(
-            modifier = Modifier.padding(dimensionResource(R.dimen.item_card_padding))
-        ) {
-            Box { // title fills the width, dot overlays the top-end corner
-                Text(
-                    text = model.title.asText(),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                // Conditional composition: with no color the dot is simply not composed (vs. composing-then-hiding).
-                // The dot carries no text of its own, so the description is what TalkBack reads for
-                // the row's conclusion (FR-15's three bands).
-                val dotDescription = statusDotDescription(model.color)
-                if (dotDescription != null) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            // sp to dp so the dot still scales with the user's font size
-                            .size(with(LocalDensity.current) { MyModelColorDotSize.toDp() })
-                            // clip before background, or the color overflows the circle
-                            .clip(CircleShape)
-                            .background(LocalExtendedColors.current.of(model.color))
-                            .semantics { contentDescription = dotDescription },
-                    )
+        Card(
+            // Legacy MaterialCardView was clickable + focusable with no click listener = ripple-only
+            // feedback; the onClick overload is the Compose way to get that ripple back.
+            // Known accepted caveat (owner call 2026-09-22): the empty onClick also makes
+            // TalkBack announce "double-tap to activate" while nothing happens. Ripple is kept on
+            // purpose; row expansion stays out of scope, and clickable=false / clearAndSetSemantics {}
+            // is the way to drop the semantics later if the trade-off is revisited.
+            onClick = {},
+            interactionSource = interactionSource,
+            shape = shape,
+            modifier = Modifier
+                .fillMaxWidth()
+                // D8: 2dp primary outline on focus; hover state layer comes from the Card ripple.
+                .interactionStates(interactionSource, shape)
+                // Animates the card's own height when its content changes (e.g. detail text gains a
+                // line). Legacy RecyclerView's DefaultItemAnimator animated these changes; LazyColumn
+                // animates only item placement, so the size change must be animated here.
+                .animateContentSize()
+                // TalkBack has no pointer: its long-click action opens the same menu at the card anchor.
+                .semantics {
+                    onLongClick(label = copyLabel) {
+                        menuOffset = DpOffset.Zero
+                        menuExpanded = true
+                        true
+                    }
                 }
-            }
+                // Watches pointer events without consuming them, so the Card ripple and click stay
+                // untouched. A secondary button press opens the menu; a primary press held still for
+                // the long-press timeout opens it too, and moving past touch slop or lifting early
+                // cancels that watch (so scrolling never opens the menu).
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
+                                event.changes.firstOrNull()?.let { change ->
+                                    openMenuAt(DpOffset(change.position.x.toDp(), change.position.y.toDp()))
+                                }
+                                continue
+                            }
+                            val down = event.changes.firstOrNull { it.changedToDownIgnoreConsumed() } ?: continue
+                            val releasedOrMoved = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                var holding = true
+                                while (holding) {
+                                    val next = awaitPointerEvent(PointerEventPass.Initial)
+                                    val change = next.changes.firstOrNull { it.id == down.id }
+                                    holding = change != null && change.pressed &&
+                                        (change.position - down.position).getDistance() <= viewConfiguration.touchSlop
+                                }
+                                false
+                            }
+                            if (releasedOrMoved == null) {
+                                openMenuAt(DpOffset(down.position.x.toDp(), down.position.y.toDp()))
+                            }
+                        }
+                    }
+                },
+            // Legacy Widget.Material3.CardView.Filled has no shadow; Compose Card defaults to 1dp, so zero it out.
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            // surfaceBright sits one step above surfaceContainer in both schemes, so the card reads as the
+            // lighter layer under either theme; that pair is what the system Expressive apps use
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceBright,
+            ),
+        ) {
+            Column(
+                modifier = Modifier.padding(dimensionResource(R.dimen.item_card_padding))
+            ) {
+                Box { // title fills the width, dot overlays the top-end corner
+                    Text(
+                        text = titleText,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
 
-            Text(
-                text = model.detail,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // Conditional composition: with no color the dot is simply not composed (vs. composing-then-hiding).
+                    // The dot carries no text of its own, so the description is what TalkBack reads for
+                    // the row's conclusion (FR-15's three bands).
+                    val dotDescription = statusDotDescription(model.color)
+                    if (dotDescription != null) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                // sp to dp so the dot still scales with the user's font size
+                                .size(with(LocalDensity.current) { MyModelColorDotSize.toDp() })
+                                // clip before background, or the color overflows the circle
+                                .clip(CircleShape)
+                                .background(LocalExtendedColors.current.of(model.color))
+                                .semantics { contentDescription = dotDescription },
+                        )
+                    }
+                }
+
+                Text(
+                    text = model.detail,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = {
+                menuExpanded = false
+                restoreFocusAfterMenu = true
+            },
+            offset = menuOffset,
+        ) {
+            DropdownMenuItem(
+                text = { Text(text = copyLabel) },
+                onClick = {
+                    menuExpanded = false
+                    copyModelText(context, clipboardLabel, copyText)
+                },
             )
         }
     }
+}
+
+// Copies one card's formatted title and content as plain text through the platform clipboard; the
+// label is the app name. Android 13 and newer shows the system clipboard preview on its own.
+internal fun copyModelText(context: Context, label: String, text: String) {
+    val clipboardManager = ContextCompat.getSystemService(context, ClipboardManager::class.java) ?: return
+    clipboardManager.setPrimaryClip(ClipData.newPlainText(label, text))
 }
 
 /** Resolves the sealed [MyModelTitle]: resource ids via stringResource (cached), raw text as-is. */

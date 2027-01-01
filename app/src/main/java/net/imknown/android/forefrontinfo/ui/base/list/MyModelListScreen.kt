@@ -43,12 +43,15 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.isFinite
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -292,6 +295,14 @@ internal fun MyModelListContent(
         }
     }
 
+    // Copy text for every row is resolved here because asText() is composable-only: the focused
+    // card's Ctrl+C shortcut shares it with the card copy menu (same formatted title and content).
+    val context = LocalContext.current
+    val clipboardLabel = stringResource(R.string.app_name)
+    val cardCopyTexts: Map<String, String> = models.associate { model ->
+        model.key to ModelClipboard.formatText(model.title.asText(), model.detail)
+    }
+
     // D9: only in a single column, while a card has focus, Up and Down move to the previous or next
     // card in list order; scroll the target fully into view first when outside the content band
     // (between the top and bottom contentPadding), then take focus. 2 or 3 columns use default 2-D.
@@ -306,7 +317,17 @@ internal fun MyModelListContent(
     }
     val cardKeyHandler: (KeyEvent) -> Boolean = { keyEvent ->
         val currentKey = activeCardKey.value
-        if (columnCount != 1 || keyEvent.type != KeyEventType.KeyDown || currentKey == null) {
+        if (keyEvent.type == KeyEventType.KeyDown && keyEvent.isCtrlPressed && keyEvent.key == Key.C) {
+            // Ctrl+C copies the focused card with the same text as its menu; it stays available in
+            // every column count and does nothing when no card holds focus.
+            val text = currentKey?.let { cardCopyTexts[it] }
+            if (text != null) {
+                copyModelText(context, clipboardLabel, text)
+                true
+            } else {
+                false
+            }
+        } else if (columnCount != 1 || keyEvent.type != KeyEventType.KeyDown || currentKey == null) {
             false
         } else {
             val currentIndex = models.indexOfFirst { it.key == currentKey }
