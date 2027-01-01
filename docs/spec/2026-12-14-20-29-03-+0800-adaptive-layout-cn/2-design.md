@@ -31,7 +31,7 @@
 - **卡片**: `ui/base/list/MyModelCard.kt:50-57` 的 `Card(onClick = {})` 只有波纹, 没有任何点击动作或长按动作; `:59` `fillMaxWidth()`, `:63` `animateContentSize()`, `:65` 阴影 0dp, `:68-70` 容器色 `surfaceBright`.  
   `:72-74` 内边距取 `R.dimen.item_card_padding` (10dp, `ui/base/list/res/values/dimens.xml:3`); `:75-99` 标题在 `Box` 里 `fillMaxWidth()` (`:80`), 状态圆点 16sp 在 `:43` 定义, 在 `:88-97` 叠在 `TopEnd` 并带 `contentDescription`; `:101-105` 内容是 `bodyLarge` 配 `onSurfaceVariant`, 没有 `maxLines` 截断.  
   `ui/base/list/MyModel.kt:17-29` 的 `MyModel` 只有 `title`, `detail`, `color`, `type` 与派生 `key`; 标题文本由 `ui/base/list/MyModelCard.kt:113-116` 的 `asText()` 解析资源.
-- **设置页**: `ui/settings/SettingsScreen.kt:89-145` 的 `SettingsScreen` 收集主题, 滚动条, 两个开关与版本信息; `:148-333` 的 `SettingsContent` 在 `:166-167` 用 `rememberSaveable` 存两个对话框开关, `:177` 建 `rememberLazyListState()`, `:180-185` 向 `scrollLink` 注册列表状态, `:190-300` 的 `Box` 包住按 D5 居中的单列 `LazyColumn` (`:195-224`, 在 Medium 与 Expanded 用 `widthIn(max = 840dp)` 居中).  
+- **设置页**: `ui/settings/SettingsScreen.kt:91-148` 的 `SettingsScreen` 收集主题, 滚动条, 两个开关与版本信息; `:150-350` 的 `SettingsContent` 在 `:169-170` 用 `rememberSaveable` 存两个对话框开关, `:180` 建 `rememberLazyListState()`, `:183-188` 向 `scrollLink` 注册列表状态, `:195-317` 的 `Box` 包住按 D5 居中的单列 `LazyColumn` (`:200-229`, 在 Medium 与 Expanded 用 `widthIn(max = 840dp)` 居中).  
   `:193` 页面底色 `surfaceContainer`, `:208-214` 滚动条接线同列表页, `:218-223` 把外壳内边距与左右, 底部内边距并进 `contentPadding`; `:225-299` 三组分类与分组, `:340-351` 的 `SettingsGroup` 用 `surfaceBright` 加 `shapes.medium` 并 `fillMaxWidth()`; 选择行与链接行是透明容器的 `ListItem` (`:354-370`, `:271-277`), 开关行是手写 `toggleable` 行 (`:460-499`), 最小高度 88dp (`:480`).  
   两个对话框在 `:302-332` 由 `:389-457` 的 `SettingsChoiceDialog` 呈现, 内部是 `BasicAlertDialog` (`:403`) 加自建 `Surface` 壳 (`:407`) 与单选项列 (`:419-445`), 行内 24dp 横向内边距在 `:433`, 取消按钮是 `TextButton` (`:452`). 外链打开在 `:515-524`.
 - **字符串与导航键**: 四个 tab 标签分别定义在 `ui/home/res/values/strings.xml:3`, `ui/others/res/values/strings.xml:3`, `ui/prop/res/values/strings.xml:3`, `ui/settings/res/values/strings.xml:3`; 设置页字符串在 `ui/settings/res/values/strings.xml:3-67`; 四个导航键在 `ui/navigation/NavKeys.kt:10-20`.
@@ -42,7 +42,7 @@
   `1-requirements.md:157-160` 的技术补充项已核对本机依赖版本清单 (BOM) 的缓存: 清单里有 `material3-window-size-class` 与 `material3-adaptive-navigation-suite`, 没有 `androidx.window`.  
   依赖写法受 [09-构建约定](../../agents-cn/09-构建约定.md):8-18 管: 只写进 `gradle/toml/` 对应文件, 模块脚本用访问器, 不写裸坐标, 正文不复述版本号.
 - **测试与预览**: `app/src/test` 与 `app/src/androidTest` 没有 Compose UI 测试 (调查 [05-待办与建议](../../survey/2026-11-29-adaptive-layout-cn/minimax-code-minimax-m3.1-flash-high/05-待办与建议.md):39 也写明 UI 自动化测试另立 issue); 现有单测是检测逻辑, mapper 与视图模型层的 JUnit 4 或 Robolectric (测试栈见 [16-测试栈与检测执行](../../agents-cn/16-测试栈与检测执行.md):9-30).  
-  预览共四个文件, 每个按紧凑 (360x640dp), 中等 (802x640dp), 展开 (1280x800dp) 三档宽度配浅色与深色成对预览: `ui/AppRoot.kt:886-927` 的外壳预览 (`AppRootShellPreview` 与两个栏收起态预览), `ui/base/list/MyModelListScreen.kt:393-409` 的 `MyModelListContentPreview`, `ui/base/list/MyModelCard.kt:139-175` 的 `MyModelCardPreview`, `ui/settings/SettingsScreen.kt:539-571` 的 `SettingsContentPreview`.  
+  预览共四个文件, 每个按紧凑 (360x640dp), 中等 (802x640dp), 展开 (1280x800dp) 三档宽度配浅色与深色成对预览: `ui/AppRoot.kt:886-927` 的外壳预览 (`AppRootShellPreview` 与两个栏收起态预览), `ui/base/list/MyModelListScreen.kt:393-409` 的 `MyModelListContentPreview`, `ui/base/list/MyModelCard.kt:139-175` 的 `MyModelCardPreview`, `ui/settings/SettingsScreen.kt:572-604` 的 `SettingsContentPreview`.  
   构建与检查命令在 [11-构建与验证](../../agents-cn/11-构建与验证.md):8-13.
 
 ## 3. 外壳与窗口分档
@@ -102,7 +102,7 @@
 
 ### D3 换档时页面状态保留 (高风险)
 
-当前 tab 下标靠 `rememberSaveable` (`ui/AppRoot.kt:187`), 每条返回栈与装饰器在 `ui/AppRoot.kt:196-204`, 页面滚动状态在 `ui/base/list/MyModelListScreen.kt:160` 与 `ui/settings/SettingsScreen.kt:177`, 检测状态在条目级 ViewModel 里; Activity 重建时这些机制已能保住状态 (FR-13 AC4).  
+当前 tab 下标靠 `rememberSaveable` (`ui/AppRoot.kt:187`), 每条返回栈与装饰器在 `ui/AppRoot.kt:196-204`, 页面滚动状态在 `ui/base/list/MyModelListScreen.kt:160` 与 `ui/settings/SettingsScreen.kt:180`, 检测状态在条目级 ViewModel 里; Activity 重建时这些机制已能保住状态 (FR-13 AC4).  
 每一条 tab 的 `NavBackStack` 与两个装饰器原样保留, 每条浏览记录仍各自独立, 切 tab 仍显示缓存且不重跑检测 (R-5).  
 外壳的难点是自由窗口拖动或折叠展开时宽度档在原进程内连续变化, 如果外壳分支包住 `NavDisplay` 的调用点, 换分支会销毁并重建页面, 滚动位置, 检测中的界面状态与焦点都会丢, R-3 就不过.
 
@@ -136,9 +136,9 @@
 
 ### D5 设置页与对话框宽度上限 (低风险)
 
-无方案取舍: 设置页本来就是单列列表, 只在外层加内容区宽度上限并居中 (按 D2 表, 例如 840dp), 分组 `SettingsGroup` 保持 `fillMaxWidth()` 跟随外层. 两个选择对话框由 `SettingsChoiceDialog` 统一呈现: M3 1.5.0 的 `BasicAlertDialog` 自带 `sizeIn(minWidth = 280.dp, maxWidth = 560.dp)` 宽度约束 (`DialogMinWidth = 280.dp`, `DialogMaxWidth = 560.dp`), 旧 `AlertDialog` 也经它实现, 所以 task 10 在 1280dp 实测到的 560dp (1120px) 本来就在库上限内; 应用侧 `widthIn(max = 560.dp)` 与提成的命名常量 `CHOICE_DIALOG_MAX_WIDTH = 560.dp` (`ui/settings/SettingsScreen.kt:386`) 只是同值镜像, 未做去掉它的对照. 随后负责人反馈长按选项行时水波纹只铺到 `text` 槽内容宽, 距对话框左右边框各 24dp, 原因是 M3 `AlertDialog` 把全部插槽包在四周 24dp padding 的 `Column` 里, 只在 `text` 槽的行上加 modifier 改不到. task 10.1 按负责人选定的做法改用 `BasicAlertDialog` (`ui/settings/SettingsScreen.kt:403`) 加自建 `Surface` 壳 (`:407`): 形状, 容器色, tonalElevation 与标题, 正文的颜色字阶取 `AlertDialogDefaults` 与 M3 对话框 token; 标题左右与上 24dp, 下 16dp (`:415`), 选项行 `fillMaxWidth()` 后加 `padding(horizontal = 24.dp, vertical = 12.dp)` (`:433`), 水波纹贴对话框左右边框并由 `Surface` 圆角裁剪; 选项列加 `weight(1f, fill = false)` (`:420`) 保留旧 `AlertDialog` 文字槽的权重, 高度吃紧时先保标题与取消按钮; 取消按钮区 24dp 内边距右对齐 (`:446-453`).  
+无方案取舍: 设置页本来就是单列列表, 只在外层加内容区宽度上限并居中 (按 D2 表, 例如 840dp), 分组 `SettingsGroup` 保持 `fillMaxWidth()` 跟随外层. 两个选择对话框由 `SettingsChoiceDialog` 统一呈现: M3 1.5.0 的 `BasicAlertDialog` 自带 `sizeIn(minWidth = 280.dp, maxWidth = 560.dp)` 宽度约束 (`DialogMinWidth = 280.dp`, `DialogMaxWidth = 560.dp`), 旧 `AlertDialog` 也经它实现, 所以 task 10 在 1280dp 实测到的 560dp (1120px) 本来就在库上限内; 应用侧 `widthIn(max = 560.dp)` 与提成的命名常量 `CHOICE_DIALOG_MAX_WIDTH = 560.dp` (`ui/settings/SettingsScreen.kt:406`) 只是同值镜像, 未做去掉它的对照. 随后负责人反馈长按选项行时水波纹只铺到 `text` 槽内容宽, 距对话框左右边框各 24dp, 原因是 M3 `AlertDialog` 把全部插槽包在四周 24dp padding 的 `Column` 里, 只在 `text` 槽的行上加 modifier 改不到. task 10.1 按负责人选定的做法改用 `BasicAlertDialog` (`ui/settings/SettingsScreen.kt:423`) 加自建 `Surface` 壳 (`:427`): 形状, 容器色, tonalElevation 与标题, 正文的颜色字阶取 `AlertDialogDefaults` 与 M3 对话框 token; 标题左右与上 24dp, 下 16dp (`:435`), 选项行 `fillMaxWidth()` 后加 `padding(horizontal = 24.dp, vertical = 12.dp)` (`:457`), 水波纹贴对话框左右边框并由 `Surface` 圆角裁剪; 选项列加 `weight(1f, fill = false)` (`:440`) 保留旧 `AlertDialog` 文字槽的权重, 高度吃紧时先保标题与取消按钮; 取消按钮区 24dp 内边距右对齐 (`:470-477`).  
 理由: 设置页与对话框宽度上限解决大屏不再整宽 (R-9); 选项行全宽波纹让点击反馈与对话框边界对齐, 标题, 选项与按钮的文字位置保持原样, FR-17 设置项与行为不变.  
-失败退路: 若 `BasicAlertDialog` 壳在实机出现宽度, 圆角裁剪, 读屏或大字体高度异常, 退回 M3 `AlertDialog` 旧壳 (保留 `CHOICE_DIALOG_MAX_WIDTH` 上限, 选项波纹回到距边 24dp) 并记录; 对话框内容在最大缩放下溢出时, 选项列已带 `weight(1f, fill = false)` (`ui/settings/SettingsScreen.kt:420`) 保底, 再加垂直滚动并重新实机核对取消按钮仍可见 (见第 10 节风险).
+失败退路: 若 `BasicAlertDialog` 壳在实机出现宽度, 圆角裁剪, 读屏或大字体高度异常, 退回 M3 `AlertDialog` 旧壳 (保留 `CHOICE_DIALOG_MAX_WIDTH` 上限, 选项波纹回到距边 24dp) 并记录; 对话框内容在最大缩放下溢出时, 选项列已带 `weight(1f, fill = false)` (`ui/settings/SettingsScreen.kt:440`) 保底, 再加垂直滚动并重新实机核对取消按钮仍可见 (见第 10 节风险).
 
 ## 5. 栏的显示状态与滚动联动
 
@@ -197,14 +197,14 @@
 
 ### D7 滚动条设置的关系 (低风险)
 
-无方案取舍: `LocalScrollBarMode` (`ui/base/list/MyModelListScreen.kt:62-63`), `SettingsStore` 的两个滚动条流 (`ui/settings/repository/SettingsStore.kt:72-76`) 与 `ScrollBarMode.drawsScrollBar` (`base/MyApplication.kt:36-46`) 原样保留, 不新增设置项; 仓库今天的滚动条是 Material 3 的 `Modifier.nonInteractiveScrollbar` (`ui/base/list/MyModelListScreen.kt:322-328`, `ui/settings/SettingsScreen.kt:208-214`), 没有单独的 `AppScrollBar` 类型.  
+无方案取舍: `LocalScrollBarMode` (`ui/base/list/MyModelListScreen.kt:62-63`), `SettingsStore` 的两个滚动条流 (`ui/settings/repository/SettingsStore.kt:72-76`) 与 `ScrollBarMode.drawsScrollBar` (`base/MyApplication.kt:36-46`) 原样保留, 不新增设置项; 仓库今天的滚动条是 Material 3 的 `Modifier.nonInteractiveScrollbar` (`ui/base/list/MyModelListScreen.kt:322-328`, `ui/settings/SettingsScreen.kt:213-219`), 没有单独的 `AppScrollBar` 类型.  
 理由: 现有 None 与 Normal 两档已接线, 瀑布流化以后只需把 `Modifier.nonInteractiveScrollbar(...)` 从 `LazyColumn` 移到 `LazyVerticalStaggeredGrid` 的状态上 (`LazyStaggeredGridState.scrollIndicatorState` 已核对存在); 滚动条挂在列表自身, 栏收起不影响它, 缩放也不改变它的宽度与档位. 若瀑布流状态没有现成的滚动条扩展, 保留 `LazyColumn` 的滚动条接线只做单列回退, 并把 R-9 多列记为缺口向负责人报告.
 
 ## 6. 键鼠, 焦点与快捷键
 
 ### D8 悬停态与焦点指示 (高风险)
 
-- **甲 依赖组件默认状态 (未采用)**: 先不写统一装饰, 只在实机核对 `Card(onClick)` (`ui/base/list/MyModelCard.kt:53-70`), `ListItem(onClick)` (`ui/settings/SettingsScreen.kt:370-388`), 手写开关行 (`ui/settings/SettingsScreen.kt:479-516`) 与导航项的默认焦点/悬停态, 缺哪补哪.  
+- **甲 依赖组件默认状态 (未采用)**: 先不写统一装饰, 只在实机核对 `Card(onClick)` (`ui/base/list/MyModelCard.kt:53-70`), `ListItem(onClick)` (`ui/settings/SettingsScreen.kt:370-390`), 手写开关行 (`ui/settings/SettingsScreen.kt:483-532`) 与导航项的默认焦点/悬停态, 缺哪补哪.  
   好处: 代码最少, 视觉与库一致. 代价: task 11 已核对 material3 1.5.0, `MaterialTheme` 默认 `LocalIndication = ripple()`, ripple 自带 8% 悬停状态层与 10% 焦点状态层 (`StateTokens.HoverStateLayerOpacity = 0.08f`, `FocusStateLayerOpacity = 0.1f`), 但焦点层只是 10% 透明度叠加, 达不到 R-10 要的清晰 2dp `primary` 描边; 补丁散在各页, 回头难统一; 回退不改任何现有样式.
 - **乙 统一焦点装饰加库悬停层 (已采用, 按 task 11 实机核对走失败退路收窄)**: 新建共用的 modifier 与交互源, 悬停层由 Material 3 ripple 提供, 共用 modifier 只在获得焦点时按组件当前形状画 2dp `primary` 描边, 保持原有点击波纹, 不另画第二层 8% 悬停层.  
   套到卡片, 设置页选择行, 链接行, 版本行与开关行: 卡片的描边跟 `CardDefaults.shape`, 设置 `ListItem` 行的描边跟其焦点形状 `ListItemDefaults.shapes().focusedShape`, 开关行用 `MaterialTheme.shapes.medium` 并在 `toggleable` 前用同一形状裁剪状态层与波纹.  
@@ -222,7 +222,7 @@
 - **乙 自建焦点图**: 用 `FocusRequester` 与 `focusProperties` 规定每个导航项, 列表, 设置行的上下左右去向, 自己记初始焦点与恢复焦点.  
   好处: 方向键路径完全可预期, 瀑布流跨列移动可指定. 代价: 要在 `ui/AppRoot.kt`, 列表页与设置页都布焦点请求器, 容易和默认遍历与读屏焦点冲突; 代码量与维护面大; R-3 换档后焦点恢复更难; 回退到甲要删掉整张焦点图.
 - **推荐甲**. 直接原因: Compose 已自带 Tab 与方向键遍历, 需要补的核心只有 Esc 与列表滚动到焦点两件. 根本原因: 应用没有文本输入框与复杂控件, 主要交互都是可点击行, 过度接管焦点反而会制造读屏回归.
-- **Esc 细则**: 在 `SettingsChoiceDialog` (`ui/settings/SettingsScreen.kt:389-457`) 的对话框根挂预览按键处理, 遇到 `Key.Escape` 调现有的 `onDismiss` 并消费; 取消按钮与点外部关闭保持不变. 对话框打开时焦点应留在对话框内, Esc 只关对话框, 不切 tab 不触发其他快捷键. 失败退路: 若外接键盘下 Esc 事件到不了 Compose 对话框, 改用外壳根按键处理查当前是否有打开中的对话框, 再调它的关闭回调; 仍不行就用 `DialogProperties` 的返回键路径, 并在待学习清单里记平台差异.
+- **Esc 细则**: 在 `SettingsChoiceDialog` (`ui/settings/SettingsScreen.kt:408-481`) 的对话框根挂预览按键处理, 遇到 `Key.Escape` 调现有的 `onDismiss` 并消费; 取消按钮与点外部关闭保持不变. 对话框打开时焦点应留在对话框内, Esc 只关对话框, 不切 tab 不触发其他快捷键. 失败退路: 若外接键盘下 Esc 事件到不了 Compose 对话框, 改用外壳根按键处理查当前是否有打开中的对话框, 再调它的关闭回调; 仍不行就用 `DialogProperties` 的返回键路径, 并在待学习清单里记平台差异.
 - **方向键细则**: 焦点在卡片上时上下键移到上一张或下一张卡片, 移出视口时列表滚到可见; 焦点在底栏或边栏项上时方向键在四个 tab 间移动; 设置页每行之间默认方向键遍历; 对话框内方向键在单选项间移动.
 
 ### D10 快捷键键位与分发 (高风险)
@@ -321,16 +321,15 @@
 
 - **改动落在哪里**: `gradle/toml/android.toml` 与 `app/build.gradle.kts` 的宽度档与 suite 条目已就位 (外壳已选定 `NavigationSuiteScaffold` 新 `navigationSuiteType` 默认); `ui/AppRoot.kt` 外壳已换为新默认组件入口, 顶栏按 D6a 用整块平移加最近边吸附并带动列表, 页面按 D6b 接 `contentPadding`; 后续加快捷键与缩放包装;  
   宽度档文件 `ui/base/adaptive/AppWidthClass.kt` 已建好 (含单测, 局部 `@OptIn` 已获同意); 放底栏方向判断与触发信号逻辑的 `ui/base/adaptive/BarVisibilityState.kt` 也已建好 (含单测); 顶栏偏移夹取与最近边吸附目标的纯逻辑放新建的 `ui/base/adaptive/TopBarSlide.kt` 并配 JUnit 4 单测; `ui/theme/Theme.kt` 在 CaptionBar 可见时按主题同步图标深浅, 并在 Android 14 及以下设置不透明主题 `surfaceContainer` 作为窗口状态栏色, 离开 Freeform 恢复透明;  
-  后续新建三个源文件: `ui/base/adaptive/InteractionStates.kt` 放共用悬停焦点装饰, `ui/base/adaptive/ContentZoom.kt` 放缩放倍率逻辑,  
-  `ui/base/list/ModelClipboard.kt` 放复制文本帮助函数; `ui/base/list/MyModelListScreen.kt` 换瀑布流 (`contentPadding`, 下拉刷新指示器偏移与 `ShellListScrollLink` 注册口子已落地);  
-  `ui/base/list/MyModelCard.kt` 加长按, 右键, 焦点/悬停, 菜单; `ui/settings/SettingsScreen.kt` 加设置页宽度上限, 对话框宽度上限与 `BasicAlertDialog` 加自建 `Surface` 的对话框壳 (已落地), 余下 Esc/焦点/悬停 (`contentPadding` 与 `ShellListScrollLink` 注册口子已落地);  
+  后续新建两个源文件: `ui/base/adaptive/ContentZoom.kt` 放缩放倍率逻辑, `ui/base/list/ModelClipboard.kt` 放复制文本帮助函数; `ui/base/list/MyModelListScreen.kt` 换瀑布流 (`contentPadding`, 下拉刷新指示器偏移与 `ShellListScrollLink` 注册口子已落地);  
+  `ui/base/adaptive/InteractionStates.kt` 已建好 (共用焦点描边装饰, 见 D8); `ui/base/list/MyModelCard.kt` 加长按, 右键, 焦点/悬停, 菜单; `ui/settings/SettingsScreen.kt` 加设置页宽度上限, 对话框宽度上限与 `BasicAlertDialog` 加自建 `Surface` 的对话框壳 (已落地), 焦点描边已落地 (见 D8), 余下 Esc 与键盘遍历焦点行为 (`contentPadding` 与 `ShellListScrollLink` 注册口子已落地);  
   需要新增的文案加进对应资源目录的四份语言副本. #38 已归档到 `docs/dev/issues-cn/archived/07-UI与无障碍/38-工具栏不随滚动隐藏.md`, `docs/dev/issues-cn/README.md` 四处索引以及 `1-requirements.md` (`:7` 与 `:77`), `2-design.md` (`:25`), `docs/dev/issues-cn/07-UI与无障碍/39-无自适应布局.md` (`:26`) 里指向 #38 的链接均已改到归档路径.  
   不动 `BaseListViewModel`, 检测链, Repository, `SettingsStore` 的设置项与存储键, 主题的颜色与排版取值, 四个 tab 的顺序, 设置页条目清单, `NavKeys`. 不新增持久化设置.
 - **依赖结论 (技术补充项)**: `material3-window-size-class` 与 `material3-adaptive-navigation-suite` 都由 `gradle/toml/android.toml:22` 的 BOM 管理, 走稳定发布线, 符合 [09-构建约定](../../agents-cn/09-构建约定.md):21-22 的版本分级;  
   suite 传递带入的 `material3.adaptive` 与 `androidx.window` 已解析为稳定版, 不另加裸版本号条目. 不引入 Beta, Alpha 或 Canary.  
   外壳与 D6a 用到的 `NavigationSuiteScaffold` (`navigationSuiteType` 重载), `NavigationSuiteItem`, `rememberNavigationSuiteScaffoldState`, `NavigationSuiteScaffoldDefaults.navigationSuiteType`, `currentWindowAdaptiveInfoV2()` 均已核为非实验非弃用; 弃用的旧 `currentWindowAdaptiveInfo()` 不使用.  
   `Modifier.nestedScroll`, `NestedScrollConnection.onPostFling`, `Modifier.graphicsLayer`, `Modifier.onSizeChanged`, `animate` 与 `tween`, `Modifier.offset`, `VelocityTracker`, `Animatable.animateDecay` 与 `exponentialDecay` 均为非实验 API; `ScrollableState.dispatchRawDelta` 已按 foundation 1.13.1 源码核对为公开接口且无实验注解, 实现前再用 `javap` 复核; task 10 与 task 10.1 新用的 `BasicAlertDialog`, `AlertDialogDefaults`, `Surface` 与 `Modifier.widthIn` 也经 M3 1.5.0 与 Compose 源码核对无实验注解; 后续换其他 API 仍按 `07-代码规则` 先查实验注解.  
-- **现有测试与预览**: 现有 JUnit 4 单测不碰界面, 期望值不改, 应保持全绿; 宽度档单测已存在并通过. 现有四个预览文件 (`ui/AppRoot.kt:886-927`, `ui/base/list/MyModelListScreen.kt:393-409`, `ui/base/list/MyModelCard.kt:139-175`, `ui/settings/SettingsScreen.kt:539-571`) 的三档浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补缩放前后预览, 同页可看 (四个预览文件的三档预览均已就位并通过 `assembleFossDebug` 编译).  
+- **现有测试与预览**: 现有 JUnit 4 单测不碰界面, 期望值不改, 应保持全绿; 宽度档单测已存在并通过. 现有四个预览文件 (`ui/AppRoot.kt:886-927`, `ui/base/list/MyModelListScreen.kt:393-409`, `ui/base/list/MyModelCard.kt:139-175`, `ui/settings/SettingsScreen.kt:572-604`) 的三档浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补缩放前后预览, 同页可看 (四个预览文件的三档预览均已就位并通过 `assembleFossDebug` 编译).  
 - **构建与静态检查命令**: 按 [11-构建与验证](../../agents-cn/11-构建与验证.md):8-13 跑四条, 改每个单元后按 analyze-file, Kotlin LSP, Gradle 的次序; 依赖加完先按 [17-LSP 规划与编辑通道](../../agents-cn/17-LSP-规划与编辑通道.md):26-54 用 `kotlin-lsp-plan.js` 的 `completion` 核对新用到的库符号. 本 spec 的全部 task 按负责人长期许可跳过 analyze-file 与 Kotlin LSP 两档 (task 6 起如此执行, 后续 task 同样), 提交正文写明 `analyze-file and Kotlin LSP skipped per owner standing approval`, Gradle 四件套照跑.
 
 ```bash
