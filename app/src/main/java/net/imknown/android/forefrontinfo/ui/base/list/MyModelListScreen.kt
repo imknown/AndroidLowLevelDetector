@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,6 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
@@ -47,6 +54,7 @@ import androidx.compose.ui.unit.isFinite
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -251,9 +259,11 @@ internal fun MyModelListContent(
     // D4: a card keeps focus by model key when the column count changes. The waterfall may move
     // the focused card between columns and reset focus, so remember the focused key and the requester
     // of every composed card, then ask that card for focus again once the new layout has settled.
-    // The key and the previous column count are saveable because a width change recreates the
-    // activity; if the card is no longer composed (scrolled away or disposed), the request is
-    // skipped and focus stays where the system put it.
+    // The key is saveable because a width change recreates the activity; activeCardKey tracks the
+    // card that really holds focus in this composition. A new window may give its initial focus
+    // to the first focusable item (a navigation item) a few frames later, so the restore retries
+    // and waits until the card stays focused on consecutive frames.
+    val activeCardKey = remember { mutableStateOf<String?>(null) }
     val focusedModelKey = rememberSaveable { mutableStateOf<String?>(null) }
     val cardFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     val focusLossScope = rememberCoroutineScope()
@@ -264,9 +274,81 @@ internal fun MyModelListContent(
             previousColumnCount.value = columnCount
             val focusedKey = focusedModelKey.value
             if (focusedKey != null) {
-                // Wait for the frame that applies the new columns and resets the focus owner
-                withFrameNanos { }
-                cardFocusRequesters[focusedKey]?.requestFocus()
+                var stableFrames = 0
+                repeat(20) {
+                    withFrameNanos { }
+                    when {
+                        activeCardKey.value == focusedKey -> {
+                            if (++stableFrames >= 2) return@LaunchedEffect
+                        }
+                        activeCardKey.value == null -> {
+                            stableFrames = 0
+                            cardFocusRequesters[focusedKey]?.requestFocus()
+                        }
+                        else -> return@LaunchedEffect // user moved focus to another card
+                    }
+                }
+            }
+        }
+    }
+
+    // D9: while a card has focus, Up and Down move to the previous or next card in list
+    // order; when the target sits outside the content band (between the top and bottom
+    // contentPadding), scroll it fully into view first, then take focus.
+    val cardFocusMoveScope = rememberCoroutineScope()
+    val cardFocusMoveJob = remember { mutableStateOf<Job?>(null) }
+    suspend fun requestCardFocusAfterScroll(key: String) {
+        repeat(3) {
+            withFrameNanos { }
+            val requester = cardFocusRequesters[key]
+            if (requester != null && requester.requestFocus()) return
+        }
+    }
+    val cardKeyHandler: (KeyEvent) -> Boolean = { keyEvent ->
+        val currentKey = activeCardKey.value
+        if (keyEvent.type != KeyEventType.KeyDown || currentKey == null) {
+            false
+        } else {
+            val currentIndex = models.indexOfFirst { it.key == currentKey }
+            val targetIndex = when (keyEvent.key) {
+                Key.DirectionUp -> currentIndex - 1
+                Key.DirectionDown -> currentIndex + 1
+                else -> -1
+            }
+            if (currentIndex < 0 || targetIndex !in models.indices) {
+                false
+            } else {
+                val targetKey = models[targetIndex].key
+                cardFocusMoveJob.value?.cancel()
+                val info = gridState.layoutInfo
+                val targetInfo = info.visibleItemsInfo.firstOrNull { it.index == targetIndex }
+                val requester = cardFocusRequesters[targetKey]
+                if (targetInfo == null || requester == null) {
+                    cardFocusMoveJob.value = cardFocusMoveScope.launch {
+                        gridState.animateScrollToItem(targetIndex)
+                        requestCardFocusAfterScroll(targetKey)
+                    }
+                } else {
+                    val top = targetInfo.offset.y
+                    val bottom = top + targetInfo.size.height
+                    // Lower edge of the content band in the card offset coordinate space
+                    // (the bottom contentPadding is already removed here)
+                    val contentBottom = info.viewportEndOffset - info.afterContentPadding
+                    val scrollDelta = when {
+                        top < 0 -> top.toFloat()
+                        bottom > contentBottom -> (bottom - contentBottom).toFloat()
+                        else -> 0f
+                    }
+                    if (scrollDelta == 0f) {
+                        requester.requestFocus()
+                    } else {
+                        cardFocusMoveJob.value = cardFocusMoveScope.launch {
+                            gridState.animateScrollBy(scrollDelta)
+                            requestCardFocusAfterScroll(targetKey)
+                        }
+                    }
+                }
+                true
             }
         }
     }
@@ -319,6 +401,7 @@ internal fun MyModelListContent(
                         }
                     )
                     .fillMaxSize()
+                    .onKeyEvent(cardKeyHandler)
                     .then(
                         if (scrollBarMode.drawsScrollBar && indicatorState != null) {
                             Modifier.nonInteractiveScrollbar(indicatorState, Orientation.Vertical)
@@ -367,14 +450,17 @@ internal fun MyModelListContent(
                             .focusRequester(focusRequester)
                             .onFocusChanged { focusState ->
                                 if (focusState.isFocused) {
+                                    activeCardKey.value = model.key
                                     focusedModelKey.value = model.key
-                                } else if (focusedModelKey.value == model.key) {
-                                    // Wait one frame: a card-to-card move replaces the key first,
-                                    // while focus leaving the list drops it. Activity teardown has
-                                    // no next frame, so the saved key survives for recreation.
+                                } else if (activeCardKey.value == model.key) {
+                                    activeCardKey.value = null
+                                    // Wait one frame: a card-to-card move sets the new key first,
+                                    // while focus leaving the list leaves it empty. Activity
+                                    // teardown has no next frame, so the saved key survives for
+                                    // recreation.
                                     focusLossScope.launch {
                                         withFrameNanos { }
-                                        if (focusedModelKey.value == model.key) {
+                                        if (activeCardKey.value == null) {
                                             focusedModelKey.value = null
                                         }
                                     }

@@ -52,6 +52,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -422,7 +427,15 @@ private fun SettingsChoiceDialog(
     // by the Surface shape. The colors, shape and type scale mirror AlertDialogDefaults and its text slot.
     BasicAlertDialog(
         onDismissRequest = onDismiss, // tap outside or system back = dismiss
-        modifier = Modifier.widthIn(max = CHOICE_DIALOG_MAX_WIDTH),
+        modifier = Modifier
+            .widthIn(max = CHOICE_DIALOG_MAX_WIDTH)
+            // D9: Esc closes the dialog and is consumed in the preview pass; the dialog is its
+            // own window, so focus stays inside and Esc never reaches the page behind it.
+            .onPreviewKeyEvent { keyEvent ->
+                if (keyEvent.key != Key.Escape) return@onPreviewKeyEvent false
+                if (keyEvent.type == KeyEventType.KeyDown) onDismiss()
+                true
+            },
     ) {
         Surface(
             shape = AlertDialogDefaults.shape,
