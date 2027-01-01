@@ -292,9 +292,10 @@ internal fun MyModelListContent(
         }
     }
 
-    // D9: while a card has focus, Up and Down move to the previous or next card in list
-    // order; when the target sits outside the content band (between the top and bottom
-    // contentPadding), scroll it fully into view first, then take focus.
+    // D9: only in a single column, while a card has focus, Up and Down move to the previous or
+    // next card in list order; when the target sits outside the content band (between the top and
+    // bottom contentPadding), scroll it fully into view first, then take focus. With 2 or 3
+    // columns the default 2-D focus search handles card direction keys.
     val cardFocusMoveScope = rememberCoroutineScope()
     val cardFocusMoveJob = remember { mutableStateOf<Job?>(null) }
     suspend fun requestCardFocusAfterScroll(key: String) {
@@ -306,7 +307,7 @@ internal fun MyModelListContent(
     }
     val cardKeyHandler: (KeyEvent) -> Boolean = { keyEvent ->
         val currentKey = activeCardKey.value
-        if (keyEvent.type != KeyEventType.KeyDown || currentKey == null) {
+        if (columnCount != 1 || keyEvent.type != KeyEventType.KeyDown || currentKey == null) {
             false
         } else {
             val currentIndex = models.indexOfFirst { it.key == currentKey }
