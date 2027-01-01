@@ -22,4 +22,9 @@ class ModelClipboardTest {
     fun `empty detail leaves only the title`() {
         assertEquals("SELinux", ModelClipboard.formatText("SELinux", ""))
     }
+
+    @Test
+    fun `whitespace-only detail is kept as it is`() {
+        assertEquals("SELinux\n ", ModelClipboard.formatText("SELinux", " "))
+    }
 }

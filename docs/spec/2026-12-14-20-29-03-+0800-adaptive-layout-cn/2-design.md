@@ -321,7 +321,7 @@
 
 - **改动落在哪里**: `gradle/toml/android.toml` 与 `app/build.gradle.kts` 的宽度档与 suite 条目已就位 (外壳已选定 `NavigationSuiteScaffold` 新 `navigationSuiteType` 默认); `ui/AppRoot.kt` 外壳已换为新默认组件入口, 顶栏按 D6a 用整块平移加最近边吸附并带动列表, 页面按 D6b 接 `contentPadding`; 后续加快捷键与缩放包装;  
   宽度档文件 `ui/base/adaptive/AppWidthClass.kt` 已建好 (含单测, 局部 `@OptIn` 已获同意); 放底栏方向判断与触发信号逻辑的 `ui/base/adaptive/BarVisibilityState.kt` 也已建好 (含单测); 顶栏偏移夹取与最近边吸附目标的纯逻辑放新建的 `ui/base/adaptive/TopBarSlide.kt` 并配 JUnit 4 单测; `ui/theme/Theme.kt` 在 CaptionBar 可见时按主题同步图标深浅, 并在 Android 14 及以下设置不透明主题 `surfaceContainer` 作为窗口状态栏色, 离开 Freeform 恢复透明;  
-  后续新建两个源文件: `ui/base/adaptive/ContentZoom.kt` 放缩放倍率逻辑, `ui/base/list/ModelClipboard.kt` 放复制文本帮助函数; `ui/base/list/MyModelListScreen.kt` 换瀑布流 (`contentPadding`, 下拉刷新指示器偏移与 `ShellListScrollLink` 注册口子已落地);  
+  后续新建 `ui/base/adaptive/ContentZoom.kt` 放缩放倍率逻辑; 复制文本帮助函数 `ui/base/list/ModelClipboard.kt` 已建好 (含单测, 见 D12); `ui/base/list/MyModelListScreen.kt` 已换瀑布流 (`contentPadding`, 下拉刷新指示器偏移与 `ShellListScrollLink` 注册口子已落地);  
   `ui/base/adaptive/InteractionStates.kt` 已建好 (共用焦点描边装饰, 见 D8); `ui/base/list/MyModelCard.kt` 加长按, 右键, 焦点/悬停, 菜单; `ui/settings/SettingsScreen.kt` 加设置页宽度上限, 对话框宽度上限与 `BasicAlertDialog` 加自建 `Surface` 的对话框壳 (已落地), 焦点描边已落地 (见 D8), Esc 与键盘遍历焦点行为已落地 (见 D9) (`contentPadding` 与 `ShellListScrollLink` 注册口子已落地);  
   需要新增的文案加进对应资源目录的四份语言副本. #38 已归档到 `docs/dev/issues-cn/archived/07-UI与无障碍/38-工具栏不随滚动隐藏.md`, `docs/dev/issues-cn/README.md` 四处索引以及 `1-requirements.md` (`:7` 与 `:77`), `2-design.md` (`:25`), `docs/dev/issues-cn/07-UI与无障碍/39-无自适应布局.md` (`:26`) 里指向 #38 的链接均已改到归档路径.  
   不动 `BaseListViewModel`, 检测链, Repository, `SettingsStore` 的设置项与存储键, 主题的颜色与排版取值, 四个 tab 的顺序, 设置页条目清单, `NavKeys`. 不新增持久化设置.
