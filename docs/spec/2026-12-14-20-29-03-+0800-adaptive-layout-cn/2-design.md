@@ -204,13 +204,15 @@
 
 ### D8 悬停态与焦点指示 (高风险)
 
-- **甲 依赖组件默认状态**: 先不写统一装饰, 只在实机核对 `Card(onClick)` (`ui/base/list/MyModelCard.kt:50-57`), `ListItem(onClick)` (`ui/settings/SettingsScreen.kt:354-370`), 手写开关行 (`ui/settings/SettingsScreen.kt:460-499`) 与导航项的默认焦点/悬停态, 缺哪补哪.  
-  好处: 代码最少, 视觉与库一致. 代价: 调查说仓库里没有 `hoverable`, Material 3 的默认涟漪不画悬停态 (`docs/survey/2026-11-29-adaptive-layout-cn/minimax-code-minimax-m3.1-flash-high/06-Tier2-逐条对照.md:43` 属于假设档), 很可能 R-10 的悬停验收直接不满足; 补丁散在各页, 回头难统一; 回退不改任何现有样式.
-- **乙 统一悬停与焦点装饰**: 新建一个共用的 modifier 与交互源, 给卡片, 设置页选择行, 链接行, 开关行套同一套状态层: 悬停时叠一层 `onSurface` 的 8% 状态层; 获得焦点时按组件形状画 2dp 的 `primary` 描边, 并保持原有点击波纹. 导航底栏与边栏项先核对 Material 3 自带的状态层, 若已有则不重复叠.  
-  好处: 四个界面的悬停与焦点反馈一致, 浅色深色都能看见, 读屏与键盘用户能看出当前在哪; 悬停态是 Tier 2 明确判据 (R-10). 代价: 改动 `ui/base/list/MyModelCard.kt`, `ui/settings/SettingsScreen.kt` 的交互行与根级样式文件; 用户会看到鼠标划过卡片或设置行有浅色底, 焦点处有一圈描边; R-10 与四个预览受影响; 需要避免和库自带状态层叠成双层, 焦点描边在卡片圆角与设置分组圆角内要裁好; 回退删掉共用 modifier 即可.
-- **推荐乙**. 直接原因: R-10 要求悬停态与清晰的焦点指示, 调查已经指出仓库侧没有实现且默认涟漪不画悬停, 写统一装饰能把需求拿到手. 根本原因: 卡片和设置行都是自己拼的交互面, 库只给点击语义, 悬停与键盘焦点的视觉反馈要在应用层补齐.
-- 触摸目标 48dp 由 Material 3 组件提供, 不另立设计点, 进 R-6 实测核对 (`1-requirements.md:98`).
-- 失败退路: 若实机发现某些 Material 3 组件已有明显状态层导致重叠, 把共用 modifier 收窄到只缺状态的组件, 其余交给库; 若焦点描边在圆角上观感差, 改成内缩一层或换 `onSurface` 色, 并记录最终取值到验收.
+- **甲 依赖组件默认状态 (未采用)**: 先不写统一装饰, 只在实机核对 `Card(onClick)` (`ui/base/list/MyModelCard.kt:53-70`), `ListItem(onClick)` (`ui/settings/SettingsScreen.kt:370-388`), 手写开关行 (`ui/settings/SettingsScreen.kt:479-516`) 与导航项的默认焦点/悬停态, 缺哪补哪.  
+  好处: 代码最少, 视觉与库一致. 代价: task 11 已核对 material3 1.5.0, `MaterialTheme` 默认 `LocalIndication = ripple()`, ripple 自带 8% 悬停状态层与 10% 焦点状态层 (`StateTokens.HoverStateLayerOpacity = 0.08f`, `FocusStateLayerOpacity = 0.1f`), 但焦点层只是 10% 透明度叠加, 达不到 R-10 要的清晰 2dp `primary` 描边; 补丁散在各页, 回头难统一; 回退不改任何现有样式.
+- **乙 统一焦点装饰加库悬停层 (已采用, 按 task 11 实机核对走失败退路收窄)**: 新建共用的 modifier 与交互源, 悬停层由 Material 3 ripple 提供, 共用 modifier 只在获得焦点时按组件当前形状画 2dp `primary` 描边, 保持原有点击波纹, 不另画第二层 8% 悬停层.  
+  套到卡片, 设置页选择行, 链接行, 版本行与开关行: 卡片的描边跟 `CardDefaults.shape`, 设置 `ListItem` 行的描边跟其焦点形状 `ListItemDefaults.shapes().focusedShape`, 开关行用 `MaterialTheme.shapes.medium` 并在 `toggleable` 前用同一形状裁剪状态层与波纹.  
+  导航底栏与边栏项已核对 `ShortNavigationBarItem` 与 `WideNavigationRailItem` 的 `IndicatorRipple` 自带状态层, 不重复叠.  
+  好处: 四个界面的悬停与焦点反馈一致, 浅色深色都能看见, 读屏与键盘用户能看出当前在哪; 悬停态是 Tier 2 明确判据 (R-10). 代价: 改动 `ui/base/list/MyModelCard.kt`, `ui/settings/SettingsScreen.kt` 的交互行并新建 `ui/base/adaptive/InteractionStates.kt`; 用户会看到鼠标划过卡片或设置行有浅色底, 焦点处有一圈描边; R-10 与四个预览受影响; 焦点描边在卡片圆角与设置分组圆角内要裁好; 回退删掉共用 modifier 即可.
+- **推荐乙**. 直接原因: R-10 要求悬停态与清晰的焦点指示, 库 ripple 已提供 8% 悬停层与 10% 焦点层, 共用装饰只补 2dp `primary` 焦点描边, 既拿到需求又不叠成双层. 根本原因: 卡片和设置行都是自己拼的交互面, 库只给点击语义, 焦点描边要在应用层补齐.
+- 触摸目标 48dp 由 Material 3 组件提供, 不另立设计点, 进 R-6 实测核对 (`1-requirements.md:109`).
+- 失败退路: 若后续库升级改变状态层, 或焦点描边在圆角上观感差, 把共用 modifier 收窄到只缺状态的组件, 其余交给库; 焦点描边改成内缩一层或换 `onSurface` 色, 并记录最终取值到验收.
 
 ### D9 Tab 与方向键遍历及 Esc (高风险)
 
@@ -373,7 +375,7 @@
 3. 整块平移后 `contentPadding.top` 恒等于顶栏展开时 `innerPadding.calculateTopPadding()` 且不随推拉变化, 已由 task 8.1 实机核对; 底栏形态底部留白已由 2026-12-30 负责人指定的 View 时代固定底栏高度口径取代, 不再按 `(a)(b)(c)` 三态 `innerPadding.bottom` 复核, 手势与三键导航滚到底的证据见 `3-tasks.md` R-4 行.  
 4. `NestedScrollConnection.onPostFling` 在无惯性慢拖与快速惯性松手时的派发时机, `ScrollableState.dispatchRawDelta` 在吸附动画帧滚动当前列表且不触发底栏观察的表现, 与下拉刷新共存时的边界 (task 8.1 试装阶段已核慢拖松手与半程吸附; Redmi 复测已核 90ms 快速上滑后立刻切 tab 的旧惯性隔离与旧 24dp 底栏阈值 (该阈值已取消, 见 D6a 的 0dp 立即响应), 以及 100px 慢拖松手后吸附至最近边; 反向中断的逐帧过程与极端快速惯性未在 Redmi 采样, 归 task 18 设备矩阵复测).  
 5. `LazyStaggeredGridState` 的 `scrollIndicatorState` 扩展存在, `animateItem()` 在瀑布流作用域可用, `key` 与 `contentType` 照旧, 已在 foundation 1.13.1 只读核对并在 task 9 实机验证; `LazyVerticalGrid` 行对齐网格试装后被负责人反馈短卡下方空隙过大, 已改 `LazyVerticalStaggeredGrid` 瀑布流; 瀑布流方向键焦点遍历与滚到可见归 task 12/18 核对.
-6. `hoverable`, `collectIsHoveredAsState`, `onFocusChanged`, `focusable` 与 `focusGroup` 的可用性与实验注解; Material 3 的导航项, `ListItem` 与 `Selectable`/`Toggleable` 行是否已自带可见悬停与焦点态, 避免双层叠加.
+6. material3 1.5.0 的 `MaterialTheme` 默认 `LocalIndication = ripple()`, ripple 自带 8% 悬停状态层与 10% 焦点状态层, `Card(onClick)`, `ListItem(onClick)`, `selectable`, `toggleable` 都发 `HoverInteraction` 与 `FocusInteraction`; 导航项 `ShortNavigationBarItem` 与 `WideNavigationRailItem` 的 `IndicatorRipple` 也自带状态层, task 11 已核对并实测单层不叠; `collectIsFocusedAsState` 无实验注解; 导航项聚焦实机观感归 task 12/18 判.
 7. 鼠标与触控板次键在 Compose 指针事件里的字段与事件类型, `combinedClickable` 或手势检测的实验注解, `DropdownMenu` 的偏移定位, 关闭, Esc 与焦点行为; 若要用实验 API 先报告负责人.
 8. 当前 Compose 版本可用的剪贴板入口 (`LocalClipboardManager` 或新的 `LocalClipboard` 一类) 与弃用状态, `ClipData.newPlainText` 的 label 与 Android 13 以上系统预览的实际表现.
 9. `PointerEventType.Scroll` 与 `PointerEvent.keyboardModifiers` 的字段, 滚轮每格 delta 的正负与量级, 触控板捏合在 Android 模拟器, Chromebook 与桌面窗口预览上以何种事件送达, 以及根级覆盖 `LocalDensity` 后对话框与预览是否继承.

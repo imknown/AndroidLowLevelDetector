@@ -188,6 +188,8 @@ private fun SettingsContent(
     val layoutDirection = LocalLayoutDirection.current
 
     val windowLayout = currentAppWindowLayout()
+    // ListItem morphs to its focused shape (16dp default) on focus; the ring must follow that shape.
+    val settingsRowFocusShape = ListItemDefaults.shapes().focusedShape
 
     Box(
         modifier = modifier
@@ -275,7 +277,7 @@ private fun SettingsContent(
                             onClick = { openInExternal(context, uri) },
                             modifier = Modifier.interactionStates(
                                 interactionSource,
-                                MaterialTheme.shapes.medium,
+                                settingsRowFocusShape,
                             ),
                             supportingContent = { Text(stringResource(link.summary)) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -290,7 +292,7 @@ private fun SettingsContent(
                         onClick = onVersionClick,
                         modifier = Modifier.interactionStates(
                             versionInteractionSource,
-                            MaterialTheme.shapes.medium,
+                            settingsRowFocusShape,
                         ),
                         supportingContent = {
                             version?.let { v ->
@@ -372,9 +374,10 @@ private fun SettingsChoiceRow(
     modifier: Modifier = Modifier, // conventional parameter: caller constraints
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val focusShape = ListItemDefaults.shapes().focusedShape
     ListItem(
         onClick = onClick,
-        modifier = modifier.interactionStates(interactionSource, MaterialTheme.shapes.medium),
+        modifier = modifier.interactionStates(interactionSource, focusShape),
         supportingContent = { Text(stringResource(summary)) },
         // transparent so the group background shows through; the ListItem carries the click, the
         // ripple and the shape, not its own container
@@ -487,10 +490,13 @@ private fun SettingsSwitchRow(
     // The row is the single tap target, so the ripple starts under the finger even on the switch; a
     // switch handling its own taps would swallow them and ripple inside its own small bounds.
     val interactionSource = remember { MutableInteractionSource() }
+    val rowShape = MaterialTheme.shapes.medium
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .interactionStates(interactionSource, MaterialTheme.shapes.medium)
+            // Clip the toggleable state layer and ripple to the same shape the focus ring uses.
+            .clip(rowShape)
+            .interactionStates(interactionSource, rowShape)
             .semantics(mergeDescendants = true) {} // title, summary and switch state announce as one row, as ListItem does
             .toggleable(
                 value = checked,
