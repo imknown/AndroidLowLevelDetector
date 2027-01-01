@@ -382,7 +382,7 @@ private fun rememberPersistentStringArray(@ArrayRes id: Int): PersistentList<Str
     return remember(id, configuration) { resources.getStringArray(id).toPersistentList() }
 }
 
-// D5: matches Material 3 AlertDialog's DialogMaxWidth; the shared choice dialogs never exceed this on wide windows.
+// D5: mirrors Material 3 BasicAlertDialog's DialogMaxWidth (the library already caps at 280dp..560dp); kept as the explicit shared cap.
 private val CHOICE_DIALOG_MAX_WIDTH = 560.dp
 
 @Composable
@@ -417,7 +417,7 @@ private fun SettingsChoiceDialog(
                     color = AlertDialogDefaults.titleContentColor,
                 )
                 Column(
-                    modifier = Modifier
+                    modifier = Modifier.weight(1f, fill = false) // keeps AlertDialog's weighted text slot at tight heights
                         .selectableGroup() // makes TalkBack announce the rows as a radio group ("1 of 3" position info)
                         .padding(bottom = 24.dp), // gap between the option list and the cancel button
                 ) {
