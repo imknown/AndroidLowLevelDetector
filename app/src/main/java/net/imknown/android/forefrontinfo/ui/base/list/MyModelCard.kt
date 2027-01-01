@@ -3,6 +3,7 @@ package net.imknown.android.forefrontinfo.ui.base.list
 import android.content.res.Configuration
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.persistentListOf
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.ui.base.adaptive.currentAppWindowLayout
+import net.imknown.android.forefrontinfo.ui.base.adaptive.interactionStates
 import net.imknown.android.forefrontinfo.ui.theme.AppTheme
 import net.imknown.android.forefrontinfo.ui.theme.LocalExtendedColors
 import net.imknown.android.forefrontinfo.ui.theme.StatusColor
@@ -47,6 +50,8 @@ fun MyModelCard(
     model: MyModel,
     modifier: Modifier = Modifier,
 ) {
+    val shape = CardDefaults.shape
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
         // Legacy MaterialCardView was clickable + focusable with no click listener = ripple-only
         // feedback; the onClick overload is the Compose way to get that ripple back.
@@ -55,8 +60,12 @@ fun MyModelCard(
         // purpose; row expansion stays out of scope, and clickable=false / clearAndSetSemantics {}
         // is the way to drop the semantics later if the trade-off is revisited.
         onClick = {},
+        interactionSource = interactionSource,
+        shape = shape,
         modifier = modifier
             .fillMaxWidth()
+            // D8: 2dp primary outline on focus; hover state layer comes from the Card ripple.
+            .interactionStates(interactionSource, shape)
             // Animates the card's own height when its content changes (e.g. detail text gains a
             // line). Legacy RecyclerView's DefaultItemAnimator animated these changes; LazyColumn
             // animates only item placement, so the size change must be animated here.

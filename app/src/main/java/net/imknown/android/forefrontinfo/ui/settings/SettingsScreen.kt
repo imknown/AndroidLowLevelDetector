@@ -7,6 +7,7 @@ import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -69,6 +70,7 @@ import kotlinx.collections.immutable.toPersistentList
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.base.ScrollBarMode
 import net.imknown.android.forefrontinfo.ui.base.adaptive.currentAppWindowLayout
+import net.imknown.android.forefrontinfo.ui.base.adaptive.interactionStates
 import net.imknown.android.forefrontinfo.ui.base.ext.toast
 import net.imknown.android.forefrontinfo.ui.base.list.LocalScrollBarMode
 import net.imknown.android.forefrontinfo.ui.base.list.LocalShellContentPadding
@@ -268,17 +270,28 @@ private fun SettingsContent(
                             HorizontalDivider(color = dividerColor, thickness = dividerThickness)
                         }
                         val uri = stringResource(link.uri) // resolved during composition: click callbacks are not a composable context
+                        val interactionSource = remember { MutableInteractionSource() }
                         ListItem(
                             onClick = { openInExternal(context, uri) },
+                            modifier = Modifier.interactionStates(
+                                interactionSource,
+                                MaterialTheme.shapes.medium,
+                            ),
                             supportingContent = { Text(stringResource(link.summary)) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            interactionSource = interactionSource,
                         ) {
                             Text(stringResource(link.title))
                         }
                     }
                     HorizontalDivider(color = dividerColor, thickness = dividerThickness)
+                    val versionInteractionSource = remember { MutableInteractionSource() }
                     ListItem(
                         onClick = onVersionClick,
+                        modifier = Modifier.interactionStates(
+                            versionInteractionSource,
+                            MaterialTheme.shapes.medium,
+                        ),
                         supportingContent = {
                             version?.let { v ->
                                 Text(
@@ -291,6 +304,7 @@ private fun SettingsContent(
                             }
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        interactionSource = versionInteractionSource,
                     ) {
                         Text(stringResource(R.string.about_version_title))
                     }
@@ -357,13 +371,15 @@ private fun SettingsChoiceRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier, // conventional parameter: caller constraints
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     ListItem(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.interactionStates(interactionSource, MaterialTheme.shapes.medium),
         supportingContent = { Text(stringResource(summary)) },
         // transparent so the group background shows through; the ListItem carries the click, the
         // ripple and the shape, not its own container
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        interactionSource = interactionSource,
     ) {
         Text(stringResource(title))
     }
@@ -470,11 +486,17 @@ private fun SettingsSwitchRow(
     // gap).
     // The row is the single tap target, so the ripple starts under the finger even on the switch; a
     // switch handling its own taps would swallow them and ripple inside its own small bounds.
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .interactionStates(interactionSource, MaterialTheme.shapes.medium)
             .semantics(mergeDescendants = true) {} // title, summary and switch state announce as one row, as ListItem does
-            .toggleable(value = checked, role = Role.Switch) { // toggleable, not clickable: it carries the checked state for TalkBack
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                interactionSource = interactionSource,
+            ) { // toggleable, not clickable: it carries the checked state for TalkBack
                 onCheckedChange(it)
             }
             .defaultMinSize(minHeight = 88.dp)
