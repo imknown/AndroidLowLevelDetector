@@ -169,7 +169,7 @@
   对应 design: D5; 落实 R-9.
 - [x] **task 10.1 选择对话框全宽水波纹** (低风险).  
   凭什么是独立 task: 只换 `SettingsChoiceDialog` 的对话框壳与行内边距, 与 task 10 的宽度上限分开验, 可单独回退.  
-  目标: 按 D5 补充把 `SettingsChoiceDialog` 从 `AlertDialog` 换成 `BasicAlertDialog` 加自建 `Surface` 壳, 标题与取消按钮保持 24dp 内边距, 选项行 `fillMaxWidth()` 并 `padding(horizontal = 24.dp, vertical = 12.dp)`, 让长按水波纹紧贴对话框左右边框并被圆角裁剪; 560dp 上限提成命名常量 `CHOICE_DIALOG_MAX_WIDTH`.  
+  目标: 按 D5 补充把 `SettingsChoiceDialog` 从 `AlertDialog` 换成 `BasicAlertDialog` 加自建 `Surface` 壳, 标题与取消按钮保持 24dp 内边距, 选项行 `fillMaxWidth()` 并 `padding(horizontal = 24.dp, vertical = 12.dp)`, 让长按水波纹紧贴对话框左右边框并被圆角裁剪; 选项列带 `weight(1f, fill = false)` 保底; 560dp 上限提成命名常量 `CHOICE_DIALOG_MAX_WIDTH`.  
   动哪些文件: `ui/settings/SettingsScreen.kt`.  
   怎么验证: 三档检查; `assembleFossDebug`, `testFossDebugUnitTest`, `lintFossDebug` 绿; 预览编译; analyze-file 与 Kotlin LSP 按负责人长期许可跳过;  
   实机紧凑与展开宽度各长按一个选项看水波纹贴左右边框且圆角裁剪, 标题, 选项与取消按钮的位置和配色与改前一致; 记录.  
