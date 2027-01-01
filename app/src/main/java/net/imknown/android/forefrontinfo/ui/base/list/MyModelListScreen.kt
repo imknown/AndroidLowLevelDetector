@@ -292,10 +292,9 @@ internal fun MyModelListContent(
         }
     }
 
-    // D9: only in a single column, while a card has focus, Up and Down move to the previous or
-    // next card in list order; when the target sits outside the content band (between the top and
-    // bottom contentPadding), scroll it fully into view first, then take focus. With 2 or 3
-    // columns the default 2-D focus search handles card direction keys.
+    // D9: only in a single column, while a card has focus, Up and Down move to the previous or next
+    // card in list order; scroll the target fully into view first when outside the content band
+    // (between the top and bottom contentPadding), then take focus. 2 or 3 columns use default 2-D.
     val cardFocusMoveScope = rememberCoroutineScope()
     val cardFocusMoveJob = remember { mutableStateOf<Job?>(null) }
     suspend fun requestCardFocusAfterScroll(key: String) {
