@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Rect
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,9 +40,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -58,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isFinite
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import kotlin.math.roundToInt
 import kotlinx.collections.immutable.persistentListOf
 import net.imknown.android.forefrontinfo.R
 import net.imknown.android.forefrontinfo.ui.base.adaptive.currentAppWindowLayout
@@ -70,10 +77,15 @@ import net.imknown.android.forefrontinfo.ui.theme.of
 /** Size of the status color dot. Legacy XML used 16sp so it scales with font size; Compose sizes only accept dp, hence the runtime conversion. */
 private val MyModelColorDotSize = 16.sp
 
+// Mirrors material3's internal MenuVerticalMargin (48.dp): a DropdownMenu below-anchor candidate
+// only fits when its top and bottom stay that far inside the window.
+private val DropdownMenuVerticalMargin = 48.dp
+
 @Composable
 fun MyModelCard(
     model: MyModel,
     modifier: Modifier = Modifier,
+    previewMenuExpanded: Boolean = false,
 ) {
     val shape = CardDefaults.shape
     val interactionSource = remember { MutableInteractionSource() }
@@ -83,9 +95,9 @@ fun MyModelCard(
     val copyLabel = stringResource(R.string.action_copy)
     val copyText = ModelClipboard.formatText(titleText, model.detail)
     // Copy menu anchored to the card: a mouse right button or trackpad secondary button press opens
-    // it at the pointer position in card coordinates, and a touch long press opens it at the down
-    // position. The menu has the copy item only.
-    var menuExpanded by remember { mutableStateOf(false) }
+    // it at the pointer position in card coordinates, and a touch or stylus long press opens it at
+    // the down position. The menu has the copy item only.
+    var menuExpanded by remember { mutableStateOf(previewMenuExpanded) }
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
     var restoreFocusAfterMenu by remember { mutableStateOf(false) }
     val cardFocusRequester = remember { FocusRequester() }
@@ -108,6 +120,35 @@ fun MyModelCard(
     val view = LocalView.current
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     val layoutDirection = LocalLayoutDirection.current
+    var menuHeightPx by remember { mutableIntStateOf(0) }
+    var anchorBottomPx by remember { mutableIntStateOf(0) }
+    val containerHeightPx = LocalWindowInfo.current.containerSize.height
+    val density = LocalDensity.current
+    val menuVerticalMarginPx = with(density) { DropdownMenuVerticalMargin.roundToPx() }
+    // Keep the below-anchor candidate usable when the pointer is near the window bottom: without
+    // this clamp the library rejects that candidate and moves the menu above the whole card.
+    // DropdownMenu sizes its window from View.getWindowVisibleDisplayFrame, so measure the same
+    // frame instead of the full container height to satisfy the library's fit check.
+    val shownMenuOffset = remember(
+        menuOffset,
+        anchorBottomPx,
+        menuHeightPx,
+        containerHeightPx,
+        menuVerticalMarginPx,
+    ) {
+        val visibleFrame = Rect()
+        view.getWindowVisibleDisplayFrame(visibleFrame)
+        val windowHeightPx = visibleFrame.height().takeIf { it > 0 } ?: containerHeightPx
+        val availableHeightPx = windowHeightPx - 2 * menuVerticalMarginPx
+        if (menuHeightPx <= 0 || windowHeightPx <= 0 || menuHeightPx >= availableHeightPx) {
+            menuOffset
+        } else {
+            val desiredTopPx = anchorBottomPx + with(density) { menuOffset.y.roundToPx() }
+            val maxTopPx = windowHeightPx - menuVerticalMarginPx - menuHeightPx - 1
+            val clampedTopPx = desiredTopPx.coerceIn(menuVerticalMarginPx, maxTopPx)
+            DpOffset(menuOffset.x, with(density) { (clampedTopPx - anchorBottomPx).toDp() })
+        }
+    }
     LaunchedEffect(menuExpanded, windowFocused) {
         if (!menuExpanded && restoreFocusAfterMenu && windowFocused) {
             restoreFocusAfterMenu = false
@@ -123,7 +164,11 @@ fun MyModelCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .focusRequester(cardFocusRequester),
+            .focusRequester(cardFocusRequester)
+            .onGloballyPositioned { coordinates ->
+                anchorBottomPx =
+                    coordinates.positionInWindow().y.roundToInt() + coordinates.size.height
+            },
     ) {
         Card(
             // Legacy MaterialCardView was clickable + focusable with no click listener = ripple-only
@@ -155,13 +200,15 @@ fun MyModelCard(
                 // Watches pointer events without consuming primary or touch moves, so the Card
                 // ripple and click stay untouched. A secondary button press consumes its press so
                 // the library clickable does not treat it as a click, then opens the menu at the
-                // pointer; a primary or touch press held still for the long-press timeout opens it
+                // pointer; a touch or stylus press held still for the long-press timeout opens it
                 // at the down point too, and lifting early, moving past touch slop or a second
                 // finger landing cancels that watch (so scrolling and multi-touch never open the
-                // menu). DropdownMenu anchors below the card and mirrors offset.x in RTL, so the
-                // pointer y subtracts the card height and in RTL x is measured from the end edge
-                // to land the menu start edge on the pointer; the library keeps the menu within
-                // the window when the pointer is near an edge.
+                // menu). Mouse main-button presses are ignored so they can start a list drag.
+                // DropdownMenu anchors below the card and mirrors offset.x in RTL, so the pointer
+                // y subtracts the card height and in RTL x is measured from the end edge to land
+                // the menu start edge on the pointer; the vertical offset is clamped against the
+                // measured menu height so the below-card candidate stays usable near the bottom
+                // edge, and the library still adjusts horizontal edges.
                 .pointerInput(layoutDirection) {
                     awaitPointerEventScope {
                         fun menuOffsetFor(position: Offset): DpOffset {
@@ -182,7 +229,9 @@ fun MyModelCard(
                                 }
                                 continue
                             }
-                            val down = event.changes.firstOrNull { it.changedToDownIgnoreConsumed() } ?: continue
+                            val down = event.changes.firstOrNull {
+                                it.changedToDownIgnoreConsumed() && it.type != PointerType.Mouse
+                            } ?: continue
                             val releasedOrMoved = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                                 var holding = true
                                 while (holding) {
@@ -249,7 +298,8 @@ fun MyModelCard(
             onDismissRequest = {
                 menuExpanded = false
             },
-            offset = menuOffset,
+            modifier = Modifier.onSizeChanged { menuHeightPx = it.height },
+            offset = shownMenuOffset,
         ) {
             DropdownMenuItem(
                 text = { Text(text = copyLabel) },
@@ -332,6 +382,22 @@ private fun MyModelCardPreview() {
             ) {
                 previewModels.forEach { MyModelCard(it) }
             }
+        }
+    }
+}
+
+@Preview(name = "Compact Menu Open", widthDp = 360, heightDp = 640, showBackground = true)
+@Preview(name = "Compact Menu Open Dark", widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun MyModelCardMenuOpenPreview() {
+    AppTheme {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            MyModelCard(model = previewModels.first(), previewMenuExpanded = true)
         }
     }
 }
