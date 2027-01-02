@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
@@ -42,6 +43,7 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.dimensionResource
@@ -51,6 +53,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isFinite
 import androidx.compose.ui.unit.sp
@@ -88,11 +91,15 @@ fun MyModelCard(
     val cardFocusRequester = remember { FocusRequester() }
     val cardFocused = interactionSource.collectIsFocusedAsState()
     val openMenuAt: (DpOffset) -> Unit = { offset ->
-        menuOffset = offset
-        // Only a card that held keyboard focus when the menu opened gets focus back on close;
-        // an outside tap on an unfocused card must not leave a focus outline on it.
-        restoreFocusAfterMenu = cardFocused.value
-        menuExpanded = true
+        // A second entry while the menu is already open must not overwrite the pointer offset or
+        // the focus restore state captured when it opened.
+        if (!menuExpanded) {
+            menuOffset = offset
+            // Only a card that held keyboard focus when the menu opened gets focus back on close;
+            // an outside tap on an unfocused card must not leave a focus outline on it.
+            restoreFocusAfterMenu = cardFocused.value
+            menuExpanded = true
+        }
     }
     // The menu popup is a separate focusable window: while it is open the main window loses focus
     // and Compose clears the card's focus. Once the menu is dismissed and the window has focus
@@ -100,6 +107,7 @@ fun MyModelCard(
     // back onto that card).
     val view = LocalView.current
     val windowFocused = LocalWindowInfo.current.isWindowFocused
+    val layoutDirection = LocalLayoutDirection.current
     LaunchedEffect(menuExpanded, windowFocused) {
         if (!menuExpanded && restoreFocusAfterMenu && windowFocused) {
             restoreFocusAfterMenu = false
@@ -135,27 +143,42 @@ fun MyModelCard(
                 // line). Legacy RecyclerView's DefaultItemAnimator animated these changes; LazyColumn
                 // animates only item placement, so the size change must be animated here.
                 .animateContentSize()
-                // TalkBack has no pointer: its long-click action opens the same menu at the card anchor.
+                // Accessibility long-click action: TalkBack has no pointer when invoking the action,
+                // so it opens the same menu at the card anchor. TalkBack's double-tap-and-hold
+                // gesture may instead arrive as a pointer long press at the touch point.
                 .semantics {
                     onLongClick(label = copyLabel) {
                         openMenuAt(DpOffset.Zero)
                         true
                     }
                 }
-                // Watches pointer events without consuming them, so the Card ripple and click stay
-                // untouched. A secondary button press opens the menu at the pointer; a primary press
-                // held still for the long-press timeout opens it at the down point too, and moving
-                // past touch slop or lifting early cancels that watch (so scrolling never opens the
-                // menu). DropdownMenu anchors at the card bottom, so the pointer y subtracts the
-                // card height to land the menu top-left on the pointer; the library clamps it to
-                // the window margins when the pointer is near an edge.
-                .pointerInput(Unit) {
+                // Watches pointer events without consuming primary or touch moves, so the Card
+                // ripple and click stay untouched. A secondary button press consumes its press so
+                // the library clickable does not treat it as a click, then opens the menu at the
+                // pointer; a primary or touch press held still for the long-press timeout opens it
+                // at the down point too, and lifting early, moving past touch slop or a second
+                // finger landing cancels that watch (so scrolling and multi-touch never open the
+                // menu). DropdownMenu anchors below the card and mirrors offset.x in RTL, so the
+                // pointer y subtracts the card height and in RTL x is measured from the end edge
+                // to land the menu start edge on the pointer; the library keeps the menu within
+                // the window when the pointer is near an edge.
+                .pointerInput(layoutDirection) {
                     awaitPointerEventScope {
+                        fun menuOffsetFor(position: Offset): DpOffset {
+                            val x = if (layoutDirection == LayoutDirection.Rtl) {
+                                size.width - position.x
+                            } else {
+                                position.x
+                            }
+                            return DpOffset(x.toDp(), position.y.toDp() - size.height.toDp())
+                        }
+
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
                                 event.changes.firstOrNull()?.let { change ->
-                                    openMenuAt(DpOffset(change.position.x.toDp(), change.position.y.toDp() - size.height.toDp()))
+                                    change.consume()
+                                    openMenuAt(menuOffsetFor(change.position))
                                 }
                                 continue
                             }
@@ -166,12 +189,13 @@ fun MyModelCard(
                                     val next = awaitPointerEvent(PointerEventPass.Initial)
                                     val change = next.changes.firstOrNull { it.id == down.id }
                                     holding = change != null && change.pressed &&
+                                        next.changes.count { it.pressed } == 1 &&
                                         (change.position - down.position).getDistance() <= viewConfiguration.touchSlop
                                 }
                                 false
                             }
                             if (releasedOrMoved == null) {
-                                openMenuAt(DpOffset(down.position.x.toDp(), down.position.y.toDp() - size.height.toDp()))
+                                openMenuAt(menuOffsetFor(down.position))
                             }
                         }
                     }

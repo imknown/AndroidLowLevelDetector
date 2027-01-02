@@ -28,7 +28,7 @@
   `:155-474` 的 `MyModelListContent` 在 `:166` 建下拉刷新状态, `:168` 建 `rememberLazyStaggeredGridState()`, `:170-175` 用 `DisposableEffect` 向 `scrollLink` 注册列表状态, `:177-249` 接管滚轮与鼠标拖拽下拉累计及指示器, `:356-473` 的 `PullToRefreshBox` 带自定义配色的 `PullToRefreshDefaults.Indicator` (`:365-376`), `:379` 取 `scrollIndicatorState`, `:388-471` 是 `LazyVerticalStaggeredGrid` 瀑布流.  
   `:386` 页面底色取 `surfaceContainer`; `:405-411` 仅在 `scrollBarMode.drawsScrollBar` 时挂 `Modifier.nonInteractiveScrollbar`; `:415-420` 把外壳内边距与四周 12dp 并进 `contentPadding`, `:423-424` 列与条目间距 12dp; `:426-470` 用 `key = { it.key }`, `contentType = { it.type }` 与 `animateItem()`, 卡片在 `:442-469` 接 `focusRequester` 与 `onFocusChanged`.  
   `base/MyApplication.kt:36-46` 的 `ScrollBarMode` 只有 `Normal` 让 `drawsScrollBar` 为真; 设置流在 `ui/settings/repository/SettingsStore.kt:72-76`, 初值在 `:117-136`, 写入口在 `:149-152`.
-- **卡片**: `ui/base/list/MyModelCard.kt:50-57` 的 `Card(onClick = {})` 只有波纹, 没有任何点击动作或长按动作; `:59` `fillMaxWidth()`, `:63` `animateContentSize()`, `:65` 阴影 0dp, `:68-70` 容器色 `surfaceBright`.  
+- **卡片**: `ui/base/list/MyModelCard.kt:50-57` 的 `Card(onClick = {})` 保留波纹单击, 单击没有动作; task 14 起卡片另有长按与鼠标右键或触控板次键打开的复制菜单 (见 D11); `:59` `fillMaxWidth()`, `:63` `animateContentSize()`, `:65` 阴影 0dp, `:68-70` 容器色 `surfaceBright`.  
   `:72-74` 内边距取 `R.dimen.item_card_padding` (10dp, `ui/base/list/res/values/dimens.xml:3`); `:75-99` 标题在 `Box` 里 `fillMaxWidth()` (`:80`), 状态圆点 16sp 在 `:43` 定义, 在 `:88-97` 叠在 `TopEnd` 并带 `contentDescription`; `:101-105` 内容是 `bodyLarge` 配 `onSurfaceVariant`, 没有 `maxLines` 截断.  
   `ui/base/list/MyModel.kt:17-29` 的 `MyModel` 只有 `title`, `detail`, `color`, `type` 与派生 `key`; 标题文本由 `ui/base/list/MyModelCard.kt:113-116` 的 `asText()` 解析资源.
 - **设置页**: `ui/settings/SettingsScreen.kt:96-153` 的 `SettingsScreen` 收集主题, 滚动条, 两个开关与版本信息; `:155-355` 的 `SettingsContent` 在 `:174-175` 用 `rememberSaveable` 存两个对话框开关, `:185` 建 `rememberLazyListState()`, `:188-193` 向 `scrollLink` 注册列表状态, `:200-322` 的 `Box` 包住按 D5 居中的单列 `LazyColumn` (`:205-234`, 在 Medium 与 Expanded 用 `widthIn(max = 840dp)` 居中).  
@@ -251,7 +251,7 @@
 ### D11 右键与触屏触发及菜单形态 (高风险)
 
 - **触屏触发方式**:
-  - **甲 长按卡片 (已选)**: 在 `ui/base/list/MyModelCard.kt` 的卡片交互上补长按事件, 长按约 500ms 打开菜单; 单击保持现有波纹语义, 不改变 `Card(onClick = {})` (`ui/base/list/MyModelCard.kt:50-57`) 的已知读屏说明.  
+  - **甲 长按卡片 (已选)**: 在 `ui/base/list/MyModelCard.kt` 的卡片交互上补长按事件, 长按达到系统长按超时打开菜单; 单击保持现有波纹语义, 不改变 `Card(onClick = {})` (`ui/base/list/MyModelCard.kt:50-57`) 的已知读屏说明.  
     好处: 与鼠标右键的上下文菜单语义一致, 卡片上不用加额外控件; 所有输入方式落在同一个卡片组件里.  
     代价: 改动 `ui/base/list/MyModelCard.kt` 的点击与手势接线, 用户会看到长按弹出菜单;  
     长按没有可见提示, 新用户不一定发现; 滚动列表中的长按要在手指移动后取消; TalkBack 对长按的播报要核对;  
@@ -259,14 +259,14 @@
   - **乙 卡片角上的溢出按钮 (未采用)**: 每张卡片右侧或上端加一个 48dp 的更多按钮, 点它打开菜单.  
     好处: 触屏用户看得见入口, 读屏也能直接聚焦按钮. 代价: 每张卡片多一个控件, 占用标题右侧空间, 和状态圆点在右上角的叠放位置 (FR-15) 要协调; 卡片视觉更拥挤; R-12 与 FR-15 的预览都要重看; 回退到甲要删掉按钮.
 - **菜单形态**:
-  - **甲 Material 3 `DropdownMenu` (已选)**: 鼠标右键或触控板次键在卡片按下时记录指针位置, 用锚定卡片的 `DropdownMenu` 显示复制项, 偏移量按指针位置换算到卡片坐标系, 菜单左上角落在按住点或鼠标指针处, 贴近窗口边缘时由库夹回窗口内; 长按在同一锚点打开同一个菜单.  
+  - **甲 Material 3 `DropdownMenu` (已选)**: 鼠标右键或触控板次键在卡片按下时记录指针位置, 用锚定卡片的 `DropdownMenu` 显示复制项, 偏移量按指针位置换算到卡片坐标系, 菜单在按住点或鼠标指针处展开, LTR 下左缘对齐指针, RTL 下右缘对齐指针, 贴边时由库按窗口边界调整; 长按在同一锚点打开同一个菜单.  
     好处: 库组件自带主题, 圆角, 阴影, 键盘焦点与点外部关闭; 宽度按内容收缩, 不会铺满屏; 锚定卡片后贴近选中项; 一个菜单两套触发共用. 代价: 改动 `ui/base/list/MyModelCard.kt` 与卡片外层锚点, 用户看到的是卡片旁弹出的小菜单; 指针在卡片右侧时菜单可能贴近屏幕边缘, 要核对库的弹出位置修正; 菜单项只有一个"复制", 文案要加四份语言资源字符串; R-12 的右键, 触屏与不全宽验收都受影响; 回退到乙要换成自绘弹层.
   - **乙 自绘桌面式 `Popup` (未采用)**: 用 Popup 在指针坐标直接画 Material 3 表面与菜单项.  
     好处: 位置完全按指针坐标, 可以做成桌面右键菜单的排版. 代价: 要自己做圆角, 阴影, 焦点, 关闭, 读屏语义与键盘导航, 代码多且容易与主题脱节; 用户可见效果与甲接近; R-10, R-12 受影响; 回退到甲删掉自绘层.
   - **丙 触屏出底部弹层 (未采用)**: 触屏长按或按钮出 `ModalBottomSheet`, 鼠标右键仍出小菜单.  
     好处: 触屏大按钮好点. 代价: 底部弹层按宽度铺满, 不满足 R-12 "菜单不全屏且贴近选中项" 的观感, 两套菜单形态也要维护; 不推荐.
 - **采用方案**: 触屏长按卡片, 菜单用 `DropdownMenu`. 直接原因: R-12 要的是上下文菜单, 长按加锚定小菜单把鼠标右键与触屏统一在同一个卡片和同一个菜单上. 根本原因: 这是一条纯复制项, 不值得为它引入自绘弹层或底部弹层两套交互.
-- **右键与触控板次键**: 在卡片的指针输入里检测按下时的次键, 记录按下的局部坐标并打开菜单; 不把次键当普通点击, 不改变单击波纹. 菜单打开后焦点在菜单内, `Esc` 关闭菜单回到卡片, 点外部或切 tab 也关闭; 关闭后只在打开前卡片持有键盘焦点时把焦点还给该卡片, 点外部关闭未聚焦卡片时不抢焦点、不留下焦点描边. 失败退路: 若某触控板的次键在 Compose 里没有以次键形式到达, 改为在长按/菜单按钮外再补键盘上下文菜单键或记录成缺口报告; 库组件 `DropdownMenu` 定位异常就退乙自绘 Popup.
+- **右键与触控板次键**: 在卡片的指针输入里检测按下时的次键并消费该次键按下使其不被当作普通点击, 记录按下的局部坐标并打开菜单; 不改变单击波纹. 菜单打开后焦点在菜单内; 卡片原本持有键盘焦点时, `Esc` 关闭菜单回到该卡片, 点外部或切 tab 也关闭; 关闭后只在打开前卡片持有键盘焦点时把焦点还给该卡片, 点外部关闭未聚焦卡片时不抢焦点, 不留下焦点描边. 失败退路: 若某触控板的次键在 Compose 里没有以次键形式到达, 改为在长按/菜单按钮外再补键盘上下文菜单键或记录成缺口报告; 库组件 `DropdownMenu` 定位异常就退乙自绘 Popup.
 - **只做复制**: 菜单只有复制一项, 不做分享, 不做导出, 不整份复制 (NG1).
 
 ### D12 复制文本格式与剪贴板 (低风险)

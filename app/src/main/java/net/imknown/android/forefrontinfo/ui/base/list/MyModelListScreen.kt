@@ -43,7 +43,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
@@ -317,9 +320,11 @@ internal fun MyModelListContent(
     }
     val cardKeyHandler: (KeyEvent) -> Boolean = { keyEvent ->
         val currentKey = activeCardKey.value
-        if (keyEvent.type == KeyEventType.KeyDown && keyEvent.isCtrlPressed && keyEvent.key == Key.C) {
-            // Ctrl+C copies the focused card with the same text as its menu; it stays available in
-            // every column count and does nothing when no card holds focus.
+        if (keyEvent.type == KeyEventType.KeyDown && keyEvent.isCtrlPressed && keyEvent.key == Key.C &&
+            !keyEvent.isShiftPressed && !keyEvent.isAltPressed && !keyEvent.isMetaPressed
+        ) {
+            // Plain Ctrl+C copies the focused card with the same text as its menu; it stays
+            // available in every column count and does nothing when no card holds focus.
             val text = currentKey?.let { cardCopyTexts[it] }
             if (text != null) {
                 copyModelText(context, clipboardLabel, text)
