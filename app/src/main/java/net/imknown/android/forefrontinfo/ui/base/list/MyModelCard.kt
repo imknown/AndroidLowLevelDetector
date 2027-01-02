@@ -131,8 +131,8 @@ fun MyModelCard(
     val containerHeightPx = LocalWindowInfo.current.containerSize.height
     val density = LocalDensity.current
     val menuVerticalMarginPx = with(density) { DropdownMenuVerticalMargin.roundToPx() }
-    // Keep the below-anchor candidate usable when the pointer is near the window bottom: without
-    // this clamp the library rejects that candidate and moves the menu above the whole card.
+    // Keep the below-anchor candidate usable when the pointer is near the window top or bottom
+    // edge: without this clamp the library rejects it and moves the menu above the whole card.
     // DropdownMenu sizes its window from View.getWindowVisibleDisplayFrame, so measure the same
     // frame instead of the full container height to satisfy the library's fit check.
     val shownMenuOffset = remember(
