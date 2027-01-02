@@ -81,6 +81,10 @@ private val MyModelColorDotSize = 16.sp
 // only fits when its top and bottom stay that far inside the window.
 private val DropdownMenuVerticalMargin = 48.dp
 
+// Plain holder written on every layout pass; only menu-open state copies it into snapshot state,
+// so scrolling a closed card never triggers recomposition.
+private class MenuAnchorBottom(var px: Int = 0)
+
 @Composable
 fun MyModelCard(
     model: MyModel,
@@ -102,11 +106,14 @@ fun MyModelCard(
     var restoreFocusAfterMenu by remember { mutableStateOf(false) }
     val cardFocusRequester = remember { FocusRequester() }
     val cardFocused = interactionSource.collectIsFocusedAsState()
+    val anchorBottom = remember { MenuAnchorBottom() }
+    var menuAnchorBottomPx by remember { mutableIntStateOf(0) }
     val openMenuAt: (DpOffset) -> Unit = { offset ->
         // A second entry while the menu is already open must not overwrite the pointer offset or
         // the focus restore state captured when it opened.
         if (!menuExpanded) {
             menuOffset = offset
+            menuAnchorBottomPx = anchorBottom.px
             // Only a card that held keyboard focus when the menu opened gets focus back on close;
             // an outside tap on an unfocused card must not leave a focus outline on it.
             restoreFocusAfterMenu = cardFocused.value
@@ -121,7 +128,6 @@ fun MyModelCard(
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     val layoutDirection = LocalLayoutDirection.current
     var menuHeightPx by remember { mutableIntStateOf(0) }
-    var anchorBottomPx by remember { mutableIntStateOf(0) }
     val containerHeightPx = LocalWindowInfo.current.containerSize.height
     val density = LocalDensity.current
     val menuVerticalMarginPx = with(density) { DropdownMenuVerticalMargin.roundToPx() }
@@ -131,22 +137,26 @@ fun MyModelCard(
     // frame instead of the full container height to satisfy the library's fit check.
     val shownMenuOffset = remember(
         menuOffset,
-        anchorBottomPx,
+        menuAnchorBottomPx,
         menuHeightPx,
         containerHeightPx,
         menuVerticalMarginPx,
     ) {
-        val visibleFrame = Rect()
-        view.getWindowVisibleDisplayFrame(visibleFrame)
-        val windowHeightPx = visibleFrame.height().takeIf { it > 0 } ?: containerHeightPx
-        val availableHeightPx = windowHeightPx - 2 * menuVerticalMarginPx
-        if (menuHeightPx <= 0 || windowHeightPx <= 0 || menuHeightPx >= availableHeightPx) {
+        if (menuHeightPx <= 0) {
             menuOffset
         } else {
-            val desiredTopPx = anchorBottomPx + with(density) { menuOffset.y.roundToPx() }
-            val maxTopPx = windowHeightPx - menuVerticalMarginPx - menuHeightPx - 1
-            val clampedTopPx = desiredTopPx.coerceIn(menuVerticalMarginPx, maxTopPx)
-            DpOffset(menuOffset.x, with(density) { (clampedTopPx - anchorBottomPx).toDp() })
+            val visibleFrame = Rect()
+            view.getWindowVisibleDisplayFrame(visibleFrame)
+            val windowHeightPx = visibleFrame.height().takeIf { it > 0 } ?: containerHeightPx
+            val availableHeightPx = windowHeightPx - 2 * menuVerticalMarginPx
+            if (windowHeightPx <= 0 || menuHeightPx >= availableHeightPx) {
+                menuOffset
+            } else {
+                val desiredTopPx = menuAnchorBottomPx + with(density) { menuOffset.y.roundToPx() }
+                val maxTopPx = windowHeightPx - menuVerticalMarginPx - menuHeightPx - 1
+                val clampedTopPx = desiredTopPx.coerceIn(menuVerticalMarginPx, maxTopPx)
+                DpOffset(menuOffset.x, with(density) { (clampedTopPx - menuAnchorBottomPx).toDp() })
+            }
         }
     }
     LaunchedEffect(menuExpanded, windowFocused) {
@@ -166,8 +176,11 @@ fun MyModelCard(
             .fillMaxWidth()
             .focusRequester(cardFocusRequester)
             .onGloballyPositioned { coordinates ->
-                anchorBottomPx =
-                    coordinates.positionInWindow().y.roundToInt() + coordinates.size.height
+                val bottomPx = coordinates.positionInWindow().y.roundToInt() + coordinates.size.height
+                anchorBottom.px = bottomPx
+                if (menuExpanded) {
+                    menuAnchorBottomPx = bottomPx
+                }
             },
     ) {
         Card(
@@ -205,10 +218,10 @@ fun MyModelCard(
                 // finger landing cancels that watch (so scrolling and multi-touch never open the
                 // menu). Mouse main-button presses are ignored so they can start a list drag.
                 // DropdownMenu anchors below the card and mirrors offset.x in RTL, so the pointer
-                // y subtracts the card height and in RTL x is measured from the end edge to land
-                // the menu start edge on the pointer; the vertical offset is clamped against the
-                // measured menu height so the below-card candidate stays usable near the bottom
-                // edge, and the library still adjusts horizontal edges.
+                // y subtracts the card height and in RTL x is measured from the physical right
+                // edge to land the menu start edge on the pointer; the vertical offset is clamped
+                // against the measured menu height so the below-card candidate stays usable near
+                // the window vertical margins, and the library still adjusts horizontal edges.
                 .pointerInput(layoutDirection) {
                     awaitPointerEventScope {
                         fun menuOffsetFor(position: Offset): DpOffset {

@@ -244,7 +244,7 @@
 - **乙 数字键直达与功能键 (未采用)**: 用 `Ctrl+1` 到 `Ctrl+4` 直达四个 tab, `F5` 刷新, 上下键移卡片, `Ctrl+C` 复制, `Ctrl+0` 恢复缩放, `Ctrl+Shift+,` 或 `Ctrl+3` 打开设置.  
   好处: 直达四个 tab 不用循环, 功能键在桌面键盘上直观. 代价: 需要记住四个 tab 的数字映射; 部分紧凑键盘没有独立功能键, 模拟器也可能截走 `F5`; R-11 验收同样受影响; 回退到甲要改键位表.
 - **采用甲的理由**: 直接原因: 两个 tab 切换键加一个打开设置键覆盖四个顶层界面, 键位与常见桌面软件一致, 不要求用户记下标顺序. 根本原因: 本应用只有四个固定顶层界面, 循环切换比编号直达更不容易记错, 打开设置单独给键也符合"打开设置"这条验收.
-- **分发与冲突**: 根按键处理只接 `Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+,` 与 `Ctrl+0`; 当前列表页只接 `Ctrl+R`, `Ctrl+C` 与焦点在卡片上的上下键 (仅单列); 对话框只接 `Esc`; 已处理的键消费掉, 未处理的不消费, 让默认焦点遍历继续工作. 应用没有文本输入框, 所以 `Ctrl+C` 不与文本选择冲突; 焦点不在卡片上时 `Ctrl+C` 不动作. 失败退路: 若某组合在目标设备被系统截走, 只替换那一条键位, 例如 `Ctrl+R` 换 `F5`, `Ctrl+Tab` 换 `Ctrl+PageDown`, `Ctrl+,` 换 `Ctrl+4`, 改完在验收节写明最终键位.
+- **分发与冲突**: 根按键处理只接 `Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+,` 与 `Ctrl+0`; 当前列表页只接 `Ctrl+R`, 只认不带 Shift, Alt, Meta 的纯组合的 `Ctrl+C`, 以及焦点在卡片上的上下键 (仅单列); 对话框只接 `Esc`; 已处理的键消费掉, 未处理的不消费, 让默认焦点遍历继续工作. 应用没有文本输入框, 所以 `Ctrl+C` 不与文本选择冲突; 焦点不在卡片上时 `Ctrl+C` 不动作. 失败退路: 若某组合在目标设备被系统截走, 只替换那一条键位, 例如 `Ctrl+R` 换 `F5`, `Ctrl+Tab` 换 `Ctrl+PageDown`, `Ctrl+,` 换 `Ctrl+4`, 改完在验收节写明最终键位.
 
 ## 7. 右键菜单与复制
 
@@ -259,7 +259,7 @@
   - **乙 卡片角上的溢出按钮 (未采用)**: 每张卡片右侧或上端加一个 48dp 的更多按钮, 点它打开菜单.  
     好处: 触屏用户看得见入口, 读屏也能直接聚焦按钮. 代价: 每张卡片多一个控件, 占用标题右侧空间, 和状态圆点在右上角的叠放位置 (FR-15) 要协调; 卡片视觉更拥挤; R-12 与 FR-15 的预览都要重看; 回退到甲要删掉按钮.
 - **菜单形态**:
-  - **甲 Material 3 `DropdownMenu` (已选)**: 鼠标右键或触控板次键在卡片按下时记录指针位置, 用锚定卡片的 `DropdownMenu` 显示复制项, 偏移量按指针位置换算到卡片坐标系, 菜单在按住点或鼠标指针处展开, LTR 下左缘对齐指针, RTL 下右缘对齐指针; 指针靠近窗口底边时应用先按菜单高度与窗口高度夹住竖向偏移, 让菜单留在指针附近能放下的最低处, 左右贴边仍由库按窗口边界调整; 长按在同一锚点打开同一个菜单.  
+  - **甲 Material 3 `DropdownMenu` (已选)**: 鼠标右键或触控板次键在卡片按下时记录指针位置, 用锚定卡片的 `DropdownMenu` 显示复制项, 偏移量按指针位置换算到卡片坐标系, 菜单在按住点或鼠标指针处展开, LTR 下左缘对齐指针, RTL 下右缘对齐指针; 指针靠近窗口顶边或底边时应用先按菜单高度与窗口高度夹住竖向偏移, 让菜单留在指针附近能放下的位置, 左右贴边仍由库按窗口边界调整; 长按在同一锚点打开同一个菜单.  
     好处: 库组件自带主题, 圆角, 阴影, 键盘焦点与点外部关闭; 宽度按内容收缩, 不会铺满屏; 锚定卡片后贴近选中项; 一个菜单两套触发共用. 代价: 改动 `ui/base/list/MyModelCard.kt` 与卡片外层锚点, 用户看到的是卡片旁弹出的小菜单; 指针在卡片右侧时菜单可能贴近屏幕边缘, 要核对库的弹出位置修正; 菜单项只有一个"复制", 文案要加四份语言资源字符串; R-12 的右键, 触屏与不全宽验收都受影响; 回退到乙要换成自绘弹层.
   - **乙 自绘桌面式 `Popup` (未采用)**: 用 Popup 在指针坐标直接画 Material 3 表面与菜单项.  
     好处: 位置完全按指针坐标, 可以做成桌面右键菜单的排版. 代价: 要自己做圆角, 阴影, 焦点, 关闭, 读屏语义与键盘导航, 代码多且容易与主题脱节; 用户可见效果与甲接近; R-10, R-12 受影响; 回退到甲删掉自绘层.
@@ -329,7 +329,7 @@
   suite 传递带入的 `material3.adaptive` 与 `androidx.window` 已解析为稳定版, 不另加裸版本号条目. 不引入 Beta, Alpha 或 Canary.  
   外壳与 D6a 用到的 `NavigationSuiteScaffold` (`navigationSuiteType` 重载), `NavigationSuiteItem`, `rememberNavigationSuiteScaffoldState`, `NavigationSuiteScaffoldDefaults.navigationSuiteType`, `currentWindowAdaptiveInfoV2()` 均已核为非实验非弃用; 弃用的旧 `currentWindowAdaptiveInfo()` 不使用.  
   `Modifier.nestedScroll`, `NestedScrollConnection.onPostFling`, `Modifier.graphicsLayer`, `Modifier.onSizeChanged`, `animate` 与 `tween`, `Modifier.offset`, `VelocityTracker`, `Animatable.animateDecay` 与 `exponentialDecay` 均为非实验 API; `ScrollableState.dispatchRawDelta` 已按 foundation 1.13.1 源码核对为公开接口且无实验注解, 实现前再用 `javap` 复核; task 10 与 task 10.1 新用的 `BasicAlertDialog`, `AlertDialogDefaults`, `Surface` 与 `Modifier.widthIn` 也经 M3 1.5.0 与 Compose 源码核对无实验注解; 后续换其他 API 仍按 `07-代码规则` 先查实验注解.  
-- **现有测试与预览**: 现有 JUnit 4 单测不碰界面, 期望值不改, 应保持全绿; 宽度档单测已存在并通过. 现有四个预览文件 (`ui/AppRoot.kt:886-927`, `ui/base/list/MyModelListScreen.kt:479-495`, `ui/base/list/MyModelCard.kt:139-175`, `ui/settings/SettingsScreen.kt:585-617`) 的三档浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补缩放前后预览, 同页可看 (四个预览文件的三档预览均已就位并通过 `assembleFossDebug` 编译).  
+- **现有测试与预览**: 现有 JUnit 4 单测不碰界面, 期望值不改, 应保持全绿; 宽度档单测已存在并通过. 现有四个预览文件 (`ui/AppRoot.kt:886-927`, `ui/base/list/MyModelListScreen.kt:479-495`, `ui/base/list/MyModelCard.kt:139-175`, `ui/settings/SettingsScreen.kt:585-617`) 的三档浅色与深色必须继续不报错; `AppRootShell` 与列表内容加默认参数以免预览全改; 另补缩放前后预览与 `MyModelCard.kt` 的菜单打开态预览 `MyModelCardMenuOpenPreview`, 同页可看 (四个预览文件的三档预览与菜单打开态预览均已就位并通过 `assembleFossDebug` 编译).  
 - **构建与静态检查命令**: 按 [11-构建与验证](../../agents-cn/11-构建与验证.md):8-13 跑四条, 改每个单元后按 analyze-file, Kotlin LSP, Gradle 的次序; 依赖加完先按 [17-LSP 规划与编辑通道](../../agents-cn/17-LSP-规划与编辑通道.md):26-54 用 `kotlin-lsp-plan.js` 的 `completion` 核对新用到的库符号. 本 spec 的全部 task 按负责人长期许可跳过 analyze-file 与 Kotlin LSP 两档 (task 6 起如此执行, 后续 task 同样), 提交正文写明 `analyze-file and Kotlin LSP skipped per owner standing approval`, Gradle 四件套照跑.
 
 ```bash
